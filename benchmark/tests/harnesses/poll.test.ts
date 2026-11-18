@@ -188,3 +188,27 @@ test('pollUntilDone reports a creation response without an id instead of polling
   assert.equal(result.errorType, 'agent-error');
   assert.equal(result.errorMessage, 'job creation response had no id');
 });
+
+test('pollUntilDone retries a rate-limited status poll instead of failing the job', async () => {
+  const initialRes = jsonResponse({ success: true, id: 'job1' });
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = (async () => {
+    calls++;
+    if (calls === 1)
+      return new Response('{"error":"Rate limit exceeded"}', { status: 429, headers: { 'retry-after': '0' } });
+    return jsonResponse({ success: true, status: 'completed', data: 'Tim Berners-Lee' });
+  }) as typeof fetch;
+  try {
+    const result = await pollUntilDone(initialRes, {
+      statusUrl: (id) => `https://example.test/agent/${id}`,
+      headers: {},
+      intervalMs: 1,
+    });
+    assert.equal(result.errorType, 'none');
+    assert.equal(result.output, 'Tim Berners-Lee');
+    assert.equal(calls, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

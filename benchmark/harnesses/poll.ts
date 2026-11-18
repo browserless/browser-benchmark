@@ -1,5 +1,6 @@
 // Shared polling helper for REST-based harnesses that return a run/job to poll (currently just Firecrawl).
-import { elapsed, timeoutResult } from './timing.js';
+import { elapsed, sleep, timeoutResult } from './timing.js';
+import { fetchWithRateLimitRetry } from './rate-limit.js';
 import type { TaskResult } from '../../shared/results-schema.js';
 
 interface PollableRun {
@@ -23,21 +24,8 @@ function extractOutput(data: unknown): string | undefined {
   return typeof data === 'string' ? data : JSON.stringify(data);
 }
 
-// Resolves on abort too, not just timeout — otherwise a sleep would block the abort check for its full
-// interval, coupling TIMEOUT_GRACE_MS to every poller's interval with nothing enforcing it.
-export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-  return new Promise((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    signal?.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        resolve();
-      },
-      { once: true },
-    );
-  });
-}
+// Kept here as well, since every harness imports it from this module.
+export { sleep } from './timing.js';
 
 export async function pollUntilDone(
   initialRes: Response,
@@ -81,7 +69,10 @@ export async function pollUntilDone(
         return timeoutResult(start, { stepsTaken: run.steps?.length });
       }
       await sleep(interval, opts.signal);
-      const res = await fetch(opts.statusUrl(jobId), { headers: opts.headers, signal: opts.signal });
+      const res = await fetchWithRateLimitRetry(fetch, opts.statusUrl(jobId), {
+        headers: opts.headers,
+        signal: opts.signal,
+      });
       if (!res.ok) {
         return {
           success: false,

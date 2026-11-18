@@ -226,3 +226,84 @@ test('runBrowserlessAgentTask: a cancel that fails with an empty error is still 
   assert.equal(result.errorType, 'timeout');
   assert.match(result.errorMessage!, /may still be active$/);
 });
+
+test('runBrowserlessAgentTask: a rate-limited create and poll are retried instead of failing the task', async () => {
+  const calls: Call[] = [];
+  let posts = 0;
+  let polls = 0;
+  const limited = () =>
+    new Response('<h1>429 Too Many Requests</h1>', { status: 429, headers: { 'retry-after': '0' } });
+  const fetchImpl: FetchImpl = async (url, init) => {
+    calls.push({ url, init });
+    if (init?.method === 'POST')
+      return ++posts === 1 ? limited() : new Response(JSON.stringify({ id: 'run_1', status: 'pending' }));
+    if (init?.method === 'DELETE') return new Response(JSON.stringify({ status: 'stopped' }));
+    return ++polls === 1
+      ? limited()
+      : new Response(JSON.stringify({ id: 'run_1', status: 'succeeded', data: { answer: 'Tim Berners-Lee' } }));
+  };
+  const result = await runBrowserlessAgentTask(TASK, undefined, fetchImpl, FAST);
+  assert.equal(result.errorType, 'none');
+  assert.equal(result.output, 'Tim Berners-Lee');
+  assert.equal(posts, 2);
+  assert.ok(!calls.some(({ init }) => init?.method === 'DELETE'));
+});
+
+test('runBrowserlessAgentTask: a rate-limited cancel is retried before the run is called uncancellable', async () => {
+  let deletes = 0;
+  const fetchImpl: FetchImpl = async (_url, init) => {
+    if (init?.method === 'POST') return new Response(JSON.stringify({ id: 'run_1', status: 'pending' }));
+    if (init?.method === 'DELETE') {
+      return ++deletes === 1
+        ? new Response('slow down', { status: 429, headers: { 'retry-after': '0' } })
+        : new Response(JSON.stringify({ status: 'stopped' }));
+    }
+    return new Response(JSON.stringify({ id: 'run_1', status: 'running' }));
+  };
+  const result = await runBrowserlessAgentTask(TASK, undefined, fetchImpl, { intervalMs: 1, timeoutMs: 5 });
+  assert.equal(result.errorType, 'timeout');
+  assert.equal(result.errorMessage, undefined);
+  assert.equal(deletes, 2);
+});
+
+test('stopBrowserlessRun: a cancel rate-limited to the end still settles inside the runner grace period', async () => {
+  // run-agentic.ts records a bare timeout 3 seconds after abort; the cancel has to settle before that.
+  let deletes = 0;
+  const fetchImpl: FetchImpl = async () => {
+    deletes++;
+    return new Response('slow down', { status: 429, headers: { 'retry-after': '3600' } });
+  };
+  const started = Date.now();
+  await assert.rejects(stopBrowserlessRun('run_1', fetchImpl), /Browserless agent stop failed: 429/);
+  assert.equal(deletes, 3);
+  assert.ok(Date.now() - started < 3_000, `cancel took ${Date.now() - started}ms`);
+});
+
+test('runBrowserlessAgentTask: a rate-limited create counts toward execution time but not the billed session', async () => {
+  const realNow = Date.now;
+  let offsetMs = 0;
+  Date.now = () => realNow() + offsetMs;
+  let posts = 0;
+  const fetchImpl: FetchImpl = async (_url, init) => {
+    if (init?.method === 'POST') {
+      if (++posts === 1) {
+        // The refused create costs 30 seconds of waiting before Browserless accepts the run.
+        offsetMs += 30_000;
+        return new Response('slow down', { status: 429, headers: { 'retry-after': '0' } });
+      }
+      return new Response(JSON.stringify({ id: 'run_1', status: 'pending' }));
+    }
+    offsetMs += 5_000;
+    return new Response(JSON.stringify({ id: 'run_1', status: 'succeeded', data: { answer: 'x' } }));
+  };
+  try {
+    const result = await runBrowserlessAgentTask(TASK, undefined, fetchImpl, FAST);
+    const { computeBrowserSessionCostUsd } = await import('../../harnesses/session-cost.js');
+    assert.ok(result.executionTimeS >= 35, `executionTimeS ${result.executionTimeS}`);
+    // About 5 seconds of accepted run: one 30-second unit, not the two that 35 seconds would cost.
+    assert.equal(result.browserSessionCostUsd, computeBrowserSessionCostUsd('browserless', 5));
+    assert.notEqual(result.browserSessionCostUsd, computeBrowserSessionCostUsd('browserless', result.executionTimeS));
+  } finally {
+    Date.now = realNow;
+  }
+});

@@ -203,13 +203,10 @@ export function RunInfoStrip({ summary }: { summary: Summary }) {
       <span>
         Benchmark commit{' '}
         {m.gitSha ? (
-          <a
-            href={`${HARNESS_REPO_URL}/commit/${m.gitSha}`}
-            className="num text-ink-2 hover:underline"
-            rel="noopener noreferrer"
-          >
+          // Runs execute from the maintainers' copy of the code, so this commit isn't in the public repository.
+          <span className="num text-ink-2" title={m.gitSha}>
             {m.gitSha.slice(0, 12)}
-          </a>
+          </span>
         ) : (
           <span>{m.consolidatedRelease ? 'multiple (recorded in results file)' : 'unknown'}</span>
         )}

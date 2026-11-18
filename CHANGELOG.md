@@ -5,6 +5,12 @@ source for ordinary implementation changes that do not affect how results are pr
 
 ## Unreleased
 
+- Track 2: the Browserless and Firecrawl adapters now wait and retry a request their provider refuses with HTTP 429,
+  up to five times, honoring `Retry-After` (capped at 30 seconds) or backing off from 2 seconds. A 429 means the
+  provider did nothing with the request, so creating, polling and cancelling a run are all safe to retry.
+  Rate-limited requests had been failing tasks before any agent ran. Time spent waiting counts toward the task's
+  five-minute deadline and its measured execution time, but not toward Browserless's session cost, which starts when
+  Browserless accepts the run.
 - Pricing: `pricing.json` re-verified against every provider's pricing page on 2026-11-18. Browser Use Cloud's
   browser rate rose from $0.02 to $0.06 per hour, still billed by the minute with a one-minute minimum. Steel now
   bills browser time per second, rounded up to the next whole second, instead of per minute with a one-minute

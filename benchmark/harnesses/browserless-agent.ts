@@ -3,6 +3,7 @@
 import { browserlessHttpUrl } from '../browserless-endpoint.js';
 import { computeBrowserSessionCostUsd } from './session-cost.js';
 import { sleep } from './poll.js';
+import { fetchWithRateLimitRetry, type FetchImpl, type RateLimitRetryOptions } from './rate-limit.js';
 import { elapsed, timeoutResult } from './timing.js';
 import { promptWithStartingUrl } from './_shared.js';
 import type { Harness } from './types.js';
@@ -20,7 +21,7 @@ interface AgentRun {
   actions?: unknown[];
 }
 
-export type FetchImpl = (input: string, init?: RequestInit) => Promise<Response>;
+export type { FetchImpl } from './rate-limit.js';
 
 function runUrl(runId?: string): string {
   const path = runId ? `/agent/run/${encodeURIComponent(runId)}` : '/agent/run';
@@ -33,9 +34,18 @@ function answerOf(data: AgentRun['data']): string | undefined {
   return typeof data.answer === 'string' ? data.answer : JSON.stringify(data);
 }
 
+// A cancel usually runs after the runner's deadline has aborted the task, inside its 3-second grace period
+// (TIMEOUT_GRACE_MS in run-agentic.ts). These retries wait at most 0.75 seconds in total, so a rate-limited cancel
+// still settles in time for its outcome, cost and any warning to reach the timeout row.
+export const CANCEL_RATE_LIMIT: RateLimitRetryOptions = { retries: 2, baseDelayMs: 250, maxDelayMs: 500 };
+
 // Cancels an active run; 409 means it already finished, which is the state a stop is trying to reach.
-export async function stopBrowserlessRun(runId: string, fetchImpl: FetchImpl = fetch): Promise<void> {
-  const response = await fetchImpl(runUrl(runId), { method: 'DELETE' });
+export async function stopBrowserlessRun(
+  runId: string,
+  fetchImpl: FetchImpl = fetch,
+  rateLimit: RateLimitRetryOptions = CANCEL_RATE_LIMIT,
+): Promise<void> {
+  const response = await fetchWithRateLimitRetry(fetchImpl, runUrl(runId), { method: 'DELETE' }, rateLimit);
   if (!response.ok && response.status !== 409) throw new Error(`Browserless agent stop failed: ${response.status}`);
 }
 
@@ -43,10 +53,20 @@ export async function runBrowserlessAgentTask(
   task: Parameters<Harness['runTask']>[0],
   signal: AbortSignal | undefined,
   fetchImpl: FetchImpl = fetch,
-  { intervalMs = POLL_INTERVAL_MS, timeoutMs = POLL_TIMEOUT_MS } = {},
+  {
+    intervalMs = POLL_INTERVAL_MS,
+    timeoutMs = POLL_TIMEOUT_MS,
+    rateLimit,
+  }: { intervalMs?: number; timeoutMs?: number; rateLimit?: RateLimitRetryOptions } = {},
 ): Promise<TaskResult> {
   const start = Date.now();
-  const cost = () => ({ browserSessionCostUsd: computeBrowserSessionCostUsd('browserless', elapsed(start)) });
+  // Browserless bills from when it accepts the run, so a rate-limited create's wait counts toward executionTimeS
+  // but not the session cost; nothing is billed before acceptance.
+  let billedFrom: number | undefined;
+  const cost = () =>
+    billedFrom === undefined
+      ? {}
+      : { browserSessionCostUsd: computeBrowserSessionCostUsd('browserless', elapsed(billedFrom)) };
   let runId: string | undefined;
   let stopOnAbort: (() => void) | undefined;
 
@@ -84,12 +104,17 @@ export async function runBrowserlessAgentTask(
   let creationAccepted = false;
 
   try {
-    const created = await fetchImpl(runUrl(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: promptWithStartingUrl(task) }),
-      signal,
-    });
+    const created = await fetchWithRateLimitRetry(
+      fetchImpl,
+      runUrl(),
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: promptWithStartingUrl(task) }),
+        signal,
+      },
+      rateLimit,
+    );
     if (!created.ok) {
       return {
         success: false,
@@ -99,6 +124,7 @@ export async function runBrowserlessAgentTask(
       };
     }
     creationAccepted = true;
+    billedFrom = Date.now();
     let run = (await created.json()) as AgentRun;
     if (typeof run.id !== 'string' || run.id === '') return unreachableRun();
     runId = run.id;
@@ -108,7 +134,7 @@ export async function runBrowserlessAgentTask(
     while (!TERMINAL.has(run.status)) {
       if (Date.now() - start > timeoutMs) return abandon('timeout', undefined, run.actions?.length);
       await sleep(intervalMs, signal);
-      const res = await fetchImpl(runUrl(runId), { signal });
+      const res = await fetchWithRateLimitRetry(fetchImpl, runUrl(runId), { signal }, rateLimit);
       if (!res.ok) {
         return abandon('agent-error', `status poll failed: ${res.status} ${await res.text()}`, run.actions?.length);
       }
