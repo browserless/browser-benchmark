@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "validationOwner": "chloe@browserless.io",
+  "sources": [
+    {
+      "id": "browser-benchmark-protected-v4",
+      "url": "../tasks/protected-targets.json",
+      "license": "repository license",
+      "role": "Existing curated targets with content assertions and prior live verification"
+    },
+    {
+      "id": "crawlora-top1m-20260614",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/anti-bot-adoption-index-data/da0acc4a8bbccccb40cff2294b6d2fd292a36f96/data/top1m.jsonl.gz",
+      "revision": "da0acc4a8bbccccb40cff2294b6d2fd292a36f96",
+      "license": "CC BY 4.0",
+      "attribution": "Crawlora Anti-Bot Adoption Index",
+      "retrievedAt": "2026-09-09T17:40:00.000Z",
+      "sha256": "9a10e8611f33217ffba436246933c6a3726b7595fdda03599252f99e3e9c58fc",
+      "role": "Bulk candidate discovery and source-reported anti-bot classification"
+    },
+    {
+      "id": "manual-ticketmaster-2026-09-25",
+      "url": "https://www.ticketmaster.com/",
+      "license": "public URL metadata; page content not redistributed",
+      "retrievedAt": "2026-09-25T00:00:00.000Z",
+      "role": "Public artist pages added to satisfy the configured Ticketmaster category minimum"
+    },
+    {
+      "id": "manual-kasada-discovery-2026-10-08",
+      "url": "https://www.nike.com/",
+      "license": "public URL metadata; page content not redistributed",
+      "retrievedAt": "2026-10-08T04:21:55.344Z",
+      "role": "Manual candidate discovery followed by provider-neutral category validation and rendered-content review"
+    },
+    {
+      "id": "manual-cloudflare-discovery-2026-10-08",
+      "url": "https://www.cloudflare.com/",
+      "license": "public URL metadata; page content not redistributed",
+      "retrievedAt": "2026-10-08T15:32:31.319Z",
+      "role": "Manual discovery of distinct public homepages followed by provider-neutral Cloudflare validation and rendered-content review"
+    }
+  ]
+}

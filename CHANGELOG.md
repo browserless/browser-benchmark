@@ -1,0 +1,132 @@
+# Changelog
+
+Methodology, task-set, scoring, schema, pricing, and publication changes are recorded here. Git history is the
+source for ordinary implementation changes that do not affect how results are produced or interpreted.
+
+## Unreleased
+
+- Pricing: `pricing.json` re-verified against every provider's pricing page on 2026-11-18. Browser Use Cloud's
+  browser rate rose from $0.02 to $0.06 per hour, still billed by the minute with a one-minute minimum. Steel now
+  bills browser time per second, rounded up to the next whole second, instead of per minute with a one-minute
+  minimum, so its short Track 1 sessions cost far less than before; its pricing page moved to
+  `steel.dev/docs/platform/pricing`. Firecrawl's concurrency fell to 25, 50 and 100 on Standard, Growth and Scale,
+  and its Agent is now in preview with five free daily runs and unpublished per-call pricing. Every other rate is
+  unchanged. Because published results are repriced against the current `pricing.json` at build time, earlier
+  months' Browser Use and Steel costs change on the website too; each JSONL file keeps its as-run cost.
+- Track 2: every harness now asks its agent for a short final answer of one sentence or less, appended to the
+  task instruction in the same words for every provider. The judge already rejected answers over 300 characters
+  so a pasted page could not pass on an incidental match, but agents were never told; on 2026-11-18 Browserbase's
+  correct 461-character answer failed and Browser Use's passed at 299. Scoring is unchanged. Results from earlier
+  months were produced without this request, so providers whose agents answer at length may score higher from
+  this release on for that reason alone.
+- Track 1: Notte now rejects CDP viewport emulation (`Emulation.setDeviceMetricsOverride`), which failed every
+  Notte session before navigation from November 2026. Notte sessions now request the 800x600 viewport at
+  session creation (`viewport_width`/`viewport_height`), and the runner skips its emulation for them. Pages
+  keep the 800x600 size puppeteer-core emulates for every other provider, whose behavior is unchanged.
+- Track 2: fixed four adapters that a 2026-11-18 smoke run found out of date with their providers' current
+  APIs. Browserless's hosted agent is now driven through its documented Agent Run API (`POST /agent/run`, then
+  polling `GET /agent/run/{id}`) with the same prompt and default settings, replacing the undocumented CLI
+  WebSocket protocol whose final message no longer carried the answer; a `succeeded` run goes to the judge, and
+  `failed`, `stopped` and `timed_out` runs are recorded as errors or timeouts. Browser Use Cloud runs that
+  finish (`stopped` or `idle`) now go to the judge instead of being failed on the agent's own success flag,
+  the same rule as every other harness. Browserbase reads the answer and step count from its new default result
+  object (`summary`, `stepsTaken`) rather than recording the whole object as the answer. Firecrawl keeps polling
+  the job ID returned at creation, because status responses no longer repeat it, and records the job's `error`
+  on failure. The judge, tasks and scoring are unchanged.
+- Website: errors caused by the benchmark's own provider accounts running out of credit or hitting a plan
+  limit ("Insufficient credits balance", "Account is out of credits", "You need at least $0.01 in credits",
+  "Pro plan limit exceeded") are now classified as account errors (not benchmarked, excluded from scoring)
+  instead of infrastructure failures. This affects only the September 2026 runs shown in run history: 102
+  Anchor Browser, 168 Notte, 61 Steel and 9 Browser Use Cloud rows no longer count against those providers'
+  reliability. October results are unchanged.
+- Track 1: added Driver (driver.dev) as a ninth provider. Driver runs real Chrome on its own hardware with ISP
+  egress and has no stealth-off setting, so `none` is its plain `hosted` browser and `full` adds its
+  `hosted_stealth` policy and CAPTCHA solver; the adapter never requests its people's-devices session type.
+  Driver bills bandwidth only ($5/GB on both tiers, no browser-time charge), priced from measured bytes. It
+  places sessions by country rather than region: the US runners request US sessions and the EU West runner
+  requests Netherlands sessions (`DRIVER_COUNTRY`). On its first
+  US West baseline Driver billed 995 MB for 680 sessions, within about 1% of the runner's per-session measurement.
+- Results: the October 2026 US West release adds Driver's standard-tier baseline (68 cells, 680 sessions) and
+  full-stealth tier (70 cells, 700 sessions) against the same 34 baseline targets and 35-target October
+  snapshot. They were measured on 2026-11-04, about three weeks after the other providers, from a US West
+  (SFO3) origin. Every other row is unchanged. The release header keeps its October timestamp, because the
+  website groups releases by that month; Driver's run times are recorded in its `measurementSources` entries.
+- Results: the October 2026 US East and EU West releases add Driver's standard-tier baseline (68 cells each,
+  34 targets, same October snapshot), measured on 2026-11-04 from NYC3 and AMS3 droplets with country `us` and
+  `nl`. Every other row is unchanged. From the Netherlands, Driver's network failed every session to nasa.gov,
+  usa.gov and loc.gov (`net::ERR_SOCKS_CONNECTION_FAILED`) and every concurrency-5 session to the IETF RFC 2616
+  page, which the other providers load from EU West; these are published as measured.
+- Pricing: `pricing.json` browser-session pricing re-verified against every provider's pricing page on 2026-11-02
+  (Track 2 agent-run allocations keep their own `last_verified` dates). Notte's browser-session
+  rate fell from $0.05 to $0.01 per hour. Browser Use Cloud dropped subscriptions for pay-as-you-go, with
+  concurrency unlocked by cumulative top-ups. Anchor Browser added a Team plan ($500/month, 50 concurrent).
+  Steel's stealth browser is now Enterprise-only. Every other rate is unchanged.
+- Track 1: Kernel browsers now launch headless (the SDK defaulted to headful, which Kernel bills 8x higher:
+  $0.06/hour against $0.48/hour). Every run is priced at the headless rate, including October 2026,
+  whose Kernel sessions ran headful and billed $0.48/hour. A live check confirmed headless standard and
+  full-stealth sessions reach their targets.
+- Pricing: Kernel is now priced at its headful rate ($0.48/hour) instead of headless ($0.06/hour). The Track 1
+  adapter never sets `headless`, and Kernel's SDK defaults it to false, so every Kernel cost was 8x too low.
+  `pricing.json` records the browser type in `browser_type`.
+- Pricing: Notte sessions are priced in whole minutes with a one-minute minimum, inferred from the benchmark
+  account's October 2026 usage ($0.000169 per session, one minute at $0.01/hour). Notte doesn't publish its
+  rounding; per-second pricing understated its sessions about 30x.
+- Pricing: session cost now follows each provider's billing granularity: 30-second units (Browserless),
+  whole minutes with a one-minute minimum (Browserbase, Steel, Anchor Browser, Browser Use Cloud), Anchor
+  Browser's $0.01 per-session creation fee (not in the per-hour list price), Browserbase's one-MB proxy minimum, and proxyless egress where
+  billed. Raw seconds understated short sessions by up to ~30x. Anchor Browser's $8/GB proxy is now read
+  from `pricing.json`, so its full-stealth rows are priced instead of null.
+- Track 1: Browserless full-stealth now measures proxy bandwidth. The adapter opens a CDP connection to the
+  same BrowserQL session via `reconnect()` and counts `Network.loadingFinished` bytes like every other
+  provider, so its full-stealth rows are priced instead of null. Listener setup and teardown are excluded
+  from `fullRoundTripMs`.
+- Website: a full-stealth row with no measured proxy bandwidth is priced from the median bandwidth the other
+  providers measured on the same target in the same run, and every display marks the cost `est.`. This gives
+  Browserless a stealth projection for the October 2026 results, which predate its bandwidth measurement.
+- Website: the spend projector no longer adds a plan's fee on top of the usage that fee already pays for. Each
+  total is the cheapest published plan for the chosen concurrency and volume: its monthly fee, plus usage beyond
+  the plan's included allowance at the plan's overage rate. Free tiers with no published overage are hard caps.
+  For example, 10k standard Browserless sessions now project to $35 (Prototyping, inside its 20k units)
+  instead of $47.50.
+- Pricing: Browserless is priced on annual billing throughout ($25/$140/$350 per month, 10/40/100 concurrent).
+  `pricing.json` previously paired its monthly fees with its annual concurrency and annual unit rate, a
+  combination Browserless doesn't sell. No other provider publishes annual plans, so the others stay monthly.
+- Website: Browser Use's concurrency tiers unlock only after a total has been paid to date ($100 for 50, $1,000
+  for 250, $5,000 for 500, $25,000 for 1,000; prepaid credits). The projector now counts that prepayment
+  spread over 12 months whenever a year of usage wouldn't cover it, instead of treating the tier as free.
+- Website: Browserbase's included browser hours and proxy GB now each cover only their own usage in the
+  spend projector, instead of one pooled allowance.
+- Website: the spend projector prices each session's browser time for at least 60 seconds, rounded the way each
+  provider bills, so projections reflect real workloads rather than the benchmark's single page loads (about
+  2-8 s). The per-1,000-session charts (standard and stealth) use the same 60-second minimum. Proxy and CAPTCHA
+  add-ons stay as measured. The footer says so, and the monthly sessions and concurrency inputs explain
+  themselves in an info icon.
+- Website: published Track 1 rows are repriced against the current `pricing.json` at build time, so displayed
+  costs and the spend projector reflect current prices without a rerun. Legacy plans no longer offered are
+  hidden from the projector.
+- Track 1: every provider's full-stealth iteration now gets a 60-second navigation deadline and a 120-second
+  content window (previously 30 and 30); `none` stays at 30 and 30. Browserless's full-stealth path uses the
+  same deadlines instead of its own: a navigation timeout is a failure rather than something to recover from,
+  and challenge solving fits inside the content window instead of adding up to 75 seconds of its own.
+  `navigationMs` no longer includes Browserless's solve time. Recorded as `browserlessRecoveryPolicy` version 4.
+- Track 1: a full-stealth row whose proxy bytes weren't measured, or whose assumed plan has no per-GB proxy
+  rate, now reports `cost: null` instead of pricing that bandwidth at zero. This affects Browserless's
+  BrowserQL path and, until its rate is read from `pricing.json`, Anchor Browser.
+- Track 1: every provider now gets the same rate-limit retry, applied by the runner to session creation,
+  connect and teardown: up to six retries from 5 seconds, doubling, capped at 5 minutes per wait. This
+  replaces per-adapter handling that ranged from tuned retries (Notte, Steel, Anchor Browser) and SDK
+  defaults (Browserbase, Kernel) to none (Hyperbrowser, Browser Use Cloud, Browserless). SDK auto-retries and
+  Steel's request pacing are removed. Retry waits count toward `sessionReadyMs`.
+- Track 1: a new month's stealth targets are validated live before the run. When no snapshot is committed for
+  the month, the scheduled run samples with `corpus:preflight` on its US West runner: every sampled URL gets a
+  fresh HTTP check, failures are quarantined, and the freed slots are resampled until all targets pass. The
+  seed is fixed from the corpus version the preflight started from, and the snapshot records it. A missing
+  content assertion now only counts as stale on a real page response, a vendor change only counts on another
+  vendor's challenge, and AWS WAF's 202 challenge is recorded as blocked. Three browser-reviewed AWS WAF
+  targets (setlist.fm, howstuffworks.com, legislation.govt.nz) join the pool.
+- Track 1: the stealth-corpus validator (`provider-neutral-http-v3`) records which vendors served their own
+  challenge or block page, whatever the status code. A PerimeterX `/blocked` page served with a 200 is now
+  recorded as blocked by PerimeterX instead of quarantining the target as a stale assertion. A vendor change
+  now needs another vendor's challenge page, not just a CDN header or cookie on an edge 403. Validations
+  recorded before this change keep the rule they were judged by.
+- Already-published results keep the code and caveats they were produced with.

@@ -1,0 +1,431 @@
+{
+  "schemaVersion": 3,
+  "samplerVersion": 3,
+  "month": "2026-11",
+  "seed": "42a4dd376e2797371cc0519ba5e8a8a49f9324445d6d4a8f35a3a40bcc006cfe",
+  "snapshotHash": "8585941bdd8d2559d21b47c700f01b4bb3eb437a2ca7bd6afd69bfa57c838cc0",
+  "corpusVersion": "acfed0b4814ececdb382d446e4ffb8cc0d9f1ce80deb20eab17f22e378449b43",
+  "taxonomyHash": "f3c88599ea1f60a64f6b9b1be71fdd193e1ba7c499fc6e0c659441fa097ffb6d",
+  "generatedAt": "2026-11-17T22:49:55.665Z",
+  "perCategory": 5,
+  "categoryCounts": {
+    "akamai": 5,
+    "aws-waf": 5,
+    "cloudflare": 5,
+    "datadome": 5,
+    "kasada": 5,
+    "perimeterx": 5,
+    "ticketmaster": 5
+  },
+  "targets": [
+    {
+      "id": "crawlora-akamai-4b72093146",
+      "url": "https://mifel.com.mx/",
+      "domain": "mifel.com.mx",
+      "category": "akamai",
+      "mechanisms": [
+        "bot-management",
+        "waf"
+      ],
+      "containsText": "Contrata Mifel Mascotas. Un pago único, un cuidado especial.",
+      "validationId": "validation-1ec5dbc638e960e1db8e"
+    },
+    {
+      "id": "crawlora-06b2a24355cdab48",
+      "url": "https://buienradar.be/",
+      "domain": "buienradar.be",
+      "category": "akamai",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Nu veel bezocht",
+      "validationId": "validation-89f99528cbcbc9cb5de3"
+    },
+    {
+      "id": "crawlora-f8cc23b40898f230",
+      "url": "https://lixil-online.com/",
+      "domain": "lixil-online.com",
+      "category": "akamai",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "LIXIL�i���N�V���j�̌����ʔ̃T�C�g �yLIXIL�I�����C���V���b�v�z",
+      "validationId": "validation-9e5501959f90bcde4bc8"
+    },
+    {
+      "id": "crawlora-akamai-3f58d195ed",
+      "url": "https://carergateway.gov.au/",
+      "domain": "carergateway.gov.au",
+      "category": "akamai",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Emotional and practical services for carers.",
+      "validationId": "validation-2096b3dab1e94f54d6e7"
+    },
+    {
+      "id": "crawlora-akamai-f2de602432",
+      "url": "https://www.disney.co.jp/",
+      "domain": "disney.co.jp",
+      "category": "akamai",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "【公式】ディズニー｜Disney.jp",
+      "validationId": "validation-21098d3e76d96c7ee04c"
+    },
+    {
+      "id": "crawlora-aws-waf-2618e71947",
+      "url": "https://howstuffworks.com/",
+      "domain": "howstuffworks.com",
+      "category": "aws-waf",
+      "mechanisms": [
+        "captcha",
+        "waf"
+      ],
+      "containsText": "HowStuffWorks - Learn How Everything Works!",
+      "validationId": "validation-e5a2fcd1140603e0171f"
+    },
+    {
+      "id": "crawlora-aws-waf-0233f7d3cc",
+      "url": "https://setlist.fm/",
+      "domain": "setlist.fm",
+      "category": "aws-waf",
+      "mechanisms": [
+        "captcha",
+        "waf"
+      ],
+      "containsText": "Find setlists for your favorite artists",
+      "validationId": "validation-faa6f633e6da0af47860"
+    },
+    {
+      "id": "crawlora-aws-waf-c0c0c445d9",
+      "url": "https://legislation.govt.nz/",
+      "domain": "legislation.govt.nz",
+      "category": "aws-waf",
+      "mechanisms": [
+        "captcha",
+        "waf"
+      ],
+      "containsText": "The official home of New Zealand legislation",
+      "validationId": "validation-0004357611c5b7348ec1"
+    },
+    {
+      "id": "databricks-careers",
+      "url": "https://www.databricks.com/company/careers/open-positions?department=Engineering&location=all",
+      "domain": "databricks.com",
+      "category": "aws-waf",
+      "mechanisms": [
+        "bot-management",
+        "waf"
+      ],
+      "containsText": "Databricks",
+      "validationId": "validation-c1a811c1973b0efa1341"
+    },
+    {
+      "id": "trustpilot-review",
+      "url": "https://www.trustpilot.com/review/amazon.com",
+      "domain": "trustpilot.com",
+      "category": "aws-waf",
+      "mechanisms": [
+        "bot-management",
+        "waf"
+      ],
+      "containsText": "Amazon",
+      "validationId": "validation-db34fba7315a47c92255"
+    },
+    {
+      "id": "crawlora-cloudflare-c1d1df5568",
+      "url": "https://berlinale-talents.de/",
+      "domain": "berlinale-talents.de",
+      "category": "cloudflare",
+      "mechanisms": [
+        "waf"
+      ],
+      "containsText": "Berlinale Talents",
+      "validationId": "validation-aa32b8e8c9cf8be2aca5"
+    },
+    {
+      "id": "crawlora-5be091e16bf81d34",
+      "url": "https://robertsoncollege.com/",
+      "domain": "robertsoncollege.com",
+      "category": "cloudflare",
+      "mechanisms": [
+        "waf"
+      ],
+      "containsText": "We help students find meaningful work",
+      "validationId": "validation-cba4dbcd04968783ed38"
+    },
+    {
+      "id": "crawlora-cloudflare-16e8cc1d1b",
+      "url": "https://we-wealth.com/",
+      "domain": "we-wealth.com",
+      "category": "cloudflare",
+      "mechanisms": [
+        "waf"
+      ],
+      "containsText": "We Wealth | Notizie, eventi e consulenti del wealth management",
+      "validationId": "validation-caea7988a5cd68d6c5ba"
+    },
+    {
+      "id": "crawlora-cloudflare-4668eb7a9b",
+      "url": "https://mymobilepracticemanager.com/",
+      "domain": "mymobilepracticemanager.com",
+      "category": "cloudflare",
+      "mechanisms": [
+        "captcha",
+        "waf"
+      ],
+      "containsText": "Welcome to CareLink Mobile Practice Manager",
+      "validationId": "validation-13d604ad7dab64f43999"
+    },
+    {
+      "id": "crawlora-cloudflare-a7161bf0de",
+      "url": "https://mymyads.net/",
+      "domain": "mymyads.net",
+      "category": "cloudflare",
+      "mechanisms": [
+        "waf"
+      ],
+      "containsText": "Revive Adserver",
+      "validationId": "validation-02641249c5b91360e10d"
+    },
+    {
+      "id": "crawlora-datadome-59b38765ba",
+      "url": "https://sugarfina.com/",
+      "domain": "sugarfina.com",
+      "category": "datadome",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Sugarfina Online Candy Store | The Best Gourmet Candy",
+      "validationId": "validation-35b41ade0b490ab56234"
+    },
+    {
+      "id": "crawlora-datadome-5ad6d3bac8",
+      "url": "https://myaeon2go.com/",
+      "domain": "myaeon2go.com",
+      "category": "datadome",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "myAEON2go",
+      "validationId": "validation-cc21e64fd0983f3eee23"
+    },
+    {
+      "id": "crawlora-68201fa7031501fb",
+      "url": "https://www.epj.org/",
+      "domain": "epj.org",
+      "category": "datadome",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "About EPJ",
+      "validationId": "validation-e227df47749a26664bb8"
+    },
+    {
+      "id": "crawlora-78d2272690afde6f",
+      "url": "https://tripadvisor.ch/",
+      "domain": "tripadvisor.ch",
+      "category": "datadome",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Tripadvisor: über eine Milliarde Bewertungen und Beiträge zu Hotels, Sehenswürdigkeiten, Restaurants und mehr",
+      "validationId": "validation-d33d7aeb1a0257bfa096"
+    },
+    {
+      "id": "crawlora-eb62349c478ef63c",
+      "url": "https://busfor.ru/",
+      "domain": "busfor.ru",
+      "category": "datadome",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Купить билет на автобус онлайн",
+      "validationId": "validation-656718959b4a59a22e12"
+    },
+    {
+      "id": "canadagoose-product",
+      "url": "https://www.canadagoose.com/us/en/pr/macmillan-parka-2080M.html",
+      "domain": "canadagoose.com",
+      "category": "kasada",
+      "mechanisms": [
+        "bot-management",
+        "browser-fingerprint",
+        "closed-vm"
+      ],
+      "containsText": "The MacMillan Parka provides protection for city living regardless of the weather.",
+      "validationId": "validation-c259840e5aae610e4ffa"
+    },
+    {
+      "id": "hyatt-loyalty",
+      "url": "https://www.hyatt.com/loyalty/en-US",
+      "domain": "hyatt.com",
+      "category": "kasada",
+      "mechanisms": [
+        "bot-management",
+        "browser-fingerprint",
+        "closed-vm"
+      ],
+      "containsText": "World of Hyatt",
+      "validationId": "validation-32b46552865cb11cf141"
+    },
+    {
+      "id": "crawlora-kasada-14227b626a",
+      "url": "https://funjet.com/",
+      "domain": "funjet.com",
+      "category": "kasada",
+      "mechanisms": [
+        "bot-management",
+        "browser-fingerprint",
+        "closed-vm",
+        "rate-limit"
+      ],
+      "containsText": "Up to 55% Off Vacation Packages*",
+      "validationId": "validation-562fd6c0acc6ece276eb"
+    },
+    {
+      "id": "manual-kasada-nike-home-20261008",
+      "url": "https://www.nike.com/",
+      "domain": "nike.com",
+      "category": "kasada",
+      "mechanisms": [
+        "bot-management",
+        "browser-fingerprint",
+        "closed-vm",
+        "waf"
+      ],
+      "containsText": "Nike. Just Do It. Nike.com",
+      "validationId": "validation-0a590ba73f588126a7d9"
+    },
+    {
+      "id": "footlocker-shoes",
+      "url": "https://www.footlocker.com/category/mens/shoes.html",
+      "domain": "footlocker.com",
+      "category": "kasada",
+      "mechanisms": [
+        "bot-management",
+        "browser-fingerprint",
+        "closed-vm"
+      ],
+      "containsText": "Shoes",
+      "validationId": "validation-d4a5b29cbbfc2e1d3e09"
+    },
+    {
+      "id": "crawlora-perimeterx-50dc449243",
+      "url": "https://fox4kc.com/",
+      "domain": "fox4kc.com",
+      "category": "perimeterx",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "FOX4KC.com | Kansas City News, Weather, Sports | WDAF Kansas City, MO",
+      "validationId": "validation-d2e89d7777c1c74613ed"
+    },
+    {
+      "id": "crawlora-perimeterx-a33a3cdfe2",
+      "url": "https://bigsandysuperstore.com/",
+      "domain": "bigsandysuperstore.com",
+      "category": "perimeterx",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Cozy Season - Shop Now",
+      "validationId": "validation-9d2e70413226012bbeb1"
+    },
+    {
+      "id": "crawlora-perimeterx-2bd586ba42",
+      "url": "https://cityheaven.net/",
+      "domain": "cityheaven.net",
+      "category": "perimeterx",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "風俗 デリヘル ヘルス｜ヘブンネット",
+      "validationId": "validation-b0410e71478db54e51d6"
+    },
+    {
+      "id": "crawlora-perimeterx-0dca018ca2",
+      "url": "https://pix11.com/",
+      "domain": "pix11.com",
+      "category": "perimeterx",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "NYC News Weather Sports and Traffic | PIX11",
+      "validationId": "validation-e8e9614ccef4743fbbbc"
+    },
+    {
+      "id": "crawlora-perimeterx-d60add832d",
+      "url": "https://bobmillsfurniture.com/",
+      "domain": "bobmillsfurniture.com",
+      "category": "perimeterx",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Quality Furniture in Oklahoma, Texas, and Kansas | Bob Mills Furniture",
+      "validationId": "validation-c960646e9ddf2e720435"
+    },
+    {
+      "id": "ticketmaster-beyonce",
+      "url": "https://www.ticketmaster.com/beyonce-tickets/artist/894191",
+      "domain": "ticketmaster.com",
+      "category": "ticketmaster",
+      "mechanisms": [
+        "bot-management",
+        "custom"
+      ],
+      "containsText": "Beyoncé",
+      "validationId": "validation-9ce3aaac09f5087e896d"
+    },
+    {
+      "id": "ticketmaster-ed-sheeran",
+      "url": "https://www.ticketmaster.com/ed-sheeran-tickets/artist/1560779",
+      "domain": "ticketmaster.com",
+      "category": "ticketmaster",
+      "mechanisms": [
+        "bot-management",
+        "custom"
+      ],
+      "containsText": "Ed Sheeran",
+      "validationId": "validation-685aa1bef1afe566b62b"
+    },
+    {
+      "id": "ticketmaster-drake",
+      "url": "https://www.ticketmaster.com/drake-tickets/artist/1319371",
+      "domain": "ticketmaster.com",
+      "category": "ticketmaster",
+      "mechanisms": [
+        "bot-management",
+        "custom"
+      ],
+      "containsText": "Drake",
+      "validationId": "validation-bb2434154219efb9b536"
+    },
+    {
+      "id": "ticketmaster-event",
+      "url": "https://www.ticketmaster.com/taylor-swift-tickets/artist/1094215",
+      "domain": "ticketmaster.com",
+      "category": "ticketmaster",
+      "mechanisms": [
+        "bot-management",
+        "custom"
+      ],
+      "containsText": "Taylor Swift",
+      "validationId": "validation-f5a51871b6fcfc394301"
+    },
+    {
+      "id": "ticketmaster-coldplay",
+      "url": "https://www.ticketmaster.com/coldplay-tickets/artist/806431",
+      "domain": "ticketmaster.com",
+      "category": "ticketmaster",
+      "mechanisms": [
+        "bot-management",
+        "custom"
+      ],
+      "containsText": "Coldplay",
+      "validationId": "validation-91ffe11503b44d89dbbf"
+    }
+  ]
+}

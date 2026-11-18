@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 3,
+  "samplerVersion": 3,
+  "month": "2026-10",
+  "seed": "7b97269f186988642230d152e978f937a44e189d7291c62c928b8ba4f09d8236",
+  "snapshotHash": "347564cf4c6257096324f386ada74c3b6745c5d6e2d496764b0e17fcd39df555",
+  "corpusVersion": "beb439251de9a071de7190d2343077f7203d1a726fa6930fe403da8e8bfe6930",
+  "taxonomyHash": "f3c88599ea1f60a64f6b9b1be71fdd193e1ba7c499fc6e0c659441fa097ffb6d",
+  "generatedAt": "2026-10-08T15:40:32.000Z",
+  "perCategory": 5,
+  "categoryCounts": {
+    "akamai": 5,
+    "aws-waf": 5,
+    "cloudflare": 5,
+    "datadome": 5,
+    "kasada": 5,
+    "perimeterx": 5,
+    "ticketmaster": 5
+  },
+  "targets": [
+    {
+      "id": "crawlora-4af6d9e28447e229",
+      "url": "https://redcupra.es/",
+      "domain": "redcupra.es",
+      "category": "akamai",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Encuentra coches CUPRA, localiza tu punto de venta CUPRA más cercano y descubre ofertas increíbles",
+      "validationId": "validation-7d51ace96ac7348d2c68"
+    },
+    {
+      "id": "crawlora-96fdbcc342349078",
+      "url": "https://manulife.co.jp/",
+      "domain": "manulife.co.jp",
+      "category": "akamai",
+      "mechanisms": [
+        "bot-management",
+        "captcha"
+      ],
+      "containsText": "マニュライフ生命保険株式会社",
+      "validationId": "validation-127556725ddedf60d6f4"
+    },
+    {
+      "id": "crawlora-522e6e87f81731b7",
+      "url": "https://livecareer.fr/",
+      "domain": "livecareer.fr",
+      "category": "akamai",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Livecareer - créez un CV en ligne avec un CV designer",
+      "validationId": "validation-d3408d3999c14707b44e"
+    },
+    {
+      "id": "crawlora-848813c5938350eb",
+      "url": "https://logitravel.eu/",
+      "domain": "logitravel.eu",
+      "category": "akamai",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Experts in Holidays, Cruises & Tours",
+      "validationId": "validation-1aae47ebf9b8e71a4ffb"
+    },
+    {
+      "id": "crawlora-akamai-b55e223dc7",
+      "url": "https://mcclatchydc.com/",
+      "domain": "mcclatchydc.com",
+      "category": "akamai",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "National, World & Politics News | McClatchy Washington Bureau",
+      "validationId": "validation-ebbd5d462fea90a5542c"
+    },
+    {
+      "id": "emag-product",
+      "url": "https://www.emag.ro/telefon-mobil-apple-iphone-17-256gb-5g-black-mg6j4zd-a/pd/DGX9FV3BM",
+      "domain": "emag.ro",
+      "category": "aws-waf",
+      "mechanisms": [
+        "bot-management",
+        "waf"
+      ],
+      "containsText": "Telefon mobil Apple iPhone 17, 256GB, 5G, Black",
+      "validationId": "validation-a3ec111c964b890270d4"
+    },
+    {
+      "id": "databricks-careers",
+      "url": "https://www.databricks.com/company/careers/open-positions?department=Engineering&location=all",
+      "domain": "databricks.com",
+      "category": "aws-waf",
+      "mechanisms": [
+        "bot-management",
+        "waf"
+      ],
+      "containsText": "Databricks",
+      "validationId": "validation-e8430f66a153723fd0fc"
+    },
+    {
+      "id": "stubhub-event",
+      "url": "https://www.stubhub.com/taylor-swift-tickets",
+      "domain": "stubhub.com",
+      "category": "aws-waf",
+      "mechanisms": [
+        "bot-management",
+        "waf"
+      ],
+      "containsText": "Taylor Swift",
+      "validationId": "validation-e55280562e675511386b"
+    },
+    {
+      "id": "trustpilot-review",
+      "url": "https://www.trustpilot.com/review/amazon.com",
+      "domain": "trustpilot.com",
+      "category": "aws-waf",
+      "mechanisms": [
+        "bot-management",
+        "waf"
+      ],
+      "containsText": "Amazon",
+      "validationId": "validation-25b29a52786535bc48da"
+    },
+    {
+      "id": "realtor-search",
+      "url": "https://www.realtor.com/realestateandhomes-search/Chicago_IL",
+      "domain": "realtor.com",
+      "category": "aws-waf",
+      "mechanisms": [
+        "bot-management",
+        "waf"
+      ],
+      "containsText": "Chicago, IL homes for sale",
+      "validationId": "validation-92630d44b7663466c5be"
+    },
+    {
+      "id": "crawlora-cloudflare-6d93bdb2fd",
+      "url": "https://petroleumservicecompany.com/",
+      "domain": "petroleumservicecompany.com",
+      "category": "cloudflare",
+      "mechanisms": [
+        "waf"
+      ],
+      "containsText": "Featured Categories",
+      "validationId": "validation-737ecefa3a09e637dbfb"
+    },
+    {
+      "id": "crawlora-bd5f1035551ca84b",
+      "url": "https://spinzaclub.co.uk/",
+      "domain": "spinzaclub.co.uk",
+      "category": "cloudflare",
+      "mechanisms": [
+        "waf"
+      ],
+      "containsText": "Get to Know Anamanaguchi: The Musical Group Responsible For the Final Scott Pilgrim Video Game’s Soundtrack – as well as the Next One",
+      "validationId": "validation-7c082842861e67ba89b0"
+    },
+    {
+      "id": "crawlora-cloudflare-7ce257c485",
+      "url": "https://tomatomtl.com/",
+      "domain": "tomatomtl.com",
+      "category": "cloudflare",
+      "mechanisms": [
+        "waf"
+      ],
+      "containsText": "TomatoMTL – Chinese MTL Reading Assist Tool",
+      "validationId": "validation-431467d1751ba90b7037"
+    },
+    {
+      "id": "crawlora-cloudflare-f4306a9a9f",
+      "url": "https://bics.com/",
+      "domain": "bics.com",
+      "category": "cloudflare",
+      "mechanisms": [
+        "waf"
+      ],
+      "containsText": "Connecting people, applications, and devices. Worldwide.",
+      "validationId": "validation-e8e3f630fbd096e11c33"
+    },
+    {
+      "id": "crawlora-d72f47451524b574",
+      "url": "https://raleighmag.com/",
+      "domain": "raleighmag.com",
+      "category": "cloudflare",
+      "mechanisms": [
+        "waf"
+      ],
+      "containsText": "Raleigh Magazine | The Voice of Our City",
+      "validationId": "validation-38bd8a7007a10c074257"
+    },
+    {
+      "id": "crawlora-a1976cd6d2069fc7",
+      "url": "https://intersport-rent.fr/",
+      "domain": "intersport-rent.fr",
+      "category": "datadome",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Location ski et snowboard en ligne - Intersport-rent",
+      "validationId": "validation-3cde4e42e7279bd90237"
+    },
+    {
+      "id": "crawlora-datadome-59fec99220",
+      "url": "https://www.natwestgroupovations-redeem.co.uk/",
+      "domain": "natwestgroupovations-redeem.co.uk",
+      "category": "datadome",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Welcome to Ovations Redeem Online",
+      "validationId": "validation-dfc7766714de99400c35"
+    },
+    {
+      "id": "crawlora-datadome-69c2c51b56",
+      "url": "https://bissell.com/",
+      "domain": "bissell.com",
+      "category": "datadome",
+      "mechanisms": [
+        "bot-management",
+        "waf"
+      ],
+      "containsText": "BISSELL® | Carpet Cleaners, Vacuums, Steam Cleaners & More",
+      "validationId": "validation-6f7d07c1e61cc9be8299"
+    },
+    {
+      "id": "crawlora-ec206db3837a624d",
+      "url": "https://roadtechmarine.com.au/",
+      "domain": "roadtechmarine.com.au",
+      "category": "datadome",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Road Tech Marine | For the Boating, Caravanning & 4WD Enthusiast",
+      "validationId": "validation-cd2305d053186b8afbb4"
+    },
+    {
+      "id": "crawlora-fd666cb3c7f58f39",
+      "url": "https://epj-conferences.org/",
+      "domain": "epj-conferences.org",
+      "category": "datadome",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "EPJ Web of Conferences",
+      "validationId": "validation-2d9bb574b1b3729c9d1f"
+    },
+    {
+      "id": "footlocker-shoes",
+      "url": "https://www.footlocker.com/category/mens/shoes.html",
+      "domain": "footlocker.com",
+      "category": "kasada",
+      "mechanisms": [
+        "bot-management",
+        "browser-fingerprint",
+        "closed-vm"
+      ],
+      "containsText": "Shoes",
+      "validationId": "validation-802b24610f33e364d10f"
+    },
+    {
+      "id": "manual-kasada-nike-home-20261008",
+      "url": "https://www.nike.com/",
+      "domain": "nike.com",
+      "category": "kasada",
+      "mechanisms": [
+        "bot-management",
+        "browser-fingerprint",
+        "closed-vm",
+        "waf"
+      ],
+      "containsText": "Nike. Just Do It. Nike.com",
+      "validationId": "validation-f37212e927b36ddb1c1e"
+    },
+    {
+      "id": "crawlora-kasada-14227b626a",
+      "url": "https://funjet.com/",
+      "domain": "funjet.com",
+      "category": "kasada",
+      "mechanisms": [
+        "bot-management",
+        "browser-fingerprint",
+        "closed-vm",
+        "rate-limit"
+      ],
+      "containsText": "Up to 55% Off Vacation Packages*",
+      "validationId": "validation-64193254c48d47e9b2ac"
+    },
+    {
+      "id": "canadagoose-product",
+      "url": "https://www.canadagoose.com/us/en/pr/macmillan-parka-2080M.html",
+      "domain": "canadagoose.com",
+      "category": "kasada",
+      "mechanisms": [
+        "bot-management",
+        "browser-fingerprint",
+        "closed-vm"
+      ],
+      "containsText": "The MacMillan Parka provides protection for city living regardless of the weather.",
+      "validationId": "validation-164df5e43e38bfee0089"
+    },
+    {
+      "id": "hyatt-loyalty",
+      "url": "https://www.hyatt.com/loyalty/en-US",
+      "domain": "hyatt.com",
+      "category": "kasada",
+      "mechanisms": [
+        "bot-management",
+        "browser-fingerprint",
+        "closed-vm"
+      ],
+      "containsText": "World of Hyatt",
+      "validationId": "validation-b26c78a207737645aa0a"
+    },
+    {
+      "id": "carters-product",
+      "url": "https://www.carters.com/p/toddler-boy-polo-shirt-made-with-organic-cotton-in-stripes/V_2U855510",
+      "domain": "carters.com",
+      "category": "perimeterx",
+      "mechanisms": [
+        "bot-management",
+        "browser-fingerprint"
+      ],
+      "containsText": "Toddler Boy Polo Shirt Made with Organic Cotton in Stripes",
+      "validationId": "validation-e4e21c445618c1b53eee"
+    },
+    {
+      "id": "crawlora-perimeterx-12c1f65366",
+      "url": "https://snntv.com/",
+      "domain": "snntv.com",
+      "category": "perimeterx",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "SNN News – SNN, The Suncoast News Network",
+      "validationId": "validation-f83b48addcfa072415cb"
+    },
+    {
+      "id": "crawlora-caf6514faec5506d",
+      "url": "https://oxinst.com/",
+      "domain": "oxinst.com",
+      "category": "perimeterx",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Insight Awards 2026",
+      "validationId": "validation-063761f511f8502d7abc"
+    },
+    {
+      "id": "crawlora-perimeterx-3c052f6696",
+      "url": "https://wearegreenbay.com/",
+      "domain": "wearegreenbay.com",
+      "category": "perimeterx",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "Wisconsin News, Weather, and Sports",
+      "validationId": "validation-95944d3830b4217bd188"
+    },
+    {
+      "id": "crawlora-9db1252cddcb2d16",
+      "url": "https://wgnradio.com/",
+      "domain": "wgnradio.com",
+      "category": "perimeterx",
+      "mechanisms": [
+        "bot-management"
+      ],
+      "containsText": "WGN Radio 720 | Chicago News and Talk | wgnradio.com",
+      "validationId": "validation-d5bfa8fda39b0eb06cc3"
+    },
+    {
+      "id": "ticketmaster-event",
+      "url": "https://www.ticketmaster.com/taylor-swift-tickets/artist/1094215",
+      "domain": "ticketmaster.com",
+      "category": "ticketmaster",
+      "mechanisms": [
+        "bot-management",
+        "custom"
+      ],
+      "containsText": "Taylor Swift",
+      "validationId": "validation-874ccdb407627c303333"
+    },
+    {
+      "id": "ticketmaster-coldplay",
+      "url": "https://www.ticketmaster.com/coldplay-tickets/artist/806431",
+      "domain": "ticketmaster.com",
+      "category": "ticketmaster",
+      "mechanisms": [
+        "bot-management",
+        "custom"
+      ],
+      "containsText": "Coldplay",
+      "validationId": "validation-14bbaa94ea2c779b9cf3"
+    },
+    {
+      "id": "ticketmaster-ed-sheeran",
+      "url": "https://www.ticketmaster.com/ed-sheeran-tickets/artist/1560779",
+      "domain": "ticketmaster.com",
+      "category": "ticketmaster",
+      "mechanisms": [
+        "bot-management",
+        "custom"
+      ],
+      "containsText": "Ed Sheeran",
+      "validationId": "validation-e62f1bdec26a79d5bd6d"
+    },
+    {
+      "id": "ticketmaster-drake",
+      "url": "https://www.ticketmaster.com/drake-tickets/artist/1319371",
+      "domain": "ticketmaster.com",
+      "category": "ticketmaster",
+      "mechanisms": [
+        "bot-management",
+        "custom"
+      ],
+      "containsText": "Drake",
+      "validationId": "validation-85abd28ea8647ae07966"
+    },
+    {
+      "id": "ticketmaster-beyonce",
+      "url": "https://www.ticketmaster.com/beyonce-tickets/artist/894191",
+      "domain": "ticketmaster.com",
+      "category": "ticketmaster",
+      "mechanisms": [
+        "bot-management",
+        "custom"
+      ],
+      "containsText": "Beyoncé",
+      "validationId": "validation-dd79292c26e77db0fa73"
+    }
+  ]
+}

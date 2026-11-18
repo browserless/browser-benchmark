@@ -1,0 +1,211 @@
+{
+  "schema_version": 2,
+  "last_updated": "2026-08-06",
+  "note": "Track 1's no-stealth target set: real pages with no bot defense in front of them, used to measure pure connect/navigate/round-trip performance. Deliberately varied in page weight — a plain-text echo endpoint, a static docs page, a heavy reference article with images and templates, a JS-rendered app shell — because a single page shape would only reveal how a provider handles that one shape. None of these is example.com or any other trivial 1 KB placeholder: that target measures CDN edge performance rather than browser execution, and replacing it is one of the documented biases this suite exists to fix. Every `containsText` assertion below was confirmed present in the live page body — the 6 original targets by hand, the 28 added 2026-08-06 (to bring this set to parity with `protected-targets.json`'s size, per the budget-headroom calculation in `BUDGET.md`) via a live `kernel` run against every one of them, all 28 passing on the first attempt. Sourced independently, not from the sibling `web-data-frontier-benchmark` repo — every one of its targets is deliberately bot-protected, so it has nothing usable for a no-stealth set.",
+  "targets": [
+    {
+      "id": "wikipedia-web-browser",
+      "url": "https://en.wikipedia.org/wiki/Web_browser",
+      "containsText": "Tim Berners-Lee",
+      "note": "Heavy reference article — many images, templates, and internal links. The historical default target for this suite."
+    },
+    {
+      "id": "httpbin-html",
+      "url": "https://httpbin.org/html",
+      "containsText": "Herman Melville",
+      "note": "Minimal server-rendered HTML from a service built for HTTP testing — the lightest legitimate page in the set."
+    },
+    {
+      "id": "mdn-array-map",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
+      "containsText": "Array.prototype.map()",
+      "note": "Static documentation with heavy client-side navigation scaffolding."
+    },
+    {
+      "id": "github-react-repo",
+      "url": "https://github.com/facebook/react",
+      "containsText": "facebook/react",
+      "note": "JS-rendered application shell — a different rendering profile from the static pages above."
+    },
+    {
+      "id": "nasa-history",
+      "url": "https://www.nasa.gov/history/",
+      "containsText": "NASA",
+      "note": "Government CMS page — image-heavy, no bot defense."
+    },
+    {
+      "id": "herokuapp-testing-index",
+      "url": "https://the-internet.herokuapp.com/",
+      "containsText": "Available Examples",
+      "note": "Public automation-practice site, intentionally simple and stable."
+    },
+    {
+      "id": "books-toscrape-catalog",
+      "url": "https://books.toscrape.com/",
+      "containsText": "Books to Scrape",
+      "note": "Purpose-built scraping-practice catalog site — static, stable, zero bot defense by design."
+    },
+    {
+      "id": "quotes-toscrape-home",
+      "url": "https://quotes.toscrape.com/",
+      "containsText": "Quotes to Scrape",
+      "note": "Purpose-built scraping-practice site, same family as books.toscrape.com — different page structure."
+    },
+    {
+      "id": "wikipedia-python-language",
+      "url": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+      "containsText": "Python",
+      "note": "Heavy reference article, same profile as wikipedia-web-browser but a different topic/weight."
+    },
+    {
+      "id": "wikipedia-artificial-intelligence",
+      "url": "https://en.wikipedia.org/wiki/Artificial_intelligence",
+      "containsText": "Artificial intelligence",
+      "note": "Heavy reference article, one of Wikipedia's longest pages."
+    },
+    {
+      "id": "python-docs-tutorial",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "containsText": "Python Tutorial",
+      "note": "Static long-form documentation, different doc platform than the MDN target."
+    },
+    {
+      "id": "mdn-css-guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS",
+      "containsText": "CSS",
+      "note": "Same doc platform as mdn-array-map, different section — MDN's own client-side nav scaffolding."
+    },
+    {
+      "id": "github-vscode-repo",
+      "url": "https://github.com/microsoft/vscode",
+      "containsText": "Visual Studio Code",
+      "note": "JS-rendered app shell, same profile as github-react-repo but a much larger repo."
+    },
+    {
+      "id": "wikipedia-world-wide-web",
+      "url": "https://en.wikipedia.org/wiki/World_Wide_Web",
+      "containsText": "World Wide Web",
+      "note": "Heavy reference article, thematically tied to this project."
+    },
+    {
+      "id": "w3c-html52-spec",
+      "url": "https://www.w3.org/TR/html52/",
+      "containsText": "HTML",
+      "note": "Static W3C spec document — long, plain, text-heavy."
+    },
+    {
+      "id": "ietf-rfc2616",
+      "url": "https://datatracker.ietf.org/doc/html/rfc2616",
+      "containsText": "Hypertext Transfer Protocol",
+      "note": "Static IETF RFC — plain-text-like, minimal styling, a different rendering profile from any other target."
+    },
+    {
+      "id": "gutenberg-pride-and-prejudice",
+      "url": "https://www.gutenberg.org/ebooks/1342",
+      "containsText": "Pride and Prejudice",
+      "note": "Public-domain text catalog page — a different content type (literary text) than any other target."
+    },
+    {
+      "id": "python-org-home",
+      "url": "https://www.python.org/",
+      "containsText": "Python",
+      "note": "Project homepage, moderate weight."
+    },
+    {
+      "id": "httpbin-json",
+      "url": "https://httpbin.org/json",
+      "containsText": "Wonderwidgets",
+      "note": "Same HTTP-testing service as httpbin-html, a minimal JSON endpoint instead of HTML."
+    },
+    {
+      "id": "usa-gov-home",
+      "url": "https://www.usa.gov/",
+      "containsText": "USAGov",
+      "note": "Government portal homepage, different agency/profile than nasa-history."
+    },
+    {
+      "id": "loc-gov-home",
+      "url": "https://www.loc.gov/",
+      "containsText": "Library of Congress",
+      "note": "Government CMS page, media-heavy."
+    },
+    {
+      "id": "wikipedia-history-of-internet",
+      "url": "https://en.wikipedia.org/wiki/History_of_the_Internet",
+      "containsText": "History of the Internet",
+      "note": "Heavy reference article."
+    },
+    {
+      "id": "gnu-bash-manual",
+      "url": "https://www.gnu.org/software/bash/manual/bash.html",
+      "containsText": "Bash Reference Manual",
+      "note": "Static long-form manual, single huge page rather than paginated docs."
+    },
+    {
+      "id": "rfc-editor-http-spec",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110",
+      "containsText": "HTTP Semantics",
+      "note": "Static spec document, different host/rendering than the IETF datatracker RFC above."
+    },
+    {
+      "id": "herokuapp-tables",
+      "url": "https://the-internet.herokuapp.com/tables",
+      "containsText": "Data Tables",
+      "note": "Same automation-practice site as herokuapp-testing-index, a table-rendering page."
+    },
+    {
+      "id": "herokuapp-dynamic-content",
+      "url": "https://the-internet.herokuapp.com/dynamic_content",
+      "containsText": "Dynamic Content",
+      "note": "Same site, a page whose content changes per load — a different profile than the static index."
+    },
+    {
+      "id": "playwright-todomvc-demo",
+      "url": "https://demo.playwright.dev/todomvc",
+      "containsText": "todos",
+      "note": "Public JS SPA demo app maintained specifically for browser-automation testing."
+    },
+    {
+      "id": "saucedemo-login",
+      "url": "https://www.saucedemo.com/",
+      "containsText": "Swag Labs",
+      "note": "Sauce Labs' public demo e-commerce site, built specifically for test-automation practice."
+    },
+    {
+      "id": "httpbin-forms-post",
+      "url": "https://httpbin.org/forms/post",
+      "containsText": "Customer name",
+      "note": "Same HTTP-testing service, a plain HTML form page."
+    },
+    {
+      "id": "wikipedia-climate-change",
+      "url": "https://en.wikipedia.org/wiki/Climate_change",
+      "containsText": "Climate change",
+      "note": "Heavy reference article."
+    },
+    {
+      "id": "wikipedia-renewable-energy",
+      "url": "https://en.wikipedia.org/wiki/Renewable_energy",
+      "containsText": "Renewable energy",
+      "note": "Heavy reference article."
+    },
+    {
+      "id": "wikipedia-machine-learning",
+      "url": "https://en.wikipedia.org/wiki/Machine_learning",
+      "containsText": "Machine learning",
+      "note": "Heavy reference article."
+    },
+    {
+      "id": "digitalocean-node-tutorial",
+      "url": "https://www.digitalocean.com/community/tutorials/how-to-install-node-js-on-ubuntu-22-04",
+      "containsText": "Node.js",
+      "note": "Community tutorial content, JS-ecosystem topic — a different publisher profile than the docs sites above."
+    },
+    {
+      "id": "mdn-http-guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+      "containsText": "HTTP",
+      "note": "Same doc platform as mdn-array-map/mdn-css-guide, a different section."
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "corpusVersion": "d326405aa3fb1813b9306aa1ff297b197ec07fba2d5819ea34800f5023144283",
+  "generatedAt": "2026-11-17T22:49:55.665Z",
+  "totals": {
+    "entries": 1662,
+    "eligible": 994,
+    "candidate": 371,
+    "quarantined": 297,
+    "registrableDomains": 1657
+  },
+  "categories": {
+    "akamai": {
+      "total": 400,
+      "eligible": 243,
+      "candidate": 47,
+      "quarantined": 110,
+      "registrableDomains": 400,
+      "minimumEligible": 5,
+      "targetEligible": 250
+    },
+    "aws-waf": {
+      "total": 180,
+      "eligible": 74,
+      "candidate": 74,
+      "quarantined": 32,
+      "registrableDomains": 180,
+      "minimumEligible": 5,
+      "targetEligible": 100
+    },
+    "cloudflare": {
+      "total": 567,
+      "eligible": 398,
+      "candidate": 121,
+      "quarantined": 48,
+      "registrableDomains": 567,
+      "minimumEligible": 5,
+      "targetEligible": 350
+    },
+    "datadome": {
+      "total": 260,
+      "eligible": 145,
+      "candidate": 62,
+      "quarantined": 53,
+      "registrableDomains": 260,
+      "minimumEligible": 5,
+      "targetEligible": 150
+    },
+    "kasada": {
+      "total": 30,
+      "eligible": 5,
+      "candidate": 12,
+      "quarantined": 13,
+      "registrableDomains": 30,
+      "minimumEligible": 5,
+      "targetEligible": 29
+    },
+    "perimeterx": {
+      "total": 220,
+      "eligible": 124,
+      "candidate": 55,
+      "quarantined": 41,
+      "registrableDomains": 220,
+      "minimumEligible": 5,
+      "targetEligible": 120
+    },
+    "ticketmaster": {
+      "total": 5,
+      "eligible": 5,
+      "candidate": 0,
+      "quarantined": 0,
+      "registrableDomains": 1,
+      "minimumEligible": 5,
+      "targetEligible": 5
+    }
+  }
+}

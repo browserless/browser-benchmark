@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: 'If you use Browser Benchmark, cite this software and the exact result snapshot you analyzed.'
+title: 'Browser Benchmark'
+type: software
+authors:
+  - name: 'Browserless'
+version: 0.1.0
+date-released: 2026-10-14
+repository-code: 'https://github.com/browserless/browser-benchmark'
+license: MIT

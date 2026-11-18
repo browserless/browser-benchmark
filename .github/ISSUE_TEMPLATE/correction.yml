@@ -1,0 +1,47 @@
+name: Benchmark correction / dispute
+description: Dispute a published number or submit a corrected provider configuration.
+title: '[correction]: '
+labels: ['correction']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a correction. Disputes and their resolutions stay public.
+        Filter and sort state live in the page URL — please link the exact view that
+        shows the number you dispute.
+  - type: input
+    id: view-url
+    attributes:
+      label: Link to the exact view
+      description: Paste the page URL showing the disputed figure (filters and sort included).
+      placeholder: https://…/?ts=protected&ab=kasada
+    validations:
+      required: true
+  - type: input
+    id: run
+    attributes:
+      label: Run
+      description: The run date or file name (shown in the run-info strip and Run history).
+      placeholder: track1-2026-08-06T06-37-30-283Z.jsonl
+    validations:
+      required: true
+  - type: textarea
+    id: dispute
+    attributes:
+      label: What is wrong, and what did you expect?
+      description: Name the provider, metric, and value. If you have your own measurements, include how they were taken.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Corrected configuration (if applicable)
+      description: |
+        If the issue is a misconfiguration (wrong API usage, missing account setting,
+        wrong stealth tier), describe the corrected setup so the next run can use it.
+  - type: checkboxes
+    id: vendor
+    attributes:
+      label: Affiliation
+      options:
+        - label: I represent one of the measured vendors

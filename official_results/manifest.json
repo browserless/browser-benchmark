@@ -1,0 +1,44 @@
+[
+  {
+    "track": "track1",
+    "filename": "track1-2026-10-eu-west.jsonl",
+    "timestamp": "2026-10-21T00:58:33.225Z",
+    "gitSha": null,
+    "sha256": "f36c3403257b870bc29f218010f248a8683989ab51be7f50993d7c6f6529a21a"
+  },
+  {
+    "track": "track1",
+    "filename": "track1-2026-10-us-east.jsonl",
+    "timestamp": "2026-10-21T00:22:23.255Z",
+    "gitSha": null,
+    "sha256": "a286af41422c3eb6dd427eefabdb54fb0e31bd062dd6940272369d156cc6464f"
+  },
+  {
+    "track": "track1",
+    "filename": "track1-2026-10-us-west.jsonl",
+    "timestamp": "2026-10-20T21:42:08.284Z",
+    "gitSha": null,
+    "sha256": "b28693d29638f6a779bca5b31de0c3613b9808a859d0908e83db17e46237a8a2"
+  },
+  {
+    "track": "track1",
+    "filename": "track1-2026-09-10T15-58-18-602Z.jsonl",
+    "timestamp": "2026-09-10T15:58:18.602Z",
+    "gitSha": "dbccb2ed40f33615813d043f5245175c4d56e6f8",
+    "sha256": "6aa77a2af6e95d6dc4c99dbbd42914691ee7568e922c13e814a9c1f04f8f770f"
+  },
+  {
+    "track": "track1",
+    "filename": "track1-2026-09-09T20-16-38-650Z.jsonl",
+    "timestamp": "2026-09-09T20:16:38.650Z",
+    "gitSha": "dbccb2ed40f33615813d043f5245175c4d56e6f8",
+    "sha256": "dd4c46c9dd31528102df745bce62bfcfa0c58a4af14196008018568cc36867c8"
+  },
+  {
+    "track": "track1",
+    "filename": "track1-2026-09-04T21-27-05-983Z-merged.jsonl",
+    "timestamp": "2026-09-04T21:27:05.983Z",
+    "gitSha": "079845fa0a0beb4cb131f117f1b2647d14e9afff",
+    "sha256": "d98a964807318aa0139eb00442491e184d4d89c626c6d27f27c0daee41611f09"
+  }
+]

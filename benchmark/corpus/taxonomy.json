@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "categories": [
+    {
+      "id": "akamai",
+      "active": true,
+      "label": "Akamai",
+      "classificationPriority": 50,
+      "minimumEligible": 5,
+      "targetEligible": 250,
+      "candidateBuffer": 400,
+      "maximumUrlsPerDomain": 1,
+      "validationTtlDays": 90,
+      "sourceAliases": ["Akamai Bot Manager"],
+      "defaultMechanisms": ["bot-management", "browser-fingerprint"],
+      "detection": {
+        "headerNames": ["akamai-grn"],
+        "headerValues": ["akamaighost"],
+        "cookieNames": ["_abck", "bm_sz", "ak_bmsc"],
+        "bodyText": [],
+        "hostSuffixes": []
+      }
+    },
+    {
+      "id": "aws-waf",
+      "active": true,
+      "label": "AWS WAF",
+      "classificationPriority": 40,
+      "minimumEligible": 5,
+      "targetEligible": 100,
+      "candidateBuffer": 180,
+      "maximumUrlsPerDomain": 1,
+      "validationTtlDays": 90,
+      "sourceAliases": ["AWS WAF CAPTCHA", "AWS WAF"],
+      "defaultMechanisms": ["waf", "bot-management"],
+      "detection": {
+        "headerNames": ["x-amzn-waf-action"],
+        "headerValues": [],
+        "cookieNames": ["aws-waf-token"],
+        "bodyText": [],
+        "hostSuffixes": []
+      }
+    },
+    {
+      "id": "cloudflare",
+      "active": true,
+      "label": "Cloudflare",
+      "classificationPriority": 100,
+      "minimumEligible": 5,
+      "targetEligible": 350,
+      "candidateBuffer": 550,
+      "maximumUrlsPerDomain": 1,
+      "validationTtlDays": 90,
+      "sourceAliases": ["Cloudflare"],
+      "defaultMechanisms": ["waf", "bot-management"],
+      "detection": {
+        "headerNames": ["cf-ray"],
+        "headerValues": ["cloudflare"],
+        "cookieNames": ["__cf_bm"],
+        "bodyText": [],
+        "hostSuffixes": []
+      }
+    },
+    {
+      "id": "datadome",
+      "active": true,
+      "label": "DataDome",
+      "classificationPriority": 20,
+      "minimumEligible": 5,
+      "targetEligible": 150,
+      "candidateBuffer": 260,
+      "maximumUrlsPerDomain": 1,
+      "validationTtlDays": 90,
+      "sourceAliases": ["DataDome"],
+      "defaultMechanisms": ["bot-management", "browser-fingerprint"],
+      "detection": {
+        "headerNames": ["x-datadome"],
+        "headerValues": [],
+        "cookieNames": ["datadome"],
+        "bodyText": [],
+        "hostSuffixes": []
+      }
+    },
+    {
+      "id": "kasada",
+      "active": true,
+      "label": "Kasada",
+      "classificationPriority": 10,
+      "minimumEligible": 5,
+      "targetEligible": 29,
+      "candidateBuffer": 60,
+      "maximumUrlsPerDomain": 1,
+      "validationTtlDays": 60,
+      "sourceAliases": ["Kasada"],
+      "defaultMechanisms": ["bot-management", "browser-fingerprint", "closed-vm"],
+      "detection": {
+        "headerNames": ["x-kpsdk"],
+        "headerValues": [],
+        "cookieNames": [],
+        "bodyText": ["kpsdk"],
+        "hostSuffixes": []
+      }
+    },
+    {
+      "id": "perimeterx",
+      "active": true,
+      "label": "PerimeterX / HUMAN",
+      "classificationPriority": 30,
+      "minimumEligible": 5,
+      "targetEligible": 120,
+      "candidateBuffer": 220,
+      "maximumUrlsPerDomain": 1,
+      "validationTtlDays": 90,
+      "sourceAliases": ["PerimeterX (HUMAN)", "PerimeterX", "HUMAN"],
+      "defaultMechanisms": ["bot-management", "browser-fingerprint"],
+      "detection": {
+        "headerNames": ["x-px"],
+        "headerValues": [],
+        "cookieNames": ["_px", "_pxhd", "_pxvid"],
+        "bodyText": [],
+        "hostSuffixes": []
+      }
+    },
+    {
+      "id": "ticketmaster",
+      "active": true,
+      "label": "Ticketmaster custom defense",
+      "classificationPriority": 5,
+      "minimumEligible": 5,
+      "targetEligible": 5,
+      "candidateBuffer": 5,
+      "maximumUrlsPerDomain": 5,
+      "validationTtlDays": 30,
+      "sourceAliases": [],
+      "defaultMechanisms": ["bot-management", "custom"],
+      "detection": {
+        "headerNames": [],
+        "headerValues": [],
+        "cookieNames": [],
+        "bodyText": [],
+        "hostSuffixes": ["ticketmaster.com"]
+      }
+    }
+  ]
+}

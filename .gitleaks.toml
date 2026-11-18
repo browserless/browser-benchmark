@@ -1,0 +1,12 @@
+title = "Browser Benchmark secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public DPG consent-page site identifiers recorded as corpus evidence"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+regexes = ['''^(vvnqgfzkjulja5x5|y9youcy2je6ziq5z)$''']
+paths = ['''benchmark/corpus/(validation|versions)/.*\.ndjson$''']

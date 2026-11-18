@@ -1,0 +1,241 @@
+{
+  "schema_version": 4,
+  "last_updated": "2026-09-03",
+  "note": "Track 1's full-stealth target set: real pages behind a named commercial bot-defense product. Each carries a `containsText` assertion because a soft block answers HTTP 200 with a challenge or interstitial page — navigation succeeding proves nothing on its own, so an iteration only counts as a bypass when the page's real content is present. Seven vendors are covered so a provider's stealth stack can't score well by defeating just one — ticketmaster is that site's own in-house defense, not one of the six named commercial products the rest of this set covers. 2026-08-09: grew the two thinnest per-vendor cells so each is a rate rather than a coin flip — aws-waf 2 -> 5 (added stubhub-event, trustpilot-review, databricks-careers) and kasada 1 -> 3 (added footlocker-shoes, hyatt-loyalty). Kasada stops at 3, not 5, because it is genuinely rarer in the wild — those are all the Kasada pages the sibling web-data-frontier-benchmark carries. url + antibot for all five come from that sibling's tests.const.ts; containsText for footlocker-shoes/stubhub-event/trustpilot-review is reused from it, while hyatt-loyalty and databricks-careers use a self-evident brand/program string chosen here (the sibling had none / a mismatched one). All five were live-verified with a Browserless SFO bypass on 2026-09-03. Targets and their containsText assertions are reused from web-data-frontier-benchmark's tests.const.ts (a sibling benchmark in this project that exercises the same pages through web-unblocker APIs), so the antibot classification and the expected-content string are both already verified there rather than guessed at here — except the 24 targets added 2026-08-05/06 (emag-product, ticketmaster-event, and 22 more) and the five 2026-08-09 additions, each independently re-verified live against kernel and/or browserless rather than trusted secondhand. `temu-product` was tried in that same pass and dropped: even browserless's full-stealth reached it cleanly (status 200, no challenge detected) but its containsText still never matched, so the assertion itself was stale, not a real block. `goodrx-drug-info` initially had no confirmed live bypass — both providers hit real PerimeterX signals (a genuine block on kernel, a 191s CDP protocol timeout on browserless) — but that browserless failure turned out to be an unrelated bug (puppeteer-core's own internal CDP calls had no timeout of their own; see runner.ts's PROTOCOL_TIMEOUT_MS), and re-running after that fix bypassed cleanly. 2026-09-03: replaced Zara's removed linen overshirt page (HTTP 410) with the live TRF cropped denim overshirt and confirmed the new assertion with a Browserless SFO bypass.",
+  "targets": [
+    {
+      "id": "allegro-product",
+      "url": "https://allegro.pl/oferta/bukiet-roz-roze-sztuczne-kwiaty-jak-zywe-prezent-walentynki-piekne-mydlane-16842279548",
+      "antibot": "datadome",
+      "containsText": "BUKIET RÓŻ RÓŻE SZTUCZNE KWIATY JAK ŻYWE PREZENT"
+    },
+    {
+      "id": "etsy-listing",
+      "url": "https://www.etsy.com/listing/4409872205/linen-sheer-cafe-curtains-farmhouse",
+      "antibot": "datadome",
+      "containsText": "Linen Sheer Cafe Curtains"
+    },
+    {
+      "id": "amazon-product",
+      "url": "https://www.amazon.com/Combination-Lock-Shackle-Security-Mounting-Bicycle-Secure/dp/B08KCWFMRS",
+      "antibot": "akamai",
+      "containsText": "Bike Lock Heavy Duty Anti Theft, Keyed Bike U Lock with 4FT Security Cable and Mounting Bracket for Road Bike, Mountain Bike, Folding Bike"
+    },
+    {
+      "id": "nike-product",
+      "url": "https://www.nike.com/t/kd19-purple-stuff-basketball-shoes-vrLfPVAT/IH1117-500",
+      "antibot": "akamai",
+      "containsText": "Purple Stuff"
+    },
+    {
+      "id": "walmart-product",
+      "url": "https://www.walmart.com/ip/Nike-Men-s-Short-Sleeve-Just-Do-It-Swoosh-Graphic-Active-T-Shirt-Navy-L/2501897203",
+      "antibot": "perimeterx",
+      "containsText": "Short Sleeve Just Do It Swoosh Graphic Active"
+    },
+    {
+      "id": "target-product",
+      "url": "https://www.target.com/p/1-39-6-34-x2-39-6-34-so-happy-you-39-re-here-doormat-natural-threshold-8482/-/A-82253413",
+      "antibot": "perimeterx",
+      "containsText": "So Happy You"
+    },
+    {
+      "id": "indeed-job-search",
+      "url": "https://www.indeed.com/l-chicago,-il-jobs.html",
+      "antibot": "cloudflare",
+      "containsText": "jobs in Chicago, IL"
+    },
+    {
+      "id": "stockx-product",
+      "url": "https://stockx.com/air-jordan-5-retro-black-university-blue-2026",
+      "antibot": "cloudflare",
+      "containsText": "Jordan 5 Retro"
+    },
+    {
+      "id": "canadagoose-product",
+      "url": "https://www.canadagoose.com/us/en/pr/macmillan-parka-2080M.html",
+      "antibot": "kasada",
+      "containsText": "The MacMillan Parka provides protection for city living regardless of the weather."
+    },
+    {
+      "id": "realtor-search",
+      "url": "https://www.realtor.com/realestateandhomes-search/Chicago_IL",
+      "antibot": "aws-waf",
+      "containsText": "Chicago, IL homes for sale"
+    },
+    {
+      "id": "emag-product",
+      "url": "https://www.emag.ro/telefon-mobil-apple-iphone-17-256gb-5g-black-mg6j4zd-a/pd/DGX9FV3BM/",
+      "antibot": "aws-waf",
+      "containsText": "Telefon mobil Apple iPhone 17, 256GB, 5G, Black"
+    },
+    {
+      "id": "ticketmaster-event",
+      "url": "https://www.ticketmaster.com/taylor-swift-tickets/artist/1094215",
+      "antibot": "ticketmaster",
+      "containsText": "Taylor Swift"
+    },
+    {
+      "id": "saksfifthavenue-product",
+      "url": "https://www.saksfifthavenue.com/product/loewe-striped-slim-zip-front-top-0400026423433.html",
+      "antibot": "datadome",
+      "containsText": "LOEWE's long-sleeve top features a staggered stripe print"
+    },
+    {
+      "id": "neimanmarcus-product",
+      "url": "https://www.neimanmarcus.com/p/gorski-reversible-toscana-lamb-shearling-jacket-prod282500173",
+      "antibot": "datadome",
+      "containsText": "Reversible Toscana Lamb Shearling Jacket"
+    },
+    {
+      "id": "autozone-product",
+      "url": "https://www.autozone.com/p/valvoline-maxlife-full-synthetic-motor-oil-vv179/539362",
+      "antibot": "datadome",
+      "containsText": "Valvoline Full Synthetic High Mileage Full Synthetic 5W-30 Motor Oil 1 Quart"
+    },
+    {
+      "id": "marketwatch-stock",
+      "url": "https://www.marketwatch.com/investing/stock/psky",
+      "antibot": "datadome",
+      "containsText": "Paramount Skydance Corp"
+    },
+    {
+      "id": "barrons-article",
+      "url": "https://www.barrons.com/articles/micron-stock-price-memory-chips-trump-5c6f7870",
+      "antibot": "datadome",
+      "containsText": "Micron Stock Hits $1 Trillion. Trump and Wall Street Unite Behind the Chip Titan."
+    },
+    {
+      "id": "cargurus-listing",
+      "url": "https://www.cargurus.com/details/451977844",
+      "antibot": "datadome",
+      "containsText": "2018 Ford F-150 King Ranch SuperCrew 4WD"
+    },
+    {
+      "id": "lowes-product",
+      "url": "https://www.lowes.com/pd/James-Martin-Vanities-Bristol-72-in-Whitewashed-Walnut-Undermount-Double-Sink-Bathroom-Vanity-with-Eternal-Jasmine-Pearl-Quartz-Top/5013813827",
+      "antibot": "akamai",
+      "containsText": "James Martin Vanities Bristol 72-in Whitewashed Walnut Undermount Double Sink Bathroom Vanity with Eternal Jasmine Pearl Quartz Top"
+    },
+    {
+      "id": "lululemon-product",
+      "url": "https://shop.lululemon.com/p/mens-jackets-and-hoodies-hoodies/Ease-The-Day-Hoodie/_/prod20009295",
+      "antibot": "akamai",
+      "containsText": "Ease The Day Hoodie"
+    },
+    {
+      "id": "zara-product",
+      "url": "https://www.zara.com/us/en/trf-crop-denim-overshirt-p04730070.html?v1=554688630",
+      "antibot": "akamai",
+      "containsText": "TRF CROPPED DENIM OVERSHIRT"
+    },
+    {
+      "id": "louisvuitton-product",
+      "url": "https://us.louisvuitton.com/eng-us/products/lv-tilted-sneaker-nvprod7310009v/1AJS39",
+      "antibot": "akamai",
+      "containsText": "LV Tilted Sneaker"
+    },
+    {
+      "id": "homedepot-product",
+      "url": "https://www.homedepot.com/p/Milwaukee-M18-FUEL-18-Volt-Lithium-Ion-Brushless-Cordless-Gen-II-18-Gauge-Brad-Nailer-Tool-Only-2746-20/309752194",
+      "antibot": "akamai",
+      "containsText": "M18 FUEL 18-Volt Lithium-Ion Brushless Cordless Gen II 18-Gauge Brad Nailer (Tool-Only)"
+    },
+    {
+      "id": "mouser-product",
+      "url": "https://www.mouser.com/ProductDetail/DFRobot/FIT1030?qs=6avfeC6zeS76UUpWZZX%252B0w%3D%3D",
+      "antibot": "akamai",
+      "containsText": "426-FIT1030"
+    },
+    {
+      "id": "att-product",
+      "url": "https://www.att.com/buy/phones/samsung-galaxy-s26-ultra.html",
+      "antibot": "akamai",
+      "containsText": "Samsung Galaxy S26 Ultra"
+    },
+    {
+      "id": "verizon-product",
+      "url": "https://www.verizon.com/smartphones/apple-iphone-17-pro-max/",
+      "antibot": "akamai",
+      "containsText": "Apple iPhone 17 Pro Max"
+    },
+    {
+      "id": "ashleyfurniture-product",
+      "url": "https://www.ashleyfurniture.com/p/roanhowe_dining_table_and_4_chairs/APG-D76935-5P.html",
+      "antibot": "perimeterx",
+      "containsText": "Roanhowe Dining Table and 4 Chairs"
+    },
+    {
+      "id": "carters-product",
+      "url": "https://www.carters.com/p/toddler-boy-polo-shirt-made-with-organic-cotton-in-stripes/V_2U855510",
+      "antibot": "perimeterx",
+      "containsText": "Toddler Boy Polo Shirt Made with Organic Cotton in Stripes"
+    },
+    {
+      "id": "ralphlauren-product",
+      "url": "https://www.ralphlauren.com/men-clothing-button-down-shirts/garment-dyed-oxford-shirt/460022.html",
+      "antibot": "perimeterx",
+      "containsText": "Garment-Dyed Oxford Shirt"
+    },
+    {
+      "id": "goodrx-drug-info",
+      "url": "https://www.goodrx.com/advil",
+      "antibot": "perimeterx",
+      "containsText": "About generic Advil"
+    },
+    {
+      "id": "congress-gov-bill",
+      "url": "https://www.congress.gov/bill/117th-congress/house-bill/3684",
+      "antibot": "cloudflare",
+      "containsText": "Infrastructure Investment and Jobs Act"
+    },
+    {
+      "id": "capterra-category",
+      "url": "https://www.capterra.com/project-management-software/",
+      "antibot": "cloudflare",
+      "containsText": "Project Management Software"
+    },
+    {
+      "id": "digikey-product",
+      "url": "https://www.digikey.com/en/products/detail/texas-instruments/NE555P/277057",
+      "antibot": "cloudflare",
+      "containsText": "NE555"
+    },
+    {
+      "id": "macys-search",
+      "url": "https://www.macys.com/xapi/discover/v1/page?pathname=/shop/womens/clothing/pants/Upc_bops_purchasable/10&id=157&_navigationType=BROWSE&_shoppingMode=SITE&sortBy=BEST_SELLERS&productsPerPage=120&_application=SITE&_regionCode=US&currencyCode=USD&_deviceType=DESKTOP&_customerState=GUEST&_additionalStoreLocations=10&pageIndex=1",
+      "antibot": "akamai",
+      "containsText": "Build your wardrobe with Macy's Women's Pants, offering a variety of styles from tailored trousers"
+    },
+    {
+      "id": "footlocker-shoes",
+      "url": "https://www.footlocker.com/category/mens/shoes.html",
+      "antibot": "kasada",
+      "containsText": "Shoes"
+    },
+    {
+      "id": "hyatt-loyalty",
+      "url": "https://www.hyatt.com/loyalty/en-US",
+      "antibot": "kasada",
+      "containsText": "World of Hyatt"
+    },
+    {
+      "id": "stubhub-event",
+      "url": "https://www.stubhub.com/taylor-swift-tickets",
+      "antibot": "aws-waf",
+      "containsText": "Taylor Swift"
+    },
+    {
+      "id": "trustpilot-review",
+      "url": "https://www.trustpilot.com/review/amazon.com",
+      "antibot": "aws-waf",
+      "containsText": "Amazon"
+    },
+    {
+      "id": "databricks-careers",
+      "url": "https://www.databricks.com/company/careers/open-positions?department=Engineering&location=all",
+      "antibot": "aws-waf",
+      "containsText": "Databricks"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+node_modules
+results
+benchmark/pricing.json
+benchmark/tasks/agentic-tasks.json
+benchmark/corpus/versions
+benchmark/corpus/snapshots
+official_results/snapshots
+website/.next
+website/out
+website/public/api
+website/next-env.d.ts
+*.tsbuildinfo

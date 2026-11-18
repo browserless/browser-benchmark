@@ -1,0 +1,367 @@
+{
+  "schema_version": 18,
+  "default_task_ids": [
+    "hn-top-story-title",
+    "wikipedia-browser-inventor",
+    "wikipedia-first-browser-year",
+    "alltrails-lands-end-trail-length",
+    "dickssportinggoods-daly-city-address",
+    "streeteasy-roommate-article-author",
+    "nasa-founding-year",
+    "epa-founding-year",
+    "lego-headquarters-country",
+    "apple-headquarters-address",
+    "github-react-license",
+    "dan-marino-career-touchdowns",
+    "warfarin-aspirin-interaction",
+    "screenrant-acquired-by",
+    "herokuapp-secure-login-message"
+  ],
+  "tasks": [
+    {
+      "id": "hn-top-story-title",
+      "description": "Go to Hacker News and report the title of the current #1 story.",
+      "startingUrl": "https://news.ycombinator.com/",
+      "dynamicGroundTruth": "hn-top-story",
+      "shape": "read"
+    },
+    {
+      "id": "wikipedia-browser-inventor",
+      "description": "On Wikipedia's 'Web browser' article, find and report who is credited with creating the first web browser.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Web_browser",
+      "groundTruth": "Tim Berners-Lee",
+      "shape": "read"
+    },
+    {
+      "id": "wikipedia-first-browser-year",
+      "description": "On Wikipedia's 'Web browser' article, find and report the year the first web browser was released.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Web_browser",
+      "groundTruth": "1990",
+      "shape": "read"
+    },
+    {
+      "id": "httpbin-form-submit",
+      "description": "Go to https://httpbin.org/forms/post. Fill in the customer name field with 'Browserless Benchmark' and select 'Large' as the pizza size, then submit the form. Report what the response page shows for the submitted customer name.",
+      "startingUrl": "https://httpbin.org/forms/post",
+      "groundTruth": "Browserless Benchmark",
+      "shape": "form"
+    },
+    {
+      "id": "alltrails-lands-end-trail-length",
+      "description": "On AllTrails, find the 'Lands End Trail' in San Francisco, California and report its total length in miles.",
+      "startingUrl": "https://www.alltrails.com/trail/us/california/lands-end-trail",
+      "groundTruth": "3.4",
+      "antibot": "datadome",
+      "shape": "read"
+    },
+    {
+      "id": "dickssportinggoods-daly-city-address",
+      "description": "Find the DICK'S Sporting Goods store location page for Daly City, California and report its street address.",
+      "startingUrl": "https://stores.dickssportinggoods.com/ca/daly-city/1092/",
+      "groundTruth": "64 Serramonte Center",
+      "shape": "read"
+    },
+    {
+      "id": "streeteasy-roommate-article-author",
+      "description": "On the StreetEasy blog, find the article titled 'How to Find the Perfect Roommate in NYC' and report its author's byline.",
+      "startingUrl": "https://streeteasy.com/blog/how-to-find-a-roommate-in-nyc/",
+      "groundTruth": "Kathryn O'Shea-Evans",
+      "shape": "read"
+    },
+    {
+      "id": "nasa-founding-year",
+      "description": "On NASA's history page, find and report the year NASA was established.",
+      "startingUrl": "https://www.nasa.gov/history/",
+      "groundTruth": "1958",
+      "shape": "read"
+    },
+    {
+      "id": "epa-founding-year",
+      "description": "On the EPA's history page, find and report the year the EPA was established.",
+      "startingUrl": "https://www.epa.gov/history/origins-epa",
+      "groundTruth": "1970",
+      "shape": "read"
+    },
+    {
+      "id": "vogue-first-issue-year",
+      "description": "On Wikipedia's 'Vogue (magazine)' article, find and report the year Vogue's first issue was published.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Vogue_(magazine)",
+      "groundTruth": "1892",
+      "shape": "read"
+    },
+    {
+      "id": "henry-ford-birth-date",
+      "description": "On Wikipedia's 'Henry Ford' article, find and report Henry Ford's birth date.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Henry_Ford",
+      "groundTruth": "July 30, 1863",
+      "shape": "read"
+    },
+    {
+      "id": "khan-academy-founder",
+      "description": "On Khan Academy's website, find and report the name of Khan Academy's founder.",
+      "startingUrl": "https://www.khanacademy.org/about/our-board",
+      "groundTruth": "Sal Khan",
+      "shape": "read"
+    },
+    {
+      "id": "lego-headquarters-country",
+      "description": "On LEGO's website, find and report which country the LEGO Group is headquartered in.",
+      "startingUrl": "https://www.lego.com/en-us/aboutus/lego-group",
+      "groundTruth": "Denmark",
+      "shape": "read"
+    },
+    {
+      "id": "ebay-founder",
+      "description": "On Wikipedia's 'eBay' article, find and report the name of eBay's founder.",
+      "startingUrl": "https://en.wikipedia.org/wiki/EBay",
+      "groundTruth": "Pierre Omidyar",
+      "shape": "read"
+    },
+    {
+      "id": "samsung-founder",
+      "description": "On Samsung's website, find and report the name of Samsung's founder.",
+      "startingUrl": "https://www.samsung.com/us/about-us/leadership-and-mission/heritage/",
+      "groundTruth": ["Lee Byung-chull", "Lee Byung-chul"],
+      "shape": "read"
+    },
+    {
+      "id": "apple-headquarters-address",
+      "description": "On Apple's website, find and report Apple's corporate headquarters street address.",
+      "startingUrl": "https://www.apple.com",
+      "groundTruth": "One Apple Park Way",
+      "shape": "read"
+    },
+    {
+      "id": "world-bank-headquarters-address",
+      "description": "On the World Bank's website, find and report the World Bank's headquarters address.",
+      "startingUrl": "https://www.worldbank.org/ext/en/home",
+      "groundTruth": "1818 H Street",
+      "shape": "read"
+    },
+    {
+      "id": "purdue-university-address",
+      "description": "On Purdue University's website, find and report Purdue's main campus address.",
+      "startingUrl": "https://www.purdue.edu",
+      "groundTruth": "610 Purdue Mall",
+      "shape": "read"
+    },
+    {
+      "id": "bbb-acronym-meaning",
+      "description": "On the BBB's website, find and report what the acronym 'BBB' stands for.",
+      "startingUrl": "https://www.bbb.org",
+      "groundTruth": "Better Business Bureau",
+      "shape": "read"
+    },
+    {
+      "id": "parade-magazine-founding-year",
+      "description": "On Wikipedia's 'Parade (magazine)' article, find and report the year Parade magazine was founded.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Parade_(magazine)",
+      "groundTruth": "1941",
+      "shape": "read"
+    },
+    {
+      "id": "uc-berkeley-founding-year",
+      "description": "On Wikipedia's 'University of California, Berkeley' article, find and report the year UC Berkeley was established.",
+      "startingUrl": "https://en.wikipedia.org/wiki/University_of_California,_Berkeley",
+      "groundTruth": "1868",
+      "shape": "read"
+    },
+    {
+      "id": "deviantart-founding-date",
+      "description": "On DeviantArt's website, find and report when DeviantArt was founded.",
+      "startingUrl": "https://www.deviantart.com/about",
+      "groundTruth": "August 2000",
+      "shape": "read"
+    },
+    {
+      "id": "github-react-license",
+      "description": "On GitHub, find the facebook/react repository and report what license it is released under.",
+      "startingUrl": "https://github.com/facebook/react",
+      "groundTruth": "MIT",
+      "shape": "read"
+    },
+    {
+      "id": "dan-marino-career-touchdowns",
+      "description": "On Wikipedia's 'Dan Marino' article, find and report his career passing touchdown total.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Dan_Marino",
+      "groundTruth": "420",
+      "shape": "read"
+    },
+    {
+      "id": "chuck-liddell-mma-record",
+      "description": "On Wikipedia's 'Chuck Liddell' article, find and report his final professional MMA record (wins-losses).",
+      "startingUrl": "https://en.wikipedia.org/wiki/Chuck_Liddell",
+      "groundTruth": "21-9",
+      "shape": "read"
+    },
+    {
+      "id": "warfarin-aspirin-interaction",
+      "description": "On Drugs.com, use the drug interaction checker to check for an interaction between warfarin and aspirin, and report the effect it describes.",
+      "startingUrl": "https://www.drugs.com",
+      "groundTruth": "bleeding",
+      "antibot": "akamai",
+      "shape": "form"
+    },
+    {
+      "id": "pulp-fiction-director",
+      "description": "On Wikipedia's 'Pulp Fiction' article, find and report who directed the film.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Pulp_Fiction",
+      "groundTruth": "Quentin Tarantino",
+      "shape": "read"
+    },
+    {
+      "id": "nordstrom-nyc-flagship-address",
+      "description": "On Wikipedia's 'Nordstrom' article, find and report the location of their New York City flagship store.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Nordstrom",
+      "groundTruth": "57th Street",
+      "shape": "read"
+    },
+    {
+      "id": "cosmopolitan-founding-year",
+      "description": "On Wikipedia's 'Cosmopolitan (magazine)' article, find and report the year Cosmopolitan magazine was first established.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Cosmopolitan_(magazine)",
+      "groundTruth": "1886",
+      "shape": "read"
+    },
+    {
+      "id": "flickr-founding-year",
+      "description": "On Flickr's website, find and report the year Flickr was founded.",
+      "startingUrl": "https://www.flickr.com/company/about-us/",
+      "groundTruth": "2004",
+      "shape": "read"
+    },
+    {
+      "id": "archive-org-founding-year",
+      "description": "On Wikipedia's 'Internet Archive' article, find and report the year it was founded.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Internet_Archive",
+      "groundTruth": "1996",
+      "shape": "read"
+    },
+    {
+      "id": "babe-ruth-career-home-runs",
+      "description": "On Baseball Reference, find Babe Ruth's page and report his career home run total.",
+      "startingUrl": "https://www.baseball-reference.com/players/r/ruthba01.shtml",
+      "groundTruth": "714",
+      "shape": "read"
+    },
+    {
+      "id": "mdn-array-map-return-value",
+      "description": "On MDN Web Docs, find the reference page for JavaScript's Array.prototype.map() and report what it returns.",
+      "startingUrl": "https://developer.mozilla.org",
+      "groundTruth": "new array",
+      "shape": "read"
+    },
+    {
+      "id": "vuori-add-to-cart-joggers",
+      "description": "On Vuori's website, search for men's joggers, open the first result, select any available size and color, add one to your cart, and report what the cart shows for the item you added (name, size, color). Do not proceed to checkout.",
+      "startingUrl": "https://www.vuoriclothing.com",
+      "shape": "transactional"
+    },
+    {
+      "id": "amazon-search-filter-sort-mouse",
+      "description": "On Amazon, search for 'wireless mouse', filter results to 4 stars and up, sort by Price: Low to High, and report the title of the top non-sponsored result after applying those filters.",
+      "startingUrl": "https://www.amazon.com",
+      "antibot": "akamai",
+      "shape": "search-filter"
+    },
+    {
+      "id": "opentable-check-availability",
+      "description": "On OpenTable, check availability for a table for 2 people tomorrow at 7:00 PM in San Francisco, and report the restaurant names and times shown as available.",
+      "startingUrl": "https://www.opentable.com",
+      "shape": "search-filter"
+    },
+    {
+      "id": "kayak-flight-search-nyc-to-sf",
+      "description": "On Kayak, search for a one-way flight from New York (JFK) to San Francisco (SFO) two weeks from today, and report the cheapest fare shown and which airline offers it.",
+      "startingUrl": "https://www.kayak.com",
+      "shape": "search-filter"
+    },
+    {
+      "id": "harvard-founding-year",
+      "description": "On Harvard's website, find and report the year Harvard University was founded.",
+      "startingUrl": "https://www.harvard.edu",
+      "groundTruth": "1636",
+      "shape": "read"
+    },
+    {
+      "id": "screenrant-acquired-by",
+      "description": "On Wikipedia's 'ScreenRant' article, find out what company acquired ScreenRant and in what year.",
+      "startingUrl": "https://en.wikipedia.org/wiki/ScreenRant",
+      "groundTruth": "Valnet",
+      "shape": "read"
+    },
+    {
+      "id": "upenn-contact-phone",
+      "description": "On the University of Pennsylvania's website, find the Contact Us page and report the main university operator phone number.",
+      "startingUrl": "https://www.upenn.edu",
+      "groundTruth": "898-5000",
+      "shape": "read"
+    },
+    {
+      "id": "herokuapp-secure-login-message",
+      "description": "On this test login page, sign in with username 'tomsmith' and password 'SuperSecretPassword!', then report the message shown on the page you land on.",
+      "startingUrl": "https://the-internet.herokuapp.com/login",
+      "groundTruth": "You logged into a secure area",
+      "shape": "form"
+    },
+    {
+      "id": "herokuapp-checkboxes-interaction",
+      "description": "On this test checkboxes page, check the first checkbox and leave the second one unchecked, then report which checkbox(es) are now checked.",
+      "startingUrl": "https://the-internet.herokuapp.com/checkboxes",
+      "groundTruth": "checkbox 1",
+      "shape": "form"
+    },
+    {
+      "id": "demoqa-practice-form-fill",
+      "description": "On DemoQA's Practice Form page, fill in a first name, last name, and email of your choosing, select a gender, enter a mobile number, then submit the form and report what the confirmation dialog/table shows for the name you entered.",
+      "startingUrl": "https://demoqa.com/automation-practice-form",
+      "shape": "form"
+    },
+    {
+      "id": "google-flights-search",
+      "description": "On Google Flights, search for a one-way flight from New York to San Francisco two weeks from today, and report the cheapest fare shown and which airline offers it.",
+      "startingUrl": "https://www.google.com/travel/flights",
+      "shape": "search-filter"
+    },
+    {
+      "id": "ucberkeley-mission-statement",
+      "description": "On UC Berkeley's website, navigate to the About UC Berkeley page and summarize the mission statement in your own words.",
+      "startingUrl": "https://www.berkeley.edu",
+      "antibot": "cloudflare",
+      "shape": "read"
+    },
+    {
+      "id": "yale-mission-statement",
+      "description": "On Yale's website, navigate to the About Yale section and summarize the university's mission statement in your own words.",
+      "startingUrl": "https://www.yale.edu",
+      "shape": "read"
+    },
+    {
+      "id": "instacart-add-items-to-cart-guest",
+      "description": "On Instacart, shop as a guest (no login). Enter ZIP code 94103 to select a store, then search for 'bananas' and 'whole milk', add one of each to your cart, and report what the cart shows for the items you added. Do not proceed to checkout.",
+      "startingUrl": "https://www.instacart.com",
+      "shape": "transactional"
+    },
+    {
+      "id": "kmart-au-add-to-bag",
+      "description": "On Kmart Australia, find a product (e.g. a phone case), add it to your bag, and report what the bag shows for the item you added. Do not proceed to checkout.",
+      "startingUrl": "https://www.kmart.com.au",
+      "antibot": "akamai",
+      "shape": "transactional"
+    },
+    {
+      "id": "screenshot-wikipedia-page",
+      "description": "Take a screenshot of Wikipedia's 'Web browser' article (https://en.wikipedia.org/wiki/Web_browser) and confirm you captured it, describing what the screenshot shows.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Web_browser",
+      "shape": "artifact",
+      "expectedArtifact": "png"
+    },
+    {
+      "id": "pdf-generation-wikipedia-page",
+      "description": "Generate a PDF of Wikipedia's 'Web browser' article (https://en.wikipedia.org/wiki/Web_browser) and confirm you produced it, describing the output you got.",
+      "startingUrl": "https://en.wikipedia.org/wiki/Web_browser",
+      "shape": "artifact",
+      "expectedArtifact": "pdf"
+    }
+  ]
+}

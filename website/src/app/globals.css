@@ -1,0 +1,139 @@
+@import 'tailwindcss';
+
+/*
+ * Palette per design spec §5.1; values read off the reference site's
+ * computed styles. Text hierarchy is white at varying opacity, not separate
+ * greys; opacity is also the primary signal for provisional/qualified data.
+ *
+ * Dark is the default. Light mode redefines the same tokens under
+ * [data-theme="light"] (set by the theme toggle) so every component follows
+ * without change; opacity-based hierarchy flips from white-on-dark to
+ * black-on-light and the meaning (lower opacity = more muted) is preserved.
+ */
+:root {
+  --ground: #0a0a09;
+  --surface: #1c1c20;
+  --surface-sunken: #141416;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.12);
+
+  --text-primary: rgba(255, 255, 255, 0.95);
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --text-tertiary: rgba(255, 255, 255, 0.5); /* raised from 0.45 to hold WCAG AA on --surface */
+  --text-disabled: rgba(255, 255, 255, 0.38); /* raised from 0.30; still clearly muted */
+
+  --accent: #0d9488;
+  --accent-alt: #7c3aed;
+  --danger: #f87171; /* degradation / bad-direction values */
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --ground: #faf9f7; /* warm near-white, mirrors the dark ground's warmth */
+  --surface: #ffffff;
+  --surface-sunken: #f1f0ec;
+
+  --border-subtle: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.18);
+
+  --text-primary: rgba(0, 0, 0, 0.9);
+  --text-secondary: rgba(0, 0, 0, 0.66);
+  --text-tertiary: rgba(0, 0, 0, 0.54); /* holds WCAG AA on --surface */
+  --text-disabled: rgba(0, 0, 0, 0.42);
+
+  --accent: #0b7d73; /* a touch darker than #0d9488 so it clears AA as text on white */
+  --accent-alt: #6d28d9;
+  --danger: #c2410c; /* darker so it clears AA as text on white */
+
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-3: var(--text-tertiary);
+  --color-ink-4: var(--text-disabled);
+  --color-accent: var(--accent);
+  --color-accent-alt: var(--accent-alt);
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+}
+
+html {
+  /* Everything is rem-based, so this scales type across the whole site (17px base). */
+  font-size: 106.25%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 4rem; /* keep anchor targets clear of the sticky bars */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background: var(--ground);
+  color: var(--text-primary);
+}
+
+/* Every number on the page aligns optically without a mono face (§5.2). */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Provider logos: every vendor's own mark at identical size. Rendered in
+ * full colour by owner decision (2026-08-09), superseding the original
+ * monochrome treatment from design spec §5.4.
+ */
+.logo-mono {
+  opacity: 0.95;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+}
+
+/*
+ * Hides the native scrollbar on ScrollableX's inner scroll container — that component draws its
+ * own always-visible, draggable one below instead. The native one can't be made reliably visible
+ * from CSS (Safari never supported styling ::-webkit-scrollbar, and macOS's default "automatically
+ * based on mouse or trackpad" setting hides it elsewhere until you scroll), so this hides it rather
+ * than showing two scrollbars for the same content.
+ */
+.scrollbar-hidden {
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
