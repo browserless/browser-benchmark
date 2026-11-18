@@ -2,7 +2,7 @@
 
 import { HARNESS_REPO_URL } from '@/config';
 import type { Summary } from '@/lib/aggregate';
-import { antibotName, fmtDate, formatRunnerRegion, providerName } from '@/lib/format';
+import { antibotName, formatRunnerRegion, providerName } from '@/lib/format';
 import { generateFaq, leaderSummaries, type LeaderContext } from '@/lib/leaders';
 import { githubResultFile, monthlyRunHistory } from '@/lib/run-history';
 import { Check, ChevronDown, Copy } from 'lucide-react';
@@ -188,49 +188,6 @@ export function ScopeStatement() {
         measures reliability, anti-bot bypass, speed, concurrency, and cost across live websites, with transparent
         methodology and raw results.
       </p>
-    </div>
-  );
-}
-
-/** Run provenance strip (§3.5). */
-export function RunInfoStrip({ summary }: { summary: Summary }) {
-  const m = summary.meta;
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-3">
-      <span>
-        Run <span className="num text-ink-2">{fmtDate(m.timestamp)}</span>
-      </span>
-      <span>
-        Benchmark commit{' '}
-        {m.gitSha ? (
-          // Runs execute from the maintainers' copy of the code, so this commit isn't in the public repository.
-          <span className="num text-ink-2" title={m.gitSha}>
-            {m.gitSha.slice(0, 12)}
-          </span>
-        ) : (
-          <span>{m.consolidatedRelease ? 'multiple (recorded in results file)' : 'unknown'}</span>
-        )}
-      </span>
-      <span>
-        Region <span className="text-ink-2">{formatRunnerRegion(m.region)}</span>
-      </span>
-      <span>
-        Node <span className="num text-ink-2">{m.nodeVersion}</span>
-      </span>
-      <span>
-        Pricing updated <span className="num text-ink-2">{m.pricingLastUpdated}</span>
-      </span>
-      <a href="/about/" className="text-ink-2 hover:underline">
-        Target sets v{m.targetSetSchemaVersions.baseline}/v{m.targetSetSchemaVersions.protected} · Pricing v
-        {m.pricingSchemaVersion}
-      </a>
-      {m.gitDirty && (
-        <span className="rounded border border-line-strong px-1.5 py-0.5 text-ink">
-          {m.provenanceReview || m.measurementSources?.some((source) => source.reviewedSnapshotOnly)
-            ? 'Original snapshot-only dirty flag retained: post-run review found no tracked source changes. Source files preserve the original provenance.'
-            : '⚠ Run came from an uncommitted working tree; results are not reproducible from the recorded commit.'}
-        </span>
-      )}
     </div>
   );
 }

@@ -171,8 +171,6 @@ export const monthlySnapshotSchema = z.object({
 });
 
 export type CategoryId = z.infer<typeof categoryIdSchema>;
-export type StealthVendor = CategoryId;
-export type BlockMechanism = z.infer<typeof blockMechanismSchema>;
 export type ContentAssertion = z.infer<typeof contentAssertionSchema>;
 export type QuarantineReasonCode = z.infer<typeof quarantineReasonCodeSchema>;
 export type CorpusEntry = z.infer<typeof corpusEntrySchema>;

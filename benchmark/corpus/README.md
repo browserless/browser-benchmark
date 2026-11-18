@@ -14,7 +14,6 @@ that a domain uses an anti-bot product never makes that URL eligible by itself.
 - `generated/` contains deterministic materialized indexes, coverage, version metadata, and the review queue.
 - `versions/<corpus-version>/` contains immutable release inputs.
 - `snapshots/YYYY-MM.json` contains immutable monthly samples.
-- `data/stealth-urls.{ndjson,csv}` and `validation/2026-09-09.ndjson` are retained as schema-v1 migration inputs.
 
 The corpus version commits to canonical entries, taxonomy, decisions, and validation evidence. Object keys, entries,
 decisions, validations, and set-like fields are sorted before hashing. `generatedAt` is derived from the newest input

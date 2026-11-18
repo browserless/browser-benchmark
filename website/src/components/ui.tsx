@@ -327,9 +327,3 @@ export function InfoTip({ text }: { text: string }) {
     </HoverNote>
   );
 }
-
-export function EmptyState({ children }: { children: ReactNode }) {
-  return (
-    <div className="rounded-md border border-line bg-sunken px-4 py-6 text-center text-sm text-ink-2">{children}</div>
-  );
-}

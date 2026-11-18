@@ -27,5 +27,3 @@ export const PROJECTOR_CONCURRENCY_OPTIONS = [5, 10, 25, 50, 100] as const;
 export const COST_MIN_SESSION_S = 60;
 
 export const HARNESS_REPO_URL = 'https://github.com/browserless/browser-benchmark';
-export const SITE_REPO_URL = HARNESS_REPO_URL;
-export const CORRECTIONS_URL = `${HARNESS_REPO_URL}/issues/new?template=correction.yml`;

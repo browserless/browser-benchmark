@@ -112,10 +112,6 @@ async function resolvePublicHttpUrl(value: string): Promise<ResolvedPublicUrl> {
   return { url, addresses };
 }
 
-export async function assertPublicHttpUrl(value: string): Promise<URL> {
-  return (await resolvePublicHttpUrl(value)).url;
-}
-
 function fetchPinned(url: URL, address: LookupAddress, init: RequestInit): Promise<Response> {
   if (init.body !== undefined && init.body !== null) throw new Error('safeFetch does not support request bodies');
   const headers = new Headers(init.headers);
