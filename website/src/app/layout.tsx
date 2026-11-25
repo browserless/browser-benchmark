@@ -26,6 +26,10 @@ export const metadata: Metadata = {
 // Applies the saved theme to <html> before first paint so there is no flash.
 const themeInit = `(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}})();`;
 
+// Google Tag Manager container (GA4 is configured inside it).
+const GTM_ID = 'GTM-TR7P7M8P';
+const gtagInit = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning: themeInit stamps data-theme on <html> before
@@ -33,6 +37,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${dmSans.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
+        <script dangerouslySetInnerHTML={{ __html: gtagInit }} />
       </head>
       <body className="font-sans antialiased">
         <SiteNav />
