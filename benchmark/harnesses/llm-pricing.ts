@@ -1,5 +1,4 @@
-// Converts Claude token usage to USD. No current harness populates these fields, but kept since it's
-// cheap, tested, generic infra for any future one that does.
+// Converts Claude token usage to USD for a harness that reports model tokens.
 // claude-sonnet-5 rates: $3/$15 per MTok in/out standard, $2/$10 introductory through 2026-08-31. Cache
 // reads bill at 0.1x input, writes at 1.25x (default 5-minute TTL).
 const INTRO_PRICING_CUTOFF = new Date('2026-08-31T23:59:59Z');

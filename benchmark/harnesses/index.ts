@@ -1,6 +1,6 @@
 // Assembles the full list of Track 2 harnesses run-agentic.ts iterates over. Every harness here is
-// autonomous-hosted (vendor's own model reasons internally). Kernel had no such product, and HyperAgent's
-// reasoning loop ran in our process rather than the vendor's — neither fits this category, so both were dropped.
+// autonomous-hosted (vendor's own model reasons internally), so providers without such a product, such as
+// Kernel, aren't part of Track 2.
 import { anchorAgentHarness } from './anchor-browser.js';
 import { browserbaseAgentsHarness } from './browserbase-agents.js';
 import { browserlessAgentHarness } from './browserless-agent.js';

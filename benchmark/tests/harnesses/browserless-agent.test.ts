@@ -1,7 +1,12 @@
 // Tests browserless-agent.ts's Agent Run API handling with a scripted fetch, no live connection.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runBrowserlessAgentTask, stopBrowserlessRun, type FetchImpl } from '../../harnesses/browserless-agent.js';
+import {
+  BROWSER_SETUP_ALLOWANCE_S,
+  runBrowserlessAgentTask,
+  stopBrowserlessRun,
+  type FetchImpl,
+} from '../../harnesses/browserless-agent.js';
 import type { Task } from '../../../shared/results-schema.js';
 
 const TASK: Task = {
@@ -72,6 +77,8 @@ test('runBrowserlessAgentTask: polls to a succeeded run and hands its answer to 
   assert.equal(result.stepsTaken, 3);
   assert.equal(result.providerRunId, 'run_1');
   assert.ok(result.browserSessionCostUsd !== undefined);
+  // Browser time is Browserless's whole charge, so it is also the task's total.
+  assert.equal(result.providerTotalCostUsd, result.browserSessionCostUsd);
 });
 
 test('runBrowserlessAgentTask: a failed run reports agent-error with the run error', async () => {
@@ -210,7 +217,10 @@ test('runBrowserlessAgentTask: an abandoned run is priced after its cancel reque
     };
     const result = await runBrowserlessAgentTask(TASK, undefined, shifted, FAST);
     const { computeBrowserSessionCostUsd } = await import('../../harnesses/session-cost.js');
-    assert.equal(result.browserSessionCostUsd, computeBrowserSessionCostUsd('browserless', result.executionTimeS));
+    assert.equal(
+      result.browserSessionCostUsd,
+      computeBrowserSessionCostUsd('browserless', result.executionTimeS + BROWSER_SETUP_ALLOWANCE_S),
+    );
   } finally {
     Date.now = realNow;
   }
@@ -300,9 +310,16 @@ test('runBrowserlessAgentTask: a rate-limited create counts toward execution tim
     const result = await runBrowserlessAgentTask(TASK, undefined, fetchImpl, FAST);
     const { computeBrowserSessionCostUsd } = await import('../../harnesses/session-cost.js');
     assert.ok(result.executionTimeS >= 35, `executionTimeS ${result.executionTimeS}`);
-    // About 5 seconds of accepted run: one 30-second unit, not the two that 35 seconds would cost.
-    assert.equal(result.browserSessionCostUsd, computeBrowserSessionCostUsd('browserless', 5));
-    assert.notEqual(result.browserSessionCostUsd, computeBrowserSessionCostUsd('browserless', result.executionTimeS));
+    // About 5 seconds of accepted run plus the setup allowance: two 30-second units, not the three that 35 seconds
+    // of waiting and running would cost.
+    assert.equal(
+      result.browserSessionCostUsd,
+      computeBrowserSessionCostUsd('browserless', 5 + BROWSER_SETUP_ALLOWANCE_S),
+    );
+    assert.notEqual(
+      result.browserSessionCostUsd,
+      computeBrowserSessionCostUsd('browserless', result.executionTimeS + BROWSER_SETUP_ALLOWANCE_S),
+    );
   } finally {
     Date.now = realNow;
   }

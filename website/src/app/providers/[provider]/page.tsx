@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { ProviderListRow, ProviderTableRow } from '@/components/ui';
 import { MIN_SAMPLES } from '@/config';
 import { githubResultFile } from '@/lib/run-history';
+import { SITE_URL } from '@/lib/site';
 import { buildSummary, findCell, type Concurrency, type Summary, type TargetSet } from '@/lib/aggregate';
 import { antibotName, fmtDate, fmtDurationMs, fmtPct, fmtUsd, formatRunnerRegion, providerName } from '@/lib/format';
 import { loadPricing, loadTrack1Releases, preferredTrack1Run } from '@/lib/loader';
@@ -473,6 +474,10 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
         '@type': 'Dataset',
         name: `${name} browser provider benchmark`,
         description: comparisonSummary,
+        url: `${SITE_URL}/providers/${provider}/`,
+        license: 'https://spdx.org/licenses/MIT.html',
+        creator: { '@type': 'Organization', name: 'Browserless', url: 'https://www.browserless.io' },
+        isAccessibleForFree: true,
         dateModified: summary.meta.timestamp,
         measurementTechnique: 'Repeated browser sessions across baseline and antibot-protected web targets',
         variableMeasured: metrics.map((metric) => ({

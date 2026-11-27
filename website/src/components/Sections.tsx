@@ -89,7 +89,7 @@ function useActiveAnchor(): string | null {
 
 /**
  * Page-section nav (§4.3): a sticky left sidebar from lg upward, where there's room for a legible list
- * of labels rather than a cramped, truncated horizontal strip. Below lg it falls back to the original
+ * of labels rather than a cramped, truncated horizontal strip. Below lg it falls back to a
  * sticky horizontal bar (top level only — no sub-charts, to stay compact), since a permanent sidebar
  * column would eat too much width on a narrow screen. Both share one scrollspy so they never disagree on
  * which section is active.

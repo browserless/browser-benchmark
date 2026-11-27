@@ -5,7 +5,7 @@ const nonnegative = finite.nonnegative();
 const rate = finite.min(0).max(1);
 const nullablePersistedNumber = finite.nullable();
 const timestamp = z.iso.datetime({ offset: true });
-const category = z.enum(['mcp-external-reasoner', 'autonomous-hosted']);
+const category = z.enum(['autonomous-hosted']);
 export const TASK_SHAPES = ['read', 'form', 'search-filter', 'transactional', 'artifact'] as const;
 export const taskShapeSchema = z.enum(TASK_SHAPES);
 const artifactType = z.enum(['png', 'jpeg', 'pdf']);
@@ -60,6 +60,11 @@ export const taskResultSchema = z.object({
   llmCacheReadInputTokens: z.number().int().nonnegative().optional(),
   browserSessionCostUsd: nonnegative.optional(),
   agentStepCostUsd: nonnegative.optional(),
+  // The provider's whole charge for the task, model included: reported by its API (Browser Use, Firecrawl), or
+  // computed from published rates where one meter already covers the model (Browserless bills browser time only).
+  providerTotalCostUsd: nonnegative.optional(),
+  // Credits the provider's API reported for the task, before conversion to USD (Firecrawl).
+  providerCreditsUsed: nonnegative.optional(),
   artifactBytesDetected: z.array(artifactType).optional(),
 });
 

@@ -5,6 +5,7 @@ import { HARNESSES } from './harnesses/index.js';
 import { judge } from './harnesses/judge.js';
 import { fetchHnTopStoryTitle } from './harnesses/hn-ground-truth.js';
 import { computeLlmCostUsd } from './harnesses/llm-pricing.js';
+import { computeTotalTaskCostUsd } from './harnesses/session-cost.js';
 import {
   computeSuccessStats,
   computeHarnessStats,
@@ -182,16 +183,7 @@ async function runTrial(
           result.llmCacheReadInputTokens,
         )
       : undefined;
-  // Requires every component of a path — a partial sum would silently understate cost and overstate costEfficiency.
-  // Neither path is live today: no harness reports both llmInputTokens and llmOutputTokens, and Anchor Browser's
-  // published per-step rate is a range rather than a point estimate. totalTaskCostUsd is
-  // therefore undefined for every harness right now.
-  const totalTaskCostUsd =
-    result.browserSessionCostUsd !== undefined && llmInferenceCostUsd !== undefined
-      ? result.browserSessionCostUsd + llmInferenceCostUsd
-      : result.browserSessionCostUsd !== undefined && result.agentStepCostUsd !== undefined
-        ? result.browserSessionCostUsd + result.agentStepCostUsd
-        : undefined;
+  const totalTaskCostUsd = computeTotalTaskCostUsd(result, llmInferenceCostUsd);
 
   return {
     ...result,

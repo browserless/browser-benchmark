@@ -7,7 +7,7 @@
     "Where a provider's `full` stealth tier costs more than `none`, it does so via METERED add-ons (proxy $/GB, CAPTCHA $/1k solves), not a flat multiplier on the base session rate — a single 'stealth_surcharge_multiplier' would misrepresent this, since proxy/captcha cost scales with data transferred and solves used, not with session duration. The runner should compute actual full-tier cost per run as: base_rate * duration + proxy.rate_usd_per_gb * measured_proxy_gb + (captcha.rate_usd_per_1k_solves / 1000) * captcha_solves_used. Where a provider gates the true vendor-maximum stealth behind a specific paid plan (see `full_tier_gate` per provider), that gate — not a multiplier — is the dominant cost signal. A provider with no tier-specific add-ons (Driver bills the same bandwidth rate on both tiers and has no separate CAPTCHA charge) has equal rates on both tiers, so any cost difference comes only from measured usage.",
     "Where a provider offers multiple plan tiers, `plans` lists all of them for transparency; `assumed_plan` names which tier this benchmark's numbers below are computed against (the cheapest plan that can actually reach `full`, unless noted). Switch `assumed_plan` and recompute if the benchmark ends up running under different credentials.",
     "Session-time billing is normalized to rate_usd_per_hour across all providers for comparability, even where the provider's native unit differs (e.g. Browserless's 30-second 'Units', Anchor Browser's per-browser-creation fee) — native units are preserved in `billing_model` for audit.",
-    "assumed_plan reflects the tier the benchmark account is ACTUALLY on, not the cheapest tier that could technically reach `full` — it drives the rate every reported cost figure is computed at, so a mismatch misprices the output. Corrected 2026-08-04 when the account moved off free tiers: browserless Starter -> Prototyping (a real $ change, 0.0933 -> 0.15/hr; the old value understated Browserless's own cost by ~38%, i.e. it flattered the vendor running this benchmark), kernel Developer -> Hobbyist, notte Free -> Developer, browserusecloud Free -> Dev (flat rates, so metadata-only, but they carry the concurrency ceiling and credit allowance), and hyperbrowser's value corrected to match its own plans[].name so a by-name lookup resolves. assumed_plan_at_scale is unaffected — it models what a high-volume customer would upgrade to, independent of the current account.",
+    "assumed_plan is the tier the benchmark account is on, not the cheapest tier that could technically reach `full`; it sets the rate every reported cost figure is computed at, so a mismatch misprices the output. assumed_plan_at_scale models what a high-volume customer would upgrade to, independent of the benchmark account.",
     "cost_per_1000_sessions_usd is NOT simply cost_per_session_usd * 1000. At real volume, a customer would typically upgrade to a cheaper per-unit plan rather than stay on the entry tier used for the single-session number — modeled via a separate `assumed_plan_at_scale` field where a provider's base rate actually varies by plan (browserless: Scale, browserbase: Startup, steel: Scale). The other 4 providers' base rate is flat regardless of plan tier, so no separate field is needed for them. Added 2026-07-24, replacing a flat multiply of the single-session cost.",
     "Per-session billing granularity (added 2026-11-02): each provider's `session_billing` block records how one session's browser time is rounded (`increment_s`), the minimum billed per session (`minimum_s`), any flat per-session fee (`per_session_usd`), and proxy-bandwidth rounding (`proxy_increment_mb`/`proxy_minimum_mb`). Short benchmark sessions are dominated by these terms — e.g. a 2-second Browserbase session bills a full minute — so pricing raw seconds understated per-session cost by up to ~30x for minute-billed providers. Rounding is applied to the cell's mean session duration, so a cell whose sessions straddle a billing boundary is still slightly understated. Where a provider doesn't publish its rounding, `session_billing` is per-second and its note says so.",
     "The website reprices every published Track 1 row against this file at build time (shared/session-pricing.ts, the same function the runner uses), so a pricing change here updates every displayed cost and the spend projector without re-running the benchmark. The `cost` field persisted in each JSONL row remains the as-run figure.",
@@ -207,7 +207,7 @@
       "source": "https://www.hyperbrowser.ai/pricing",
       "confidence": "exact",
       "last_verified": "2026-11-18",
-      "billing_model": "Credits. 1 credit = $0.001 (1,000 credits = $1.00). Browser Usage: 100 credits/hour ($0.10/hour). Proxy Data Usage: 10,000 credits/GB ($10/GB). AI Agent sessions additionally consume Browser Sessions credits on top of their own per-step/per-token rate (see track2_bonus) — not just the agent rate alone.",
+      "billing_model": "Credits. 1 credit = $0.001 (1,000 credits = $1.00). Browser Usage: 100 credits/hour ($0.10/hour). Proxy Data Usage: 10,000 credits/GB ($10/GB).",
       "session_billing": {
         "increment_s": 1,
         "minimum_s": 0,
@@ -260,28 +260,6 @@
         },
         "captcha_solving": {
           "requires_paid_plan": true
-        }
-      },
-      "track2_bonus": {
-        "note": "Not used by Track 1's pricing.json consumers. Confirmed 2026-07-27 via pasted hyperbrowser.ai/docs/llms.txt: HyperAgent and generic browser_use (via Hyperbrowser's 'AI Agents' surface) both bill flat per-step, on top of the browser-session hourly rate above, not instead of it, WHEN that flat-rate product is what's actually invoked. Corrected 2026-08-03: this note previously also claimed hyperAgentHarness (harnesses/hyperagent.ts) definitely uses these per-step rates rather than computer_use_surfaces below — that overstated confidence contradicted computer_use_surfaces.note's own caveat one field down, which flags exactly the opposite as unconfirmed for this harness's specific configuration. hyperagent_usd_per_step is NOT currently used by hyperagent.ts for that reason (see its code comment) — it stays here as a real, sourced number for whenever the routing question below is actually resolved one way or the other.",
-        "hyperagent_usd_per_step": 0.02,
-        "browser_use_via_hyperbrowser_usd_per_step": 0.02,
-        "computer_use_surfaces": {
-          "note": "4 separately-billed, token-based agent surfaces distinct from HyperAgent's flat per-step rate above — not confirmed to be what hyperagent.ts's harness calls, but not confirmed NOT to be either. Unconfirmed whether HyperAgent's llm:{provider:'anthropic'} option (exactly what hyperagent.ts passes) routes through claude_computer_use instead of the flat per-step rate above — this is the open question, not yet resolved in either direction.",
-          "claude_computer_use": {
-            "haiku_usd_per_m_input": 1.05,
-            "haiku_usd_per_m_output": 5.25,
-            "sonnet_usd_per_m_input": 3.15,
-            "sonnet_usd_per_m_output": 15.75,
-            "opus_usd_per_m_input": 5.25,
-            "opus_usd_per_m_output": 26.25
-          },
-          "openai_cua_usd_per_m_input_preview": 3.15,
-          "openai_cua_usd_per_m_output_preview": 12.6,
-          "gemini_computer_use_usd_per_m_input_flash": 1.575,
-          "gemini_computer_use_usd_per_m_output_flash": 7.875,
-          "grok_computer_use_usd_per_m_input": 2.1,
-          "grok_computer_use_usd_per_m_output": 6.3
         }
       }
     },
@@ -423,14 +401,6 @@
           "usd_per_gb": 8,
           "egress_usd_per_gb_without_proxy": 0.2
         }
-      },
-      "track2_bonus": {
-        "note": "Not used by Track 1's pricing.json consumers — AI Steps pricing for future agentic/Track 2 adapter work.",
-        "ai_steps_usd_per_step_range": [
-          0.01,
-          0.1
-        ],
-        "effective_date": "2026-08-21"
       }
     },
     "kernel": {
@@ -622,7 +592,7 @@
       "assumed_plan": "Dev (legacy)",
       "stealth": {
         "full_tier_gate": null,
-        "full_tier_gate_note": "Corrected 2026-08-05: `none` and `full` ARE distinguishable — the browser-use-sdk v2 CreateBrowserSessionRequest type documents `proxyCountryCode: null` as disabling the residential proxy (default `\"us\"`, proxy on). providers/browserusecloud.ts now sends that for `none`. Anti-fingerprinting itself may still be always-on per browser-use.com's marketing docs; only the proxy toggle is confirmed from the API schema.",
+        "full_tier_gate_note": "`none` and `full` are distinguishable: the browser-use-sdk v2 CreateBrowserSessionRequest type documents `proxyCountryCode: null` as disabling the residential proxy (default `\"us\"`, proxy on), and providers/browserusecloud.ts sends that for `none`. Anti-fingerprinting itself may still be always-on per browser-use.com's docs; only the proxy toggle is confirmed from the API schema.",
         "vendor_max_gate": null,
         "proxy": {
           "usd_per_gb": 5,
@@ -731,6 +701,11 @@
         }
       ],
       "assumed_plan": "Free",
+      "track2_credit_pricing": {
+        "plan": "Hobby",
+        "usd_per_credit": 0.0038,
+        "note": "Prices the creditsUsed that Firecrawl's agent status response reports per job, at Hobby's $19/month for 5,000 credits: the cheapest paid plan, since the Free plan's credits cost nothing and can't price a task. Agent is in preview with five free runs a day, which report 0 credits (seen 2026-11-19)."
+      },
       "track2_allocation": {
         "unit": "credits",
         "units_per_task_trial": null,

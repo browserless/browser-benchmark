@@ -15,7 +15,7 @@ directory.
 
 ## `agentic-tasks.json` — Track 2
 
-schema_version 18. Every inventory task carries `id`, `description`, `startingUrl`, and `shape`.
+schema_version 19. Every inventory task carries `id`, `description`, `startingUrl`, and `shape`.
 `default_task_ids` is the citable 15-task core used when `--task` is omitted. The other 35 entries are retained
 as versioned research inventory but do not run by default because they lack a uniform independent verifier,
 return unsupported artifacts, or can be passed by echoing an answer supplied in the prompt.
@@ -51,8 +51,8 @@ failed fetch. Absence means "not evaluated" or "checked, nothing identifiable" �
 
 This table documents all 50 versioned candidates. `default_task_ids` in the JSON file is the authority for
 which 15 are currently benchmarked; inventory-only rows are not passed to providers by the default command.
-Rows labeled “LLM judge” below describe the retired v17 proposal; they have no active scoring path in v18 and
-remain inventory-only until an independent verifier replaces that label.
+Rows labeled “LLM judge” below have no active scoring path and stay inventory-only until an independent
+verifier is added.
 
 | Task                                   | `shape`         | Scoring           | `antibot`    | What it tests                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Ground truth / provenance                                                                                                                                                                                                     |
 | -------------------------------------- | --------------- | ----------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,7 +81,7 @@ remain inventory-only until an independent verifier replaces that label.
 | `github-react-license`                 | `read`          | ground truth      | —            | Single-page factual lookup                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `MIT` — independently re-verified live against the repo's own `LICENSE` file                                                                                                                                                  |
 | `dan-marino-career-touchdowns`         | `read`          | ground truth      | —            | Single-page statistical lookup, on Wikipedia — a frozen record of a retired figure, permanently fixed since Marino retired in 1999. Checked whether the original site (Pro Football Reference) could be restored the way Baseball Reference was for the task below — it genuinely can't: the specific player page serves a real Cloudflare "Just a moment..." challenge (403, ~5.7KB), confirmed via raw `curl`, not a WebFetch-only quirk                                                                                                                                                 | `420` — independently verified live                                                                                                                                                                                           |
 | `chuck-liddell-mma-record`             | `read`          | ground truth      | —            | Single-page statistical lookup, on Wikipedia, deliberately targeting a long-retired fighter rather than an active one (an active fighter's record is not yet fixed). Same check as Dan Marino's task above — Sherdog's fighter page also serves a genuine Cloudflare challenge page, confirmed via `curl`, so it stays on Wikipedia rather than being restored                                                                                                                                                                                                                             | `21-9` — independently verified live; Liddell retired in 2020                                                                                                                                                                 |
-| `warfarin-aspirin-interaction`         | `form`          | ground truth      | `akamai`     | **Bot-protected** (`antibot: "akamai"`, confirmed via response headers) — a clinical drug-interaction fact, which is pharmacology, not something that drifts on a business timescale                                                                                                                                                                                                                                                                                                                                                                                                       | `bleeding` — independently verified live (via a secondary source); `drugs.com` itself blocks a plain fetch                                                                                                                    |
+| `warfarin-aspirin-interaction`         | `form`          | ground truth      | `akamai`     | **Bot-protected** (`antibot: "akamai"`, confirmed via response headers) — a clinical drug-interaction fact, which is pharmacology, not something that drifts on a business timescale                                                                                                                                                                                                                                                                                                                                                                                                       | `["bleeding", "bleed"]` — either word accepted (Drugs.com's own text says patients "bleed more easily"); independently verified live (via a secondary source); `drugs.com` itself blocks a plain fetch                        |
 | `pulp-fiction-director`                | `read`          | ground truth      | —            | Single-page factual lookup, on Wikipedia (a film's director is permanent, unlike a rating, which drifts as more people vote)                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `Quentin Tarantino` — independently verified live                                                                                                                                                                             |
 | `nordstrom-nyc-flagship-address`       | `read`          | ground truth      | —            | Single-page factual lookup, on Wikipedia                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `57th Street` — independently verified live                                                                                                                                                                                   |
 | `cosmopolitan-founding-year`           | `read`          | ground truth      | —            | Single-page historical lookup, on Wikipedia                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `1886` — independently verified live                                                                                                                                                                                          |
@@ -129,8 +129,8 @@ challenge page**, so `page.goto` resolving proves only that _something_ loaded.
 
 Seven distinct vendors, so a provider's stealth stack can't score well by defeating just one product.
 `ticketmaster` is that site's own in-house defense, not one of the six named commercial products the rest
-of this set covers. The 2026-08-09 expansion grew `aws-waf` from 2 to 5 targets and `kasada` from 1 to 3;
-Kasada remains the shallowest commercial-vendor sample because it is less common in the source inventory.
+of this set covers.
+Kasada has the fewest targets of the commercial vendors because it is less common in the source inventory.
 
 ### Every target
 
@@ -176,25 +176,18 @@ Kasada remains the shallowest commercial-vendor sample because it is less common
 | `trustpilot-review`       | `aws-waf`      | `www.trustpilot.com`      | Amazon                                                        |
 | `databricks-careers`      | `aws-waf`      | `www.databricks.com`      | Databricks                                                    |
 
-**Provenance:** targets and their assertions are reused from `web-data-frontier-benchmark`'s
-`tests.const.ts` — a sibling benchmark exercising the same pages through web-unblocker APIs — so both the
-vendor classification and the expected-content string are verified there rather than guessed at here.
+**Source:** targets and their assertions come from
+[usestring/web-data-frontier-benchmark](https://github.com/usestring/web-data-frontier-benchmark) (MIT).
 
-**Live-session confirmation status, as of 2026-09-03** (a bypass confirms the assertion is good; a
-block/failure with a genuine signal — an HTTP 403/redirect, or a detected-but-unsolved challenge — confirms
-the target is genuinely hard, not that the entry is broken; only a clean 200 with no challenge detected AND
-the assertion still absent, like `temu-product` below, means an entry is actually bad):
+**Live-session confirmation status, as of 2026-09-03.** A bypass confirms the assertion is good. A block or
+failure with a genuine signal (an HTTP 403 or redirect, or a detected but unsolved challenge) confirms the
+target is hard, not that the entry is broken. Only a clean 200 with no challenge and the assertion still absent
+means an entry is bad.
 
-- **Confirmed with a real bypass** (36): a Browserless SFO one-session protected smoke on 2026-09-03 reached
-  real content on every current target except the three below. This confirms all five targets added on
-  2026-08-09. `zara-product`'s replacement denim overshirt URL was rerun separately and also bypassed; its
-  former linen overshirt URL returned HTTP 410 and a real empty Zara page.
-- **Not yet bypassed in that run** (3): `homedepot-product`, `mouser-product`, and
-  `ashleyfurniture-product`. Each reached a protected-content absence or unsolved-challenge result rather
-  than a hard harness failure.
-- **A rejected candidate from the same pass:** `temu-product` reached cleanly (status 200, no challenge
-  detected) but its `containsText` still never matched on either provider — the actual stale-assertion
-  signature — and was dropped rather than added; see `protected-targets.json`'s own `note` field.
+- **Confirmed with a real bypass** (36): a Browserless SFO one-session protected run reached real content on
+  every target except the three below.
+- **Not bypassed in that run** (3): `homedepot-product`, `mouser-product`, and `ashleyfurniture-product`. Each
+  reached a protected-content absence or unsolved-challenge result rather than a hard harness failure.
 
 ---
 
@@ -245,12 +238,8 @@ Deliberately varied in weight so the no-stealth numbers aren't shaped by one pag
 execution, and replacing it is one of the documented biases this suite exists to fix.
 `tests/providers/targets.test.ts` enforces that it can't come back.
 
-**Live-session confirmation status:** the original 6 were confirmed by hand; the 28 added 2026-08-06 (to
-reach size parity with `protected-targets.json`, per the budget-headroom calculation in `BUDGET.md`) were
-confirmed together in a single live `kernel` run against every one of them — all 28 bypassed on the first
-attempt, no drops needed. Unlike the protected set's expansion, nothing here needed a second opinion from a
-different provider: a genuinely unprotected page either loads or it doesn't, with no antibot layer to
-produce an ambiguous signal in between.
+**Live-session confirmation status:** every target's `containsText` assertion was confirmed present in the
+live page body. A page with no antibot layer either loads or it doesn't, so no second provider was needed.
 
 ---
 

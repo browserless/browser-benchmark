@@ -1,6 +1,6 @@
 # Browser Benchmark
 
-A two-track benchmark comparing browser-infrastructure and browser-agent providers: **Track 1** measures raw infrastructure performance (connection, navigation, and full round-trip latency, concurrent-session behavior, and cost) across nine providers, each tested at a baseline tier (stealth off, or the plain browser where a provider has no stealth-off setting) and a full-stealth tier; **Track 2** measures agentic task completion across six harnesses, each an autonomous-hosted product (the vendor's own model reasons internally) — see [`../CHANGELOG.md`](../CHANGELOG.md) for why the once-separate MCP-external-reasoner category was retired.
+A two-track benchmark comparing browser-infrastructure and browser-agent providers: **Track 1** measures raw infrastructure performance (connection, navigation, and full round-trip latency, concurrent-session behavior, and cost) across nine providers, each tested at a baseline tier (stealth off, or the plain browser where a provider has no stealth-off setting) and a full-stealth tier; **Track 2** measures agentic task completion across six harnesses, each an autonomous-hosted product (the vendor's own model reasons internally).
 
 The public methodology, scoring rules, and interpretation guidance live in [`METHODOLOGY.md`](METHODOLOGY.md).
 This README is the operator reference for setup, commands, output, and scheduled execution.
@@ -20,8 +20,8 @@ metered and not captured in the reported cost.
 
 Navigation timing is measured client-side for every current provider. Browserless's full-stealth flow
 navigates through BQL, but the benchmark times its BAP `goto`/`solve` calls from the client, including network
-round trips, and reports `navigationModel: 'client'`. The `'provider'` value remains only for historical result
-files whose navigation time was self-reported and excluded the client's network path; `analyze.ts` flags files
+round trips, and reports `navigationModel: 'client'`. The `'provider'` value marks a navigation time the provider reported
+itself, which excludes the client's network path; no current adapter reports one, and `analyze.ts` flags files
 that mix the two models. `fullRoundTripMs` (Mean RTT) is a wall-clock total measured independently
 start-to-finish in both models, so it stays comparable across every provider.
 
@@ -93,14 +93,10 @@ runtime state between providers or harnesses, so any one failing doesn't affect 
 
 Track 2's task set (what's tested, source, ground truth) is documented in `tasks/README.md`.
 
-**Every Track 2 harness is `autonomous-hosted`** (the vendor's own model reasons internally) as of
-2026-08-09 — see `CHANGELOG.md`. The `mcp-external-reasoner` category (Claude driving a vendor's raw
-MCP tool-execution primitive) was retired: Browserless moved to its own hosted agent instead
-(`browserless-agent.ts`, driven through Browserless's documented Agent Run API, which is in beta; see
-`METHODOLOGY.md`'s known limitations), and Kernel — which had no autonomous-hosted product to move to — was dropped from Track 2
-entirely rather than kept on the retired category. `harnesses/types.ts`'s `category` field still includes
-`'mcp-external-reasoner'` in its type, but only so already-published rows that used it still read correctly;
-no current harness produces it.
+**Every Track 2 harness is `autonomous-hosted`**: the vendor's own model reasons internally. Browserless
+runs through its hosted agent (`browserless-agent.ts`, driven through Browserless's documented Agent Run API,
+which is in beta; see `METHODOLOGY.md`'s known limitations). Kernel has no autonomous-hosted product, so it
+isn't part of Track 2.
 
 ## Track 2 result conventions
 
@@ -129,30 +125,22 @@ alone:
 - **A track2 results file is self-contained** — `run_metadata`'s `tasks` field embeds the resolved, filtered
   task set (`Task[]`, respecting `--task`) the run actually used, so a trial row's bare `task: "<id>"` is
   resolvable without separately fetching `tasks/agentic-tasks.json` at a matching `schema_version`.
-- **`totalTaskCostUsd` coverage — 0 of 6 harnesses today, not silently forced to 6.** `run-agentic.ts`'s
-  `totalTaskCostUsd` computation needs a full pair before it'll report anything, on either of two paths:
-  browser-session cost + LLM token cost, or browser-session cost + `TaskResult.agentStepCostUsd`. Nothing
-  currently supplies both halves of either pair, for three structurally different reasons, not one:
-  - **There is no second half at all, by design of this harness's own vendor** — `browserless-agent`
-    populates `browserSessionCostUsd` (Browserless's own hosted agent, priced the same way as its Track 1
-    sessions), but has no LLM-token half (it isn't billed against our Anthropic key at all — the two
-    harnesses that were, the retired mcp-external-reasoner category and `hyperagent`, are both gone as of
-    2026-08-09, see CHANGELOG.md) and no per-step fee either. Session cost genuinely _is_ this harness's
-    whole real cost — but `totalTaskCostUsd` stays undefined regardless, since the formula can't
-    distinguish "the other half doesn't exist" from "the other half exists and we're missing it" without
-    being told, and guessing wrong in either direction is worse than staying honestly blank.
-  - **The pricing _model_ itself is unconfirmed, not just the number** — Browser Use Cloud: unconfirmed
-    whether `client.run()` bills through its per-step V2 product or its token-based V4 product (Appendix
-    D). Publishing a step-based dollar figure here risks confidently measuring the wrong pricing model, not
-    just an incomplete one.
-  - **The published rate cannot produce one number** — Anchor Browser's effective AI-step price is a
-    $0.01–$0.10/step range rather than a point estimate, so the benchmark does not fabricate a midpoint.
-  - **Permanent scope boundary, not a gap to close** — Browserbase's Agents API and Firecrawl bill through a
-    monthly credit/run allocation with no disclosed per-unit overage rate (Browserbase) or no fixed
-    credits-per-task exchange rate the API itself confirms (Firecrawl's token-based dynamic pricing) — there
-    is no honest per-task USD figure to compute for these two. They're still fully reported on every other
-    Track 2 metric; only the cost column has a permanent, disclosed hole. Notte has no session-cost hook
-    wired up at all today (no vendor-specific reason — it simply hasn't been added) and stays undefined too.
+- **`totalTaskCostUsd` coverage — 3 of 6 harnesses, from each provider's own billing.** A trial's total is the
+  provider's whole charge for the task (`providerTotalCostUsd`) when one is known; otherwise `run-agentic.ts` needs
+  a full pair, browser-session cost plus LLM token cost or plus `agentStepCostUsd`, and never reports half of one.
+  - **Reported by the provider** — Browser Use Cloud returns each session's `totalCostUsd` (model, browser time
+    and proxy). Firecrawl returns the `creditsUsed` by each agent job (kept as `providerCreditsUsed`), priced at
+    `pricing.json`'s `track2_credit_pricing` (Hobby's per-credit rate); its agent is in preview, and the five free
+    runs a day report 0 credits.
+  - **Computed from published rates** — Browserless bills its hosted agent for browser time only, so session cost
+    is its whole charge. It is timed from acceptance to the terminal poll, plus one 30-second unit for browser
+    startup and teardown, which Browserless bills beyond the run's own timestamps. The run's own `units` field comes from
+    model tokens and is informational, not billed.
+  - **Browser time only, total unknown** — Anchor Browser, Browserbase and Notte report no per-run charge.
+    `browserSessionCostUsd` is estimated from the task's elapsed time (Anchor), the run's `taskDuration`
+    (Browserbase) or the closed session's `duration` (Notte) at each published rate. Anchor's tiered AI-step fee,
+    Browserbase's plan-bundled agent runs and Notte's pass-through model tokens aren't reported per run, so these
+    harnesses' totals stay undefined.
 
 Harness aggregates expose `costCoverageRate`; total-cost averages, cost per successful task, and cost efficiency
 remain absent unless every trial has complete cost. `Task.shape` and the 15-task default-core policy are documented
@@ -188,23 +176,23 @@ Then open `.env` and fill in keys for whichever providers you want to test — y
 Both entry points check each provider/harness's required keys before running it and print a `SKIP` line
 for anything missing, rather than failing the whole run.
 
-| Env var                                         | Needed for                                                                         | Sign up at            |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------- |
-| `HYPERBROWSER_API_KEY`                          | Track 1 (Hyperbrowser) only — no Track 2 product (`hyperagent` dropped 2026-08-09) | hyperbrowser.ai       |
-| `HYPERBROWSER_REGION`                           | Optional Hyperbrowser browser compute region; defaults to provider selection       | —                     |
-| `BROWSERLESS_API_KEY`                           | Track 1 (Browserless) + Track 2 (its own hosted agent)                             | browserless.io        |
-| `BROWSERLESS_WS_ENDPOINT`                       | Optional base endpoint for Browserless in both tracks; defaults to SFO             | —                     |
-| `ANCHORBROWSER_API_KEY`                         | Track 1 (Anchor Browser) + Track 2 (its own Agent SDK)                             | anchorbrowser.io      |
-| `BROWSERBASE_API_KEY`, `BROWSERBASE_PROJECT_ID` | Track 1 (Browserbase) + Track 2 (Agents API)                                       | browserbase.com       |
-| `BROWSERBASE_REGION`                            | Optional Browserbase browser compute region; defaults to provider selection        | —                     |
-| `STEEL_API_KEY`                                 | Track 1 (Steel) only — no Track 2 product                                          | steel.dev             |
-| `STEEL_REGION`                                  | Optional Steel browser datacenter; defaults to nearest-to-caller selection         | —                     |
-| `KERNEL_API_KEY`                                | Track 1 (Kernel) only — no Track 2 product (dropped 2026-08-09)                    | kernel.sh             |
-| `KERNEL_REGION`                                 | Optional Kernel browser compute region (plan-gated); API defaults to us-east       | —                     |
-| `NOTTE_API_KEY`                                 | Track 1 (Notte) + Track 2 (its own Agent SDK)                                      | notte.cc              |
-| `BROWSER_USE_API_KEY`                           | Track 1 (Browser Use Cloud) + Track 2 (its own agent)                              | cloud.browser-use.com |
-| `DRIVER_API_KEY`                                | Track 1 (Driver) only — no Track 2 product                                         | driver.dev            |
-| `FIRECRAWL_API_KEY`                             | Track 2 only (Firecrawl Agent)                                                     | firecrawl.dev         |
+| Env var                                         | Needed for                                                                   | Sign up at            |
+| ----------------------------------------------- | ---------------------------------------------------------------------------- | --------------------- |
+| `HYPERBROWSER_API_KEY`                          | Track 1 (Hyperbrowser) only                                                  | hyperbrowser.ai       |
+| `HYPERBROWSER_REGION`                           | Optional Hyperbrowser browser compute region; defaults to provider selection | —                     |
+| `BROWSERLESS_API_KEY`                           | Track 1 (Browserless) + Track 2 (its own hosted agent)                       | browserless.io        |
+| `BROWSERLESS_WS_ENDPOINT`                       | Optional base endpoint for Browserless in both tracks; defaults to SFO       | —                     |
+| `ANCHORBROWSER_API_KEY`                         | Track 1 (Anchor Browser) + Track 2 (its own Agent SDK)                       | anchorbrowser.io      |
+| `BROWSERBASE_API_KEY`, `BROWSERBASE_PROJECT_ID` | Track 1 (Browserbase) + Track 2 (Agents API)                                 | browserbase.com       |
+| `BROWSERBASE_REGION`                            | Optional Browserbase browser compute region; defaults to provider selection  | —                     |
+| `STEEL_API_KEY`                                 | Track 1 (Steel) only — no Track 2 product                                    | steel.dev             |
+| `STEEL_REGION`                                  | Optional Steel browser datacenter; defaults to nearest-to-caller selection   | —                     |
+| `KERNEL_API_KEY`                                | Track 1 (Kernel) only                                                        | kernel.sh             |
+| `KERNEL_REGION`                                 | Optional Kernel browser compute region (plan-gated); API defaults to us-east | —                     |
+| `NOTTE_API_KEY`                                 | Track 1 (Notte) + Track 2 (its own Agent SDK)                                | notte.cc              |
+| `BROWSER_USE_API_KEY`                           | Track 1 (Browser Use Cloud) + Track 2 (its own agent)                        | cloud.browser-use.com |
+| `DRIVER_API_KEY`                                | Track 1 (Driver) only — no Track 2 product                                   | driver.dev            |
+| `FIRECRAWL_API_KEY`                             | Track 2 only (Firecrawl Agent)                                               | firecrawl.dev         |
 
 `BROWSERLESS_WS_ENDPOINT` is a base URL: the benchmark appends its CDP, BrowserQL, or CLI-agent path.
 For Browserless's Amsterdam shared fleet, set it in `.env` to
@@ -308,19 +296,7 @@ must match the validated producer commit before it writes one combined `track2-*
 `publish-results.ts`, so `official_results/manifest.json` and `latest.json` get exactly one entry per monthly
 run (`latest.json.track2` points at "the August run", not at whichever shard published last).
 
-## References
-
-Other browser-agent benchmarks and catalogs this suite's task set and methodology draw on or were reviewed
-against, in each case with every ground-truth fact independently re-verified rather than reused as-is (see
-`tasks/README.md`):
-
-- [Halluminate/browserbench](https://github.com/Halluminate/browserbench)
-- [Halluminate/WebBench](https://github.com/Halluminate/WebBench) — a task catalog with no stored ground truth of its own
-- [browse.sh](https://browse.sh) — a skill catalog, not a benchmark (no stored ground truth)
-- [the-internet.herokuapp.com](https://the-internet.herokuapp.com) / [demoqa.com](https://demoqa.com) — public sites built for automation-testing practice
-- [browser-use/benchmark](https://github.com/browser-use/benchmark)
-- [computesdk/benchmarks](https://github.com/computesdk/benchmarks)
-- [usestring/web-data-frontier-benchmark](https://github.com/usestring/web-data-frontier-benchmark) — source of the anti-bot-vendor tagging convention used by `Task.antibot`
+## Further reading
 
 The benchmark methodology and interpretation guidance live in [`METHODOLOGY.md`](METHODOLOGY.md). Exact task
 provenance and ground truth remain in [`tasks/README.md`](tasks/README.md).

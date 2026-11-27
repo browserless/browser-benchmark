@@ -1,5 +1,5 @@
 {
-  "schema_version": 18,
+  "schema_version": 19,
   "default_task_ids": [
     "hn-top-story-title",
     "wikipedia-browser-inventor",
@@ -198,7 +198,7 @@
       "id": "warfarin-aspirin-interaction",
       "description": "On Drugs.com, use the drug interaction checker to check for an interaction between warfarin and aspirin, and report the effect it describes.",
       "startingUrl": "https://www.drugs.com",
-      "groundTruth": "bleeding",
+      "groundTruth": ["bleeding", "bleed"],
       "antibot": "akamai",
       "shape": "form"
     },

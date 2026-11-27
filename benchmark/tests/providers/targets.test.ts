@@ -39,7 +39,7 @@ test('Zara target uses the current denim overshirt product', () => {
 
 test('protected-target documentation lists every manifest target', () => {
   const readme = readFileSync(new URL('../../tasks/README.md', import.meta.url), 'utf8');
-  const table = readme.match(/### Every target\n\n([\s\S]+?)\n\n\*\*Provenance:\*\*/)?.[1] ?? '';
+  const table = readme.match(/### Every target\n\n([\s\S]+?)\n\n\*\*Source:\*\*/)?.[1] ?? '';
   const documentedIds = [...table.matchAll(/^\| `([^`]+)`/gm)].map((match) => match[1]).filter((id) => id !== 'id');
   assert.deepEqual(
     documentedIds,

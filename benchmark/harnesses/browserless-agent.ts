@@ -12,6 +12,9 @@ import type { TaskResult } from '../../shared/results-schema.js';
 const TERMINAL = new Set(['succeeded', 'failed', 'timed_out', 'stopped']);
 const POLL_INTERVAL_MS = 3000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
+// Browser time the run's own timestamps don't show: one 30-second unit covers the browser's startup and teardown,
+// which Browserless bills on top of the run.
+export const BROWSER_SETUP_ALLOWANCE_S = 30;
 
 interface AgentRun {
   id: string;
@@ -61,12 +64,14 @@ export async function runBrowserlessAgentTask(
 ): Promise<TaskResult> {
   const start = Date.now();
   // Browserless bills from when it accepts the run, so a rate-limited create's wait counts toward executionTimeS
-  // but not the session cost; nothing is billed before acceptance.
+  // but not the session cost; nothing is billed before acceptance. Browser time is the whole charge: the model's
+  // tokens aren't billed (the run's own `units` field is informational), so the session cost is the task's total.
   let billedFrom: number | undefined;
-  const cost = () =>
-    billedFrom === undefined
-      ? {}
-      : { browserSessionCostUsd: computeBrowserSessionCostUsd('browserless', elapsed(billedFrom)) };
+  const cost = () => {
+    if (billedFrom === undefined) return {};
+    const usd = computeBrowserSessionCostUsd('browserless', elapsed(billedFrom) + BROWSER_SETUP_ALLOWANCE_S);
+    return { browserSessionCostUsd: usd, providerTotalCostUsd: usd };
+  };
   let runId: string | undefined;
   let stopOnAbort: (() => void) | undefined;
 

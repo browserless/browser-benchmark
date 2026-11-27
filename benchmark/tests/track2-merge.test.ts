@@ -334,9 +334,9 @@ test('mergeTrack2Shards: rejects trials outside the declared harness, task, cate
       /h2-1\.jsonl:2: trial task.*does not belong/,
     ],
     [
-      'mixed category',
-      (shards) => ((shards[0].rows[0] as TrialRow).category = 'mcp-external-reasoner'),
-      /h2-1\.jsonl:3: harness.*category/,
+      'unknown category',
+      (shards) => ((shards[0].rows[0] as TrialRow).category = 'other' as TrialRow['category']),
+      /h2-1\.jsonl:2: invalid result row/,
     ],
     [
       'out of range index',
@@ -403,6 +403,8 @@ test('mergeTrack2Shards: rejects malformed trial rows and unknown aggregate type
     'llmCacheReadInputTokens',
     'browserSessionCostUsd',
     'agentStepCostUsd',
+    'providerTotalCostUsd',
+    'providerCreditsUsed',
     'llmInferenceCostUsd',
     'totalTaskCostUsd',
   ];

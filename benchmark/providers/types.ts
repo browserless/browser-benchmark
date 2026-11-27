@@ -4,9 +4,8 @@ import type { IterationResult } from './runner.js';
 
 export type StealthTier = 'none' | 'full';
 
-// `client`: a client-timed call from the benchmark host, comparable across providers. `provider`: legacy
-// value from when browserless timed navigation server-side and excluded the host's network path.
-// No adapter produces `provider` anymore; kept so already-published rows still typecheck.
+// `client`: a client-timed call from the benchmark host, comparable across providers. `provider`: a navigation
+// time the provider reports itself, which excludes the host's network path. No current adapter reports one.
 export type NavigationModel = 'client' | 'provider';
 
 // The viewport every Track 1 page renders at: puppeteer-core's default, which the shared CDP path applies to

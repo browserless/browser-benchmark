@@ -1,4 +1,5 @@
 // Track 2 autonomous-hosted harness for Anchor Browser — its own model reasons internally.
+import { computeBrowserSessionCostUsd } from './session-cost.js';
 import { elapsed } from './timing.js';
 import { MAX_AGENT_STEPS, taskPrompt } from './_shared.js';
 import type { Harness } from './types.js';
@@ -28,12 +29,16 @@ export const anchorAgentHarness: Harness = {
         },
       },
     });
+    const executionTimeS = elapsed(start);
     return {
       success: true,
-      executionTimeS: elapsed(start),
+      executionTimeS,
       stepsTaken,
       errorType: 'none',
       output: JSON.stringify(result.data.result),
+      // Estimated: the task's elapsed time at Anchor's published browser rate and creation fee. Its AI steps are
+      // billed per step on a tiered rate the run doesn't report, so the task's total stays unknown.
+      browserSessionCostUsd: computeBrowserSessionCostUsd('anchorbrowser', executionTimeS),
     };
   },
 };

@@ -14,6 +14,13 @@ interface PollableRun {
   data?: unknown;
   // Firecrawl's failure reason, only present when status is failed.
   error?: string;
+  // Credits Firecrawl charged the job so far.
+  creditsUsed?: number;
+}
+
+function credits(run: PollableRun): number | undefined {
+  const n = run.creditsUsed;
+  return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : undefined;
 }
 
 const TERMINAL_SUCCESS = new Set(['completed', 'succeeded', 'done']);
@@ -66,7 +73,7 @@ export async function pollUntilDone(
     while (!TERMINAL_SUCCESS.has(run.status ?? '') && !TERMINAL_FAILURE.has(run.status ?? '')) {
       if (Date.now() - start > timeout) {
         // stepsTaken undefined (not 0): Firecrawl's real response schema has no steps field, so this was always 0 anyway.
-        return timeoutResult(start, { stepsTaken: run.steps?.length });
+        return timeoutResult(start, { stepsTaken: run.steps?.length, providerCreditsUsed: credits(run) });
       }
       await sleep(interval, opts.signal);
       const res = await fetchWithRateLimitRetry(fetch, opts.statusUrl(jobId), {
@@ -80,6 +87,7 @@ export async function pollUntilDone(
           stepsTaken: run.steps?.length,
           errorType: 'agent-error',
           errorMessage: `status poll failed: ${res.status} ${await res.text()}`,
+          providerCreditsUsed: credits(run),
         };
       }
       run = (await res.json()) as PollableRun;
@@ -95,6 +103,7 @@ export async function pollUntilDone(
       providerRunId: jobId,
       sessionRecordingUrl: run.recording_url || undefined,
       output: extractOutput(run.data),
+      providerCreditsUsed: credits(run),
     };
   } catch (err) {
     // Without this check, the AbortError could race withTimeout's synthetic timeout result and surface

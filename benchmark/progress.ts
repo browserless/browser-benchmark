@@ -306,9 +306,8 @@ export function createProgress(total: number): Progress {
     complete() {
       done += 1;
       // Redraws with the same label that was already showing — complete() reports a count change, not
-      // a new activity, so there's nothing else to relabel it with. (Previously this passed the whole
-      // rendered line — bar, %, eta and all — back in as the "label," so every completion nested the
-      // prior frame inside the next one.)
+      // a new activity, so there's nothing else to relabel it with. Passing the rendered line back in as the
+      // label would nest each frame inside the next.
       draw();
     },
     log(message: string) {

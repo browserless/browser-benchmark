@@ -51,7 +51,6 @@ test('no harness sends the bare task description to its agent', async () => {
     'poll',
     'rate-limit',
     'session-cost',
-    'step-cost',
     'task-shard',
     'timing',
     'types',

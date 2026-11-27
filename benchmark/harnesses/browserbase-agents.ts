@@ -1,5 +1,6 @@
 // Track 2 autonomous-hosted harness for Browserbase's Agents API — its own model reasons internally.
 import { sleep } from './poll.js';
+import { computeBrowserSessionCostUsd } from './session-cost.js';
 import { elapsed, timeoutResult } from './timing.js';
 import { promptWithStartingUrl } from './_shared.js';
 import type { Harness } from './types.js';
@@ -62,6 +63,12 @@ export const browserbaseAgentsHarness: Harness = {
         errorMessage: run.status === 'PAUSED' ? 'agent paused awaiting caller input' : run.cause?.message,
         providerRunId: run.runId,
         output: browserbaseAnswer(run.result),
+        // Estimated: the run's own duration at Browserbase's published browser-hour rate. Agent runs come from the
+        // plan's monthly allocation with no published per-run price, so the task's total stays unknown.
+        browserSessionCostUsd:
+          typeof run.result?.taskDuration === 'number' && run.result.taskDuration >= 0
+            ? computeBrowserSessionCostUsd('browserbase', run.result.taskDuration / 1000)
+            : undefined,
       };
     } catch (err) {
       // Without this check, the AbortError could race withTimeout's synthetic timeout result and surface

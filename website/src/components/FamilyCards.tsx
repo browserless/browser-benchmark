@@ -423,7 +423,7 @@ export function CostCard({
   }
 
   // One entry per standalone chart (§4.9) — stacked below, not tab-switched. Each owns its own target set
-  // (standard = baseline, stealth = protected) since that split used to be the tab itself.
+  // (standard = baseline, stealth = protected).
   const configs = [
     {
       id: 'atScale' as const,

@@ -78,7 +78,9 @@ test('firecrawl-agent times the task from before a rate-limited job creation', a
   globalThis.fetch = (async () => {
     // The first create is refused for 0.2 seconds; the second returns an already-completed job.
     if (++posts === 1) return rateLimited('0.2');
-    return new Response(JSON.stringify({ id: 'job1', status: 'completed', data: 'Tim Berners-Lee' }), { status: 200 });
+    return new Response(JSON.stringify({ id: 'job1', status: 'completed', data: 'Tim Berners-Lee', creditsUsed: 0 }), {
+      status: 200,
+    });
   }) as typeof fetch;
   try {
     const result = await firecrawlAgentHarness.runTask({

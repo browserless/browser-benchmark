@@ -18,7 +18,7 @@ import {
 } from './schema.js';
 
 const REVIEWED_AT = new Date('2026-10-06T20:00:00.000Z');
-const ACTOR = 'codex-browser-review-2026-10-06';
+const ACTOR = 'browser-review';
 const VALIDATOR_VERSION = 'manual-browser-review-v1';
 
 type ReviewQueueRow = {

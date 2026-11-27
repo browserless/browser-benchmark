@@ -35,7 +35,7 @@ test('stopBrowserbaseRun treats an already-terminal conflict as safely stopped',
 });
 
 test('browserbaseAnswer takes the summary from the default result object', () => {
-  // The default result schema as returned by the 2026-11-18 smoke run.
+  // The default result schema Browserbase returns.
   const result = {
     summary: "Wikipedia's 'Web browser' article says Sir Tim Berners-Lee created the first web browser.",
     stepsTaken: 4,

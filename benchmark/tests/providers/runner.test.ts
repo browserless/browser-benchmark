@@ -99,7 +99,7 @@ test('summarize: concurrency=1 excludes exactly the first iteration as an isolat
 });
 
 test('summarize: concurrency=5 excludes the whole contended first batch, not just one iteration', () => {
-  // 5 contended iterations (would previously pollute steady-state, since only 1 was ever excluded) + 5 clean ones
+  // 5 contended iterations, all excluded from steady state, then 5 clean ones
   const contended = Array.from({ length: 5 }, () => ok(100, 100, 200));
   const steady = Array.from({ length: 5 }, () => ok(10, 10, 20));
   const summary = summarize([...contended, ...steady], 5);

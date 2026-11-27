@@ -5,6 +5,19 @@ source for ordinary implementation changes that do not affect how results are pr
 
 ## Unreleased
 
+- Track 2: three providers now get a total cost per task, from their own billing, so the agents page's cost columns
+  fill in. Browser Use Cloud reports each session's total (model, browser time and proxy). Firecrawl reports the
+  credits each agent job used, priced at its Hobby plan's $0.0038 per credit; its agent is in preview, and the five
+  free runs a day report 0 credits. Browserless bills its hosted agent for browser time only, so its session cost is
+  its total; that cost now adds one 30-second unit for browser startup and teardown, which Browserless bills
+  beyond the agent's own run time, so earlier Browserless rows understate it by one unit. The run's own `units` field comes
+  from model tokens and isn't billed. Anchor Browser, Browserbase and Notte report no per-run charge: they get a
+  browser-time estimate at their published rates, and their totals stay blank, because Anchor's AI-step fee,
+  Browserbase's plan-bundled agent runs and Notte's model tokens aren't reported per run.
+- Track 2: `warfarin-aspirin-interaction` now accepts "bleed" as well as "bleeding" (task set `schema_version` 19).
+  Answers are matched as whole words, so an answer using Drugs.com's own wording, that the combination may make
+  patients "bleed more easily", was scored as wrong. The fact checked and the
+  300-character answer limit are unchanged. Results from earlier months were scored under the stricter rule.
 - Track 2: the Browserless and Firecrawl adapters now wait and retry a request their provider refuses with HTTP 429,
   up to five times, honoring `Retry-After` (capped at 30 seconds) or backing off from 2 seconds. A 429 means the
   provider did nothing with the request, so creating, polling and cancelling a run are all safe to retry.
@@ -21,16 +34,15 @@ source for ordinary implementation changes that do not affect how results are pr
   months' Browser Use and Steel costs change on the website too; each JSONL file keeps its as-run cost.
 - Track 2: every harness now asks its agent for a short final answer of one sentence or less, appended to the
   task instruction in the same words for every provider. The judge already rejected answers over 300 characters
-  so a pasted page could not pass on an incidental match, but agents were never told; on 2026-11-18 Browserbase's
-  correct 461-character answer failed and Browser Use's passed at 299. Scoring is unchanged. Results from earlier
+  so a pasted page could not pass on an incidental match, but agents were never told, so a correct answer could
+  fail on length alone. Scoring is unchanged. Results from earlier
   months were produced without this request, so providers whose agents answer at length may score higher from
   this release on for that reason alone.
 - Track 1: Notte now rejects CDP viewport emulation (`Emulation.setDeviceMetricsOverride`), which failed every
   Notte session before navigation from November 2026. Notte sessions now request the 800x600 viewport at
   session creation (`viewport_width`/`viewport_height`), and the runner skips its emulation for them. Pages
   keep the 800x600 size puppeteer-core emulates for every other provider, whose behavior is unchanged.
-- Track 2: fixed four adapters that a 2026-11-18 smoke run found out of date with their providers' current
-  APIs. Browserless's hosted agent is now driven through its documented Agent Run API (`POST /agent/run`, then
+- Track 2: fixed four adapters that were out of date with their providers' current APIs. Browserless's hosted agent is now driven through its documented Agent Run API (`POST /agent/run`, then
   polling `GET /agent/run/{id}`) with the same prompt and default settings, replacing the undocumented CLI
   WebSocket protocol whose final message no longer carried the answer; a `succeeded` run goes to the judge, and
   `failed`, `stopped` and `timed_out` runs are recorded as errors or timeouts. Browser Use Cloud runs that
