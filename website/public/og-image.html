@@ -1,0 +1,304 @@
+<title>CBB OG Image</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap">
+
+<style>
+:root {
+  --ground: #0a0a09; --surface: #1c1c20; --sunken: #141416;
+  --accent: #0d9488; --accent-hi: #2dd4bf;
+  --border: rgba(255,255,255,0.08); --border-hi: rgba(255,255,255,0.12);
+  --ink: rgba(255,255,255,0.95); --ink-2: rgba(255,255,255,0.70);
+  --ink-3: rgba(255,255,255,0.50); --ink-4: rgba(255,255,255,0.35);
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-disp: 'Fraunces', Georgia, serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 1.25rem;
+  padding-left: max(16px, env(safe-area-inset-left,0px));
+  padding-right: max(16px, env(safe-area-inset-right,0px));
+  padding-block: 2rem;
+}
+
+.frame-label {
+  align-self: flex-start;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-4);
+}
+
+/* OG frame */
+.og {
+  width: 100%; max-width: 920px;
+  aspect-ratio: 1200 / 630;
+  position: relative; overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--border-hi);
+  background: var(--ground);
+  container-type: inline-size;
+}
+.og::before {
+  content: '';
+  position: absolute; inset: 0 0 auto; height: 2px;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--accent) 12%,
+    var(--accent-hi) 50%,
+    var(--accent) 88%, transparent 100%);
+  z-index: 10;
+}
+.grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(13,148,136,.038) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(13,148,136,.038) 1px, transparent 1px);
+  background-size: 3.33% 6.35%;
+}
+.glow {
+  position: absolute;
+  top: -15%; left: -5%;
+  width: 52%; height: 120%;
+  background: radial-gradient(ellipse at 30% 50%,
+    rgba(13,148,136,.13) 0%, transparent 58%);
+  pointer-events: none;
+}
+.layout {
+  position: absolute; inset: 0;
+  display: flex;
+}
+
+/* ═══ LEFT — 36% ═══ */
+.left {
+  flex: 0 0 36%;
+  display: flex; flex-direction: column;
+  justify-content: center;
+  gap: 2.5cqw;
+  padding: 7cqw 3.5cqw 7cqw 7cqw;
+}
+.eyebrow {
+  display: flex; align-items: center; gap: 1.1cqw;
+  font-size: 1.0cqw; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent);
+}
+.eyebrow::before {
+  content: '';
+  flex-shrink: 0; width: 2cqw; height: 1.5px; background: var(--accent);
+}
+.headline {
+  font-family: var(--font-disp);
+  font-size: 5.5cqw;
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -.025em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.headline .hl { color: var(--accent); }
+.sub {
+  font-size: 1.65cqw; line-height: 1.6;
+  color: var(--ink-3);
+  max-width: 30cqw;
+}
+.chips {
+  display: flex; flex-wrap: wrap; gap: .85cqw;
+}
+.chip {
+  display: flex; align-items: center; gap: .55cqw;
+  padding: .6cqw 1.3cqw;
+  background: rgba(13,148,136,.1);
+  border: 1px solid rgba(13,148,136,.2);
+  border-radius: 100px;
+  font-size: 1.1cqw; font-weight: 600;
+  color: var(--accent-hi);
+}
+.url {
+  font-size: 1.0cqw; color: var(--ink-4);
+  font-family: 'SF Mono','Fira Code',monospace;
+  letter-spacing: -.01em;
+}
+
+/* ═══ RIGHT — 64% ═══ */
+.right {
+  flex: 1;
+  display: flex; flex-direction: column;
+  justify-content: center;
+  gap: 1.6cqw;
+  padding: 5cqw 6.5cqw 5cqw 3cqw;
+  min-width: 0;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.3cqw;
+  padding: 2.3cqw 2.6cqw;
+}
+.card-title {
+  font-size: .88cqw; font-weight: 700;
+  letter-spacing: .11em; text-transform: uppercase;
+  color: var(--ink-4); margin-bottom: 1.8cqw;
+}
+.bar-row {
+  display: flex; align-items: center;
+  gap: 1cqw; margin-bottom: 1.15cqw;
+}
+.bar-row:last-child { margin-bottom: 0; }
+
+/* Logo circle */
+.logo {
+  flex-shrink: 0;
+  width: 2.5cqw; height: 2.5cqw;
+  border-radius: 50%; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.08);
+}
+.logo img { width: 72%; height: 72%; object-fit: contain; display: block; }
+
+.provider {
+  flex-shrink: 0;
+  width: 8.5cqw;
+  font-size: 1.1cqw; font-weight: 500;
+  color: var(--ink-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bar-row.r1 .provider { color: var(--ink-2); font-weight: 600; }
+
+.track {
+  flex: 1; height: 1.6cqw;
+  background: rgba(255,255,255,.05);
+  border-radius: .4cqw; overflow: hidden; min-width: 0;
+}
+.fill {
+  height: 100%; border-radius: .4cqw;
+  background: var(--accent-hi);
+}
+
+.val {
+  flex-shrink: 0; width: 5cqw;
+  font-size: 1.0cqw; font-variant-numeric: tabular-nums;
+  color: var(--ink-4); text-align: right;
+  font-family: 'SF Mono','Fira Mono',monospace;
+}
+
+/* Stats */
+.stats { display: flex; gap: 1.4cqw; }
+.stat {
+  flex: 1; min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.3cqw;
+  padding: 1.8cqw 2.1cqw;
+}
+.stat-label {
+  font-size: .84cqw; font-weight: 700;
+  letter-spacing: .11em; text-transform: uppercase;
+  color: var(--ink-4); margin-bottom: .55cqw;
+}
+.stat-val {
+  font-family: var(--font-disp);
+  font-size: 3.4cqw; font-weight: 800;
+  color: var(--accent); line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.stat-sub {
+  font-size: .84cqw; color: var(--ink-4); margin-top: .4cqw;
+}
+</style>
+
+<p class="frame-label">OG Image — 1200 × 630 px</p>
+
+<div class="og" role="img" aria-label="Cloud Browser Benchmark: speed, reliability and cost comparison for 9 headless browser providers">
+  <div class="grid"></div>
+  <div class="glow"></div>
+
+  <div class="layout">
+
+    <!-- ─── LEFT: brand ─── -->
+    <div class="left">
+      <div class="eyebrow">Open Source Benchmark</div>
+      <div class="headline">Cloud Browser<br><span class="hl">Benchmark</span></div>
+      <p class="sub">Compare 9 headless browser providers on reliability, anti-bot bypass, speed and cost.</p>
+      <div class="chips">
+        <div class="chip">⚡ Speed</div>
+        <div class="chip">🛡 Reliability</div>
+        <div class="chip">💰 Cost</div>
+      </div>
+      <div class="url">cloudbrowserbenchmark.com</div>
+    </div>
+
+    <!-- ─── RIGHT: data ─── -->
+    <div class="right">
+      <div class="card">
+        <div class="card-title">Speed Ranking · Median Round Trip · Best →</div>
+
+        <!-- Browserless -->
+        <div class="bar-row r1">
+          <div class="logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAYFBMVEX///8AAABBQUE+Pj5aWlo1NTVUVFRISEhEREQiIiJoaGhRUVEZGRkuLi5tbW1jY2MTExP39/ecnJwLCwvZ2dkoKCh4eHjg4ODMzMzu7u6Hh4eurq6/v7+1tbWNjY2np6ekDwq7AAACmElEQVR4nO3b6XKCMBAAYFdFRa1AVcT7/d+ypZdFkpCwV63Zn2E6+5E6YdmEwcAZr1f3dfa4AFTaABgXioAD1HHQBgActQDlFwC2O2UAwErlp7CCX/GqDYCtPGDeAMATArKnB4wjQBsw0QYsXID8pAxIYcT+iJq6AQAlM6BjBurgLRWcC9EnALYbRoDzWZB+D2d8pYIfgLFU8PkXfMSaqXr3BnCVzs6leNm4ttIG8KwIjzQD/xTgfBw3AXN5QC4AcNcDEdC4lrEAnAVJBKwb18YRwAKYRYA/YMICGLoA8LcAiwhgAYz8AdMIeHrA7OkBw/8JSPwBI23AkqVPEwDg6dMEAQDoW6eBAPrWaSiAvFESDgAg3XDvA4CcsGX30gfwXiHvqQC9ZqAOqq5hzxmo46wNgISii44BkGy44wAEqzMWgF6d8QDk0rjFA3BvzQQzgAOoz0AE9AAkFSUg+EeYVffjOEDg03C+b4/jWjdBgEthGscBAt6MrpZxHMC3RbM+mseFAGllHv8IXO/IB7C4r0FlAWW77pEEXEzlrxzA8goiBrBFBDT/Bte+e0hAoQsoDqAJaKWXBezb6SUBu8yQXg6wmRjTSwGs6bFNbD9ANTPnJgA4S7Lv9CNzZiHAZmrO+xMJK6DqSo9tUbgBp9yclCy9G1Al5qS3IOiZ2gHn1Jz0FiSnXW2Ac1d2ojahBXDquvucKL0ZcOy6+SXhvkUbcO1Kn5Jum9wDOtMnxKdr3atsK4bkh3uDAAuGM94BgAnLEXNvQMb0pYEnYMz2oYMXgOvuPQEl2QaVKV5007+/aNiLTYn0dTieexLpB/ZJuMh9AmqaBNnPP4u7M+60+9Secda7+6+4TYJK+jpOdfal2ifYdZS0xc5nvAFg3SHND89qxwAAAABJRU5ErkJggg==" alt="Browserless"></div>
+          <div class="provider">Browserless</div>
+          <div class="track"><div class="fill" style="width:100%"></div></div>
+          <div class="val">1,452 ms</div>
+        </div>
+
+        <!-- Browserbase -->
+        <div class="bar-row">
+          <div class="logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAVFBMVEX/RQD/////QwD/XCD/6eH/n3z/vqb/9fH/7+n//Pv/fEv/8u3/+Pb/URD/lW7/dED/0L//1sb/yrf/m3b/Yyn/f0//il7/wqv/Vhj/rpH/aTL/hFaY7yXnAAAAiUlEQVQ4jeWQSQ6AIBAEXUdU3BCXwf//U5EEFwa9a51IukK6Jwh+RnSCiqs6tTSEEcVJaEkK17gIlHEVwra6G0boAEBw/fAIvZRyKB+EjDGm83J8LpnXbyum2bNCICJw0jBCqpRadIncOYQReLaxtxho4ajp+cEiiA7snMfuihnBgm5+11/y77ECWDMFmqEBewEAAAAASUVORK5CYII=" alt="Browserbase"></div>
+          <div class="provider">Browserbase</div>
+          <div class="track"><div class="fill" style="width:91%;opacity:.75"></div></div>
+          <div class="val">1,604 ms</div>
+        </div>
+
+        <!-- Hyperbrowser -->
+        <div class="bar-row">
+          <div class="logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAY1BMVEUdHR33+PEhISH09e5GRkXNzsjt7udhYV/f4Nrw8epMTEs1NTQjIyPr7Oa8vbg8PDtcXFrHyMNBQUAwMC+YmJVtbWqtrqkrKyuDhICKi4c+Pj13d3RnZ2VTU1Ghop7V1tCTk5BrxbGSAAABBUlEQVRIid2VyxaDIAxECQpqUZRqfVRb/f+vLIrY7WTZZn2TM2EGEOLfq2byTcbjU3fn8cq1HP6pqCsZvLGkHwy+7RPKGSsMPRE5ifNd4htGmJeT9nzyhBumwvOk4PnzPp9oQhuW/OCLG8hn1cGTMpieV5hP9MZsvqmTL2aIN+vJUw6tUMf5fgVE0R6gs/QC8KWNfKIyPEehZKOubouoyzRdPGKIdN/toQym0T5ascw+oiKFJarson0NdlrtuUKFvmRpSGwOPxtjcHuG3TsUFRvMm91kjfNi3g1+DzAvrW+wOC9qb3OP3ehQS0VQ4C5FG60pgxetBQMUq3Y8nv0VCsO9zj9XHzDDCMc1SB+eAAAAAElFTkSuQmCC" alt="Hyperbrowser"></div>
+          <div class="provider">Hyperbrowser</div>
+          <div class="track"><div class="fill" style="width:90%;opacity:.62"></div></div>
+          <div class="val">1,615 ms</div>
+        </div>
+
+        <!-- Notte -->
+        <div class="bar-row">
+          <div class="logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAAY1BMVEUAAADo6Ojr6+vk5OS4uLijo6Ph4eHY2Ni/v78ODg4aGhqJiYlWVlY/Pz9paWkEBAQjIyPQ0NDx8fFOTk5ycnI4ODiDg4Ovr6+cnJzGxsYvLy9kZGQVFRUpKSl6enqTk5NGRkb0IVFCAAAEzUlEQVR4nO2Zi5KjKhCGEUWNJlG8xkvU93/Kg9IoKpOZNV6qTvFX7daO68hn0/RNhLS0tLS0tLS0tLS0tP4f8qpnVbE/IQquAXg4di/nfs3yDMDEBpN5BoDSxg+zX9+wDwco7+o9PgUgQGFDncd1AOhusZ1uLwPoctw7Go6vAiDRsAbOrwLoDC47uQgAvTgALsqLADqKOUJzEQDKwAR2ehFAUHATYHIRAHryZQynWgbkkwC8HEzgLv/nrFxwd8ANnqcBlNazRlMKbLH6KB4H8IrsvJN4HDiK/kkAvc2x3U7v29jgh/OUUMLl5dZ8q9rC3OLZDa68XeVRvHHnwO3ONWGCDU5g5MK4Ff95aW3OhZ1w1/XfFGM4+hiTB/dFIvzwLd/qw1Xr/cOzNiktIjBA/xdt+/OAYpuvZc6y4h1ypWmt4/QXCn2RgAYj0KS3sA8/zsxdQ4xiLkuSp0KKFPonpcSWEAyL7fxbpIRZdSZiVA+KwWiG9JuqKuJPusUulhCcV4kSqI3mRzGLjA8yNwMwNcX0Qhg7WWnBv91pE5h7kk8A2y3Qq2xNjAUENlwCYcfI5LtC8skGXwEMriAATGl/F8GgcX5Y/XsAFoAsjFdPxa5wbh4Au5eNFbftAoDCjCoI8nmzGHQNKRyVqq8BWD3yclYIUbsO/sFNpR0AUBDnKz9TtgkH6umutoFV6cERc5GEKGWZSwDnIBsQrJLKwe3s96dtAlAeJ5VwVv8wOTkJwLDJLk6+HQBHhXJscBoAE93dEUj0Zy8cjGCQDu16IDNLqWJ1DEcEJ9u1JK29tWoUWx88wXT3iPiflPrLWmuBEA3l+2HzYp/+6ousZtu3NZgUKCsCBQJtwiOM0JHP1pfl7t0istrYl6qt30Fssmt7gryGSnUApuuMyFS40lVs+ls7EYWGGfH0+qTLVW9N08aOJOMUimnev2rwpMdLsjm2rRhVyj2IWpTKNVvfUe+QorxWrgNZd3hDtbsE4K1Y3yjdLZnWJOrh/j8YgFVgcl/m977VwF7bsBPUgl6xH2OHidzOGtT/wggBKvNIXj4fXPshTJJlvG13YzghUcVtJiNEdPvYKBhHUtg0WcaHHRWDMhr6ADBO8l1vuKMjUsT6oitlO5BhU8xDkppfjaEvNJ9oBHjDhGicnd1d0dTjvN4OEKCwgNHPqwQmT2y4hSYA5JtglQfE4JpFDn7jd26Inna/AXkcwPqoAgP0bSnMhRhAKWYWr/E30+H4SBe2KSCROUR2SC6hcLD+wRPAOMaWv1ymuT2ZZLMeTibPvWAM0j94BoDGoyhteV25i4HqFs186AEGiIYwO/nA5JvzVnHvli2AKQym9RIgEF+U6FH1SK+7eE2e72UAlArj7GD1HzVu9G1wrRkAamT3OEYJ5AUTuiDZCVnNAkfRWH9R2knpckA5BxhDhHFUbS5GtFSUWwsAMa3tg+QRSkUSGJvAuQ+wJCS+KO1QCyn0AiezxsiwBBhn9qqPu9/rzmf30bTDKwB+FLGTeEcAsIBPwceDHwBQYrPl24OWR32Gs+UJ+RrAc3G+/6RCVpxI0X0NgOLn9vrjD1qkFgWA4q4D5fOZyepD8kkKUFIwue5hofdX1V74fofecU6vpaWlpaWlpaWlpaV1iv4DXv44OU9zOdgAAAAASUVORK5CYII=" alt="Notte"></div>
+          <div class="provider">Notte</div>
+          <div class="track"><div class="fill" style="width:85%;opacity:.5"></div></div>
+          <div class="val">1,705 ms</div>
+        </div>
+
+        <!-- Kernel -->
+        <div class="bar-row">
+          <div class="logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAALVBMVEWBswAcICQWFiVNaRsQCyZaexN4pgAmLyJynARkiAw8TxofJCNBVxs4SR0uOh9XPM/IAAADRElEQVR4nO2Z25KkIAyGNRxV5P0fdzmG6NgztVXBqd3Kf9VIV+czhJDQyyISiUQikUgkEolEIpHo35Hf7GXo3zW/Ra2127r1PY1WUwfWONBda7hystk/YE3S1aZ3dRTKKJRBF+g4g8A1I0d2vD3bCDKPutgvX1Ls9g2+X/5to/toT964m8+u2X78xb8UviWEvByIc1oyInLcEToA9mUjLk/LbR7sF9dMAyAxl/3xCLACswtGoEVFzOSQpABumgtIpJMFgHOhAG7zBHQaALFfNjwCHDn0MSLdCwA14QyAvOw9Q6wHbzZ6AtA13YwlUDQpvOCBlu5IELpz5ITpMQBh+QJAAhTMbIB+FH7IA3paHhj+9t8BcB9HDwAlCXwAAOYIeA5CuO8CIvZq6TEP1DB4AMAAnQ3gLpnwLQ/Qs2C3HwDYq7IBcCpNCNQF4HpOzwHI9cDV1wMAiJ/0rESUALAkrcMBoOnMrFScCw1ak2lLAJaN+IbXBRcAaocCwLLsyMZ8GBgEKPlvlIXa+4NM2YHGW5njOQ/ld21EgsX2QrBEPpJyp4K2+foB0Hqz4uitTZXTyTc0zX0a2f0AgPXs77W5NY2PstAqT0E7HX2d2Pn7Q6+CIuvqTQjG41QYb5wm1Mut+0uy/u7W9GQ8Ip+/fpPDvDqPuNO9Zc3pYg8KE9LnNmvSN9kb9LTxIJ82g8DXJ+UuwIY6W8ya/Hllbs0wyx+Y4PqpCKQ/zEdQzwu8iYgk3x7gmJrSa8c+OEZa4F2EkeBqB4Z21tIDjRLBI8CkwwhXdyA56ymArUkSeJeAAtR0/AFgy0kSUjJk3gaXorReVH0EWPweA3NBdK+K1bcAi+XPQzeAtN2+A5ige19w+F8GWOO5/i4AkQAIgAC8DBDPO8u7ABDsneACEEOSMhP/Mbm2518AcleCHcskAOzLHgGauFuza3vuI/wEMO22vP4TQi8iPgDMqgnbXzGb/hGAuSrG323XX+Sfo0ir4iFeD6DP8fYLL0lKX/Bwlcy8E9vWg9j7Etuvg3SKNn/cCbir4t4JxtH426DzE1dcskV9qZvZr+tLdwxupxcPNll1qu02a3aHioo7D4lEIpFIJBKJRCKRSCT6n/UHdLEaMCIKtooAAAAASUVORK5CYII=" alt="Kernel"></div>
+          <div class="provider">Kernel</div>
+          <div class="track"><div class="fill" style="width:68%;opacity:.38"></div></div>
+          <div class="val">2,136 ms</div>
+        </div>
+      </div>
+
+      <!-- Summary stats -->
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Top Reliability</div>
+          <div class="stat-val">94%</div>
+          <div class="stat-sub">Bot bypass rate</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Best Cost</div>
+          <div class="stat-val">$0.17</div>
+          <div class="stat-sub">Per 1,000 sessions</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Providers</div>
+          <div class="stat-val">9</div>
+          <div class="stat-sub">Monthly updates</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
