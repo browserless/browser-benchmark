@@ -39,8 +39,8 @@ export default function AboutPage() {
       <header className="pt-14 pb-8 sm:pt-16">
         <h1 className="font-display text-3xl text-ink sm:text-4xl">How the Cloud Browser Benchmark works</h1>
         <p className="mt-2 max-w-3xl text-base leading-relaxed text-ink-2">
-          What the Cloud Browser Benchmark tests, how a run works, and how to read the results without
-          over-interpreting them.
+          What the Cloud Browser Benchmark tests, how a run works, and how to read the results without over-interpreting
+          them.
         </p>
         <p className="mt-3 text-sm text-ink-3">
           Latest published infrastructure run: <span className="num text-ink-2">{fmtDate(summary.meta.timestamp)}</span>
