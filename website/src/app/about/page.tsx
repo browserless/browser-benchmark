@@ -11,7 +11,7 @@ export default function AboutPage() {
   const latest = runs[0];
   if (!latest) {
     return (
-      <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
         <header className="pt-14 pb-8 sm:pt-16">
           <h1 className="font-display text-3xl text-ink sm:text-4xl">How the benchmark works</h1>
           <p className="mt-2 max-w-3xl text-base leading-relaxed text-ink-2">
@@ -19,13 +19,13 @@ export default function AboutPage() {
             October run.
           </p>
         </header>
-      </div>
+      </main>
     );
   }
   const monthRuns = runs.filter((run) => run.meta.timestamp.slice(0, 7) === latest.meta.timestamp.slice(0, 7));
   const summary = buildRegionalSummary(latest, monthRuns, loadPricing());
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
       <header className="pt-14 pb-8 sm:pt-16">
         <h1 className="font-display text-3xl text-ink sm:text-4xl">How the benchmark works</h1>
         <p className="mt-2 max-w-3xl text-base leading-relaxed text-ink-2">
@@ -37,6 +37,6 @@ export default function AboutPage() {
         </p>
       </header>
       <MethodologySection summary={summary} />
-    </div>
+    </main>
   );
 }

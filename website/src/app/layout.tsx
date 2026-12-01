@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { DM_Sans, Fraunces } from 'next/font/google';
+import Script from 'next/script';
 import { BackToTop } from '@/components/BackToTop';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteNav } from '@/components/SiteNav';
@@ -8,11 +9,13 @@ import './globals.css';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
+  display: 'swap',
   variable: '--font-dm-sans',
 });
 
 const fraunces = Fraunces({
   subsets: ['latin'],
+  display: 'swap',
   variable: '--font-fraunces',
 });
 
@@ -36,15 +39,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // hydration, so the attribute legitimately differs from the SSR output.
     <html lang="en" className={`${dmSans.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <head>
+        {/* charset must be in the first 1024 bytes of HTML */}
+        <meta charSet="utf-8" />
+        {/* themeInit must run synchronously before first paint to avoid theme flash */}
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
-        <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
-        <script dangerouslySetInnerHTML={{ __html: gtagInit }} />
       </head>
       <body className="font-sans antialiased">
         <SiteNav />
         {children}
         <SiteFooter />
         <BackToTop />
+        {/* GTM and gtag deferred until after hydration to reduce TBT */}
+        <Script id="gtag-init" strategy="afterInteractive">
+          {gtagInit}
+        </Script>
+        <Script id="gtm" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
       </body>
     </html>
   );
