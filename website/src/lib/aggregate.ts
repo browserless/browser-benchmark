@@ -134,6 +134,15 @@ export interface SlimRow {
   iterations: SlimIteration[];
 }
 
+export interface ProviderRowStats {
+  blocked: number;
+  infraFailure: number;
+  harnessError: number;
+  total: number;
+  /** Every row for this provider is a single sample. */
+  singleShot: boolean;
+}
+
 export interface HistoryEntry {
   fileName: string;
   track: string;
@@ -164,6 +173,14 @@ export interface Summary {
   proxyGbMeasured: boolean;
   captchaSolvesMeasured: boolean;
   cells: Cell[];
+  /** True only when this snapshot contains real protected-path stealth measurements. */
+  hasFullStealth: boolean;
+  /** Per-provider row counts, so views that only need totals don't need `rows`. */
+  providerRowStats: Record<string, ProviderRowStats>;
+  /**
+   * Per-target detail rows. The homepage inlines its summary without them
+   * (see SummaryWithoutRows) and fetches them from /api/summaries/ after load.
+   */
   rows: SlimRow[];
   history: HistoryEntry[];
   /** Published plan tables from the harness's pricing.json snapshot, if present. */
@@ -382,8 +399,26 @@ export function toSlimRow(row: ResultRow): SlimRow {
 }
 
 /** True only when this snapshot contains real protected-path stealth measurements. */
-export function hasFullStealthCoverage(summary: Summary): boolean {
-  return summary.rows.some((row) => row.targetSet === 'protected' && row.stealthTier === 'full');
+export function hasFullStealthCoverage(summary: Pick<Summary, 'hasFullStealth'>): boolean {
+  return summary.hasFullStealth;
+}
+
+function providerRowStats(providers: string[], rows: SlimRow[]): Record<string, ProviderRowStats> {
+  return Object.fromEntries(
+    providers.map((provider) => {
+      const mine = rows.filter((row) => row.provider === provider);
+      return [
+        provider,
+        {
+          blocked: mine.filter((row) => row.status === 'blocked').length,
+          infraFailure: mine.filter((row) => row.status === 'infra_failure').length,
+          harnessError: mine.filter((row) => row.status === 'harness_error').length,
+          total: mine.length,
+          singleShot: mine.every((row) => row.sampleSize === 1),
+        },
+      ];
+    }),
+  );
 }
 
 export function historyEntry(run: RunFile): HistoryEntry {
@@ -608,6 +643,7 @@ export function buildSummary(inputRuns: RunFile[], inputPricing: PricingInfo | n
     }
   }
 
+  const slimRows = rows.map(toSlimRow);
   return {
     meta: latest.meta,
     fileName: latest.fileName,
@@ -621,7 +657,9 @@ export function buildSummary(inputRuns: RunFile[], inputPricing: PricingInfo | n
     proxyGbMeasured: rows.some((r) => r.proxyGbMeasured),
     captchaSolvesMeasured: rows.some((r) => r.captchaSolvesMeasured),
     cells,
-    rows: rows.map(toSlimRow),
+    hasFullStealth: rows.some((r) => r.targetSet === 'protected' && r.stealthTier === 'full'),
+    providerRowStats: providerRowStats(providers, slimRows),
+    rows: slimRows,
     history: runs.map(historyEntry),
     pricing: inputPricing ? (pricing as PricingInfo) : null,
   };

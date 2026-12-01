@@ -36,7 +36,14 @@ export default function AboutPage() {
           Latest published infrastructure run: <span className="num text-ink-2">{fmtDate(summary.meta.timestamp)}</span>
         </p>
       </header>
-      <MethodologySection summary={summary} />
+      <MethodologySection
+        summary={{
+          meta: summary.meta,
+          protectedMeasuredFrom: summary.protectedMeasuredFrom,
+          providers: summary.providers,
+          targetCounts: summary.targetCounts,
+        }}
+      />
     </div>
   );
 }
