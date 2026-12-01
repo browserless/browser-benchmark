@@ -3,7 +3,7 @@ import path from 'node:path';
 import { z } from 'zod';
 
 /**
- * Outside benchmarks rerun with Browserless included. Each benchmark is one
+ * Benchmarks other groups publish, rerun with Browserless where possible. Each benchmark is one
  * committed JSON file in official_results/other-benchmarks/; values are never
  * hardcoded in pages. Build-only: never import into client code.
  */
@@ -121,7 +121,7 @@ export function formatValue(
   return value.toFixed(value % 1 === 0 ? 0 : 1);
 }
 
-/** Every committed outside benchmark, validated, in file-name order. */
+/** Every committed outside benchmark, validated, in `display_order` order. */
 export function loadOtherBenchmarks(dir: string = OTHER_BENCHMARKS_DIR): OtherBenchmark[] {
   if (!fs.existsSync(dir)) return [];
   return fs

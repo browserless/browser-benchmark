@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary', title: TITLE, description: DESCRIPTION },
 };
 
-/** Outside benchmarks rerun with Browserless included, rendered from committed result files. */
+/** Outside benchmarks, rerun with Browserless where possible, rendered from committed result files. */
 export default function OtherBenchmarksPage() {
   const benchmarks = loadOtherBenchmarks();
   const menu: PageMenuItem[] = benchmarks.map((b) => ({ id: b.slug, label: shortName(b) }));
