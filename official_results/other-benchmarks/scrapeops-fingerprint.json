@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "slug": "scrapeops-fingerprint",
+  "display_order": 2,
+  "name": "Stealth Browser Fingerprint Benchmark",
+  "short_name": "ScrapeOps Fingerprint Benchmark",
+  "publisher": "ScrapeOps",
+  "published_url": "https://scrapeops.io/proxy-providers/stealth-browser-fingerprint-benchmark/",
+  "harness_url": "https://github.com/ScrapeOps/benchmark-test-results/tree/main/Stealth%20Browser%20Fingerprint%20Benchmark",
+  "harness_commit": null,
+  "rerun_url": null,
+  "summary": "How human a cloud browser's fingerprint looks across 13 bot-detection checks.",
+  "measures": "How believable a cloud browser's fingerprint looks. Each session opens deviceandbrowserinfo.com/info_device through a residential proxy, and the reported headers and device values are graded on 13 tests (automation signals, client hints, platform and device coherence, hardware, timezone and language versus the IP's country, screen geometry, fonts and plugins, peripherals, and graphics) as Pass, Warn, Fail or Critical.",
+  "method": [
+    "The same probe page ScrapeOps used, through residential proxies in the US, UK, Germany, Japan and Russia, two sessions per country.",
+    "ScrapeOps does not publish its grading rules or weights, so sessions were graded with our own implementation of its tests, written from the failure reasons in its article. The counts are comparable with ScrapeOps's table; its 0-100 score is not reproducible.",
+    "Stealth off: the /chromium route. Stealth defaults: the /stealth route. Recommended settings: /stealth with emulationOs=windows and proxyLocaleMatch=true."
+  ],
+  "runs": [
+    {
+      "label": "Browserless rerun",
+      "date": "2026-11-30",
+      "region": "SFO region",
+      "detail": "Up to 10 sessions per setup; Russian proxy sessions that failed to connect are excluded"
+    },
+    {
+      "label": "ScrapeOps's published results",
+      "date": "2026-02",
+      "region": null,
+      "detail": "Initial run February 2026, run by ScrapeOps"
+    }
+  ],
+  "columns": [
+    {
+      "key": "pass",
+      "label": "Pass",
+      "format": "integer"
+    },
+    {
+      "key": "warn",
+      "label": "Warn",
+      "format": "integer"
+    },
+    {
+      "key": "fail",
+      "label": "Fail",
+      "format": "integer"
+    },
+    {
+      "key": "critical",
+      "label": "Critical",
+      "format": "integer"
+    },
+    {
+      "key": "score",
+      "label": "ScrapeOps score",
+      "format": "decimal"
+    }
+  ],
+  "sort": [
+    {
+      "key": "critical",
+      "direction": "asc"
+    },
+    {
+      "key": "fail",
+      "direction": "asc"
+    },
+    {
+      "key": "warn",
+      "direction": "asc"
+    },
+    {
+      "key": "pass",
+      "direction": "desc"
+    }
+  ],
+  "rows": [
+    {
+      "label": "Browserless (stealth, recommended settings)",
+      "measured_by": "Browserless rerun",
+      "values": {
+        "pass": 10,
+        "warn": 3,
+        "fail": 0,
+        "critical": 0,
+        "score": null
+      }
+    },
+    {
+      "label": "Browserless (stealth, defaults)",
+      "measured_by": "Browserless rerun",
+      "values": {
+        "pass": 9,
+        "warn": 3,
+        "fail": 1,
+        "critical": 0,
+        "score": null
+      }
+    },
+    {
+      "label": "Browserless (stealth off)",
+      "measured_by": "Browserless rerun",
+      "values": {
+        "pass": 3,
+        "warn": 3,
+        "fail": 6,
+        "critical": 1,
+        "score": null
+      }
+    },
+    {
+      "label": "Bright Data Browser API",
+      "measured_by": "ScrapeOps",
+      "values": {
+        "pass": 12,
+        "warn": 1,
+        "fail": 0,
+        "critical": 0,
+        "score": 98
+      }
+    },
+    {
+      "label": "Browser Use Cloud",
+      "measured_by": "ScrapeOps",
+      "values": {
+        "pass": 12,
+        "warn": 1,
+        "fail": 0,
+        "critical": 0,
+        "score": 98
+      }
+    },
+    {
+      "label": "Scrapfly Cloud Browser",
+      "measured_by": "ScrapeOps",
+      "values": {
+        "pass": 11,
+        "warn": 2,
+        "fail": 0,
+        "critical": 0,
+        "score": 96
+      }
+    },
+    {
+      "label": "Scrapeless Scraping Browser",
+      "measured_by": "ScrapeOps",
+      "values": {
+        "pass": 8,
+        "warn": 2,
+        "fail": 3,
+        "critical": 0,
+        "score": 79
+      }
+    },
+    {
+      "label": "ZenRows Scraping Browser",
+      "measured_by": "ScrapeOps",
+      "values": {
+        "pass": 11,
+        "warn": 1,
+        "fail": 0,
+        "critical": 1,
+        "score": 62
+      }
+    },
+    {
+      "label": "Steel Cloud",
+      "measured_by": "ScrapeOps",
+      "values": {
+        "pass": 7,
+        "warn": 4,
+        "fail": 1,
+        "critical": 1,
+        "score": 54
+      }
+    },
+    {
+      "label": "Browserless (ScrapeOps's run)",
+      "measured_by": "ScrapeOps",
+      "values": {
+        "pass": 4,
+        "warn": 3,
+        "fail": 5,
+        "critical": 1,
+        "score": 31
+      }
+    },
+    {
+      "label": "Anchor Browser",
+      "measured_by": "ScrapeOps",
+      "values": {
+        "pass": 3,
+        "warn": 4,
+        "fail": 5,
+        "critical": 1,
+        "score": 24
+      }
+    }
+  ],
+  "caveats": [
+    "Rows measured by ScrapeOps use ScrapeOps's unpublished grading rules; rows measured in the Browserless rerun use our implementation, so compare counts with care.",
+    "ScrapeOps's article and its published raw data disagree on Browserless: the article describes a non-stealth session, while the raw records show a stealth session.",
+    "Fingerprint Entropy and TLS/JA3 Realism were N/A for every provider in ScrapeOps's table and are not graded here."
+  ]
+}
