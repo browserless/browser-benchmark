@@ -1,7 +1,7 @@
-import { Dashboard, type BenchmarkVersion } from '@/components/Dashboard';
-import { buildRegionalSummary, historyEntry } from '@/lib/aggregate';
-import { loadPricing, loadTrackRuns, loadTrack1Releases, prioritizeTrack1Runs } from '@/lib/loader';
-import type { RunFile } from '../../../shared/results-schema';
+import { Dashboard } from '@/components/Dashboard';
+import { loadTrackRuns } from '@/lib/loader';
+import { withoutRows } from '@/lib/summary-data';
+import { buildBenchmarkVersions, defaultView } from '@/lib/versions';
 
 export const metadata = { alternates: { canonical: '/' } };
 
@@ -28,41 +28,16 @@ export default function Home() {
       </main>
     );
   }
-  const runs = prioritizeTrack1Runs(loadTrack1Releases());
-  const pricing = loadPricing();
-  const history = chronologicalRuns.map(historyEntry);
-  const monthFormatter = new Intl.DateTimeFormat('en', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-  const months: { id: string; label: string; runs: { region: string; run: RunFile }[] }[] = [];
-  for (const run of runs) {
-    const id = run.meta.timestamp.slice(0, 7);
-    let month = months.find((m) => m.id === id);
-    if (!month) {
-      month = { id, label: monthFormatter.format(new Date(run.meta.timestamp)), runs: [] };
-      months.push(month);
-    }
-    // The preferred complete run claims its slot first; remaining runs retain newest-first order.
-    if (!month.runs.some((entry) => entry.region === run.meta.region)) {
-      month.runs.push({ region: run.meta.region, run });
-    }
-  }
-  const versions: BenchmarkVersion[] = months.map((month) => ({
-    id: month.id,
-    label: month.label,
-    regions: month.runs.map(({ region, run }) => ({
-      region,
-      summary: {
-        ...buildRegionalSummary(
-          run,
-          month.runs.map((entry) => entry.run),
-          pricing,
-        ),
-        history,
-      },
-    })),
-  }));
-  return <Dashboard versions={versions} />;
+  const versions = buildBenchmarkVersions();
+  const initial = defaultView(versions);
+  return (
+    <Dashboard
+      versions={versions.map((version) => ({
+        id: version.id,
+        label: version.label,
+        regions: version.regions.map(({ region }) => region),
+      }))}
+      initial={{ versionId: initial.versionId, region: initial.region, summary: withoutRows(initial.summary) }}
+    />
+  );
 }

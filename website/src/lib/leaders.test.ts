@@ -28,7 +28,8 @@ function summary(cells: Cell[], withStealth = true, protectedMeasuredFrom?: stri
     meta: { timestamp: '2026-10-20T21:42:08.284Z', region: 'us-west' },
     providers: ['alpha', 'browserless', 'gamma', 'delta'],
     cells,
-    rows: withStealth ? [{ targetSet: 'protected', stealthTier: 'full' }] : [],
+    hasFullStealth: withStealth,
+    rows: [],
     proxyGbMeasured: false,
     captchaSolvesMeasured: false,
   } as unknown as Summary;

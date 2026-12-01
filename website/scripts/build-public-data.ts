@@ -12,12 +12,18 @@ import {
 import { buildRegionalSummary, historyEntry, findCell, type Summary, type TargetSet } from '../src/lib/aggregate';
 import { COST_MIN_SESSION_S } from '../src/config';
 import { fmtDate } from '../src/lib/format';
+import { summaryDataPath } from '../src/lib/summary-data';
+import { buildBenchmarkVersions } from '../src/lib/versions';
 
 /**
  * Prebuild step: emit static data artifacts consumed as plain files.
  *  - public/api/results.json   full precomputed summary (typed)
  *  - public/api/table.csv      full results table, one row per provider × target set
  *  - public/api/runs/<file>    raw JSONL copies, linked from every chart
+ *  - public/api/summaries/<month>-<region>.json
+ *                              one homepage view each, rows included; the
+ *                              homepage inlines only its default view and
+ *                              fetches these on demand
  *
  * Runs as the first step of `npm run website:build`.
  */
@@ -135,6 +141,17 @@ const summary = {
 fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(summary));
 fs.writeFileSync(path.join(OUT, 'table.csv'), buildCsv(summary));
 
+const versions = buildBenchmarkVersions();
+let summaryFiles = 0;
+for (const version of versions) {
+  for (const { region, summary: view } of version.regions) {
+    const file = path.join(OUT, '..', summaryDataPath(version.id, region));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(view));
+    summaryFiles++;
+  }
+}
+
 // Raw JSONL copies. This is the only other place a data path appears, and it
 // goes through the same loader-configured directory.
 for (const run of runs) {
@@ -145,5 +162,5 @@ for (const run of track2Runs) {
 }
 
 console.log(
-  `Wrote public/api/results.json (${summary.rows.length} rows, ${summary.cells.length} cells, run of ${fmtDate(summary.meta.timestamp)}), agents.json, table.csv, and ${runs.length + track2Runs.length} raw run file(s).`,
+  `Wrote public/api/results.json (${summary.rows.length} rows, ${summary.cells.length} cells, run of ${fmtDate(summary.meta.timestamp)}), agents.json, table.csv, ${summaryFiles} view summaries, and ${runs.length + track2Runs.length} raw run file(s).`,
 );

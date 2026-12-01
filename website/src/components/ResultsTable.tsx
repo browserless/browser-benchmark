@@ -248,8 +248,11 @@ export function ResultsTable({
   summary,
   params,
   setParams,
+  rowsReady = true,
 }: {
   summary: Summary;
+  /** False while the per-target rows are still being fetched. */
+  rowsReady?: boolean;
   params: Record<string, string>;
   setParams: (u: Record<string, string | null>) => void;
 }) {
@@ -570,7 +573,13 @@ export function ResultsTable({
                   {open && (
                     <tr>
                       <td colSpan={columns.length + 2} className="border-b border-line bg-sunken p-3">
-                        <RowDetail rows={detailRows(r)} />
+                        {rowsReady ? (
+                          <RowDetail rows={detailRows(r)} />
+                        ) : (
+                          <p className="text-xs text-ink-3" aria-busy>
+                            Loading per-target rows…
+                          </p>
+                        )}
                       </td>
                     </tr>
                   )}

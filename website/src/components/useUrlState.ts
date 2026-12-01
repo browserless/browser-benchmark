@@ -12,6 +12,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  */
 export function useUrlState() {
   const [params, setParams] = useState<Record<string, string>>({});
+  // False until the query string has been read, so callers can hold off on work that depends on it.
+  const [ready, setReady] = useState(false);
   // Mirror of `params` so `set` can compute the next value and write the URL
   // outside React's render phase (a side effect inside a setState updater
   // trips Next's router mid-render).
@@ -24,6 +26,7 @@ export function useUrlState() {
       setParams(paramsRef.current);
     };
     read();
+    setReady(true);
     window.addEventListener('popstate', read);
     return () => window.removeEventListener('popstate', read);
   }, []);
@@ -40,5 +43,5 @@ export function useUrlState() {
     setParams(next);
   }, []);
 
-  return { params, set };
+  return { params, set, ready };
 }
