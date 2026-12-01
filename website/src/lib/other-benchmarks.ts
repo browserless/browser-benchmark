@@ -138,37 +138,6 @@ export function loadOtherBenchmarks(dir: string = OTHER_BENCHMARKS_DIR): OtherBe
     .sort((a, b) => a.display_order - b.display_order);
 }
 
-/** All of a row's values as "Label value" pairs, for prose and structured data. */
-export function describeRow(bench: OtherBenchmark, row: OtherBenchmarkRow): string {
-  return bench.columns
-    .filter((c) => row.values[c.key] !== null && row.values[c.key] !== undefined)
-    .map((c) =>
-      c.format === 'percent'
-        ? formatValue(row.values[c.key], c.format)
-        : `${c.label} ${formatValue(row.values[c.key], c.format)}`,
-    )
-    .join(', ');
-}
-
-export interface RowPlacement {
-  row: OtherBenchmarkRow;
-  position: number;
-  total: number;
-}
-
-/** Each row's 1-based position in the benchmark's own sort order. */
-export function placements(bench: OtherBenchmark): RowPlacement[] {
-  const rows = sortRows(bench);
-  return rows.map((row, i) => ({ row, position: i + 1, total: rows.length }));
-}
-
-const BROWSERLESS = /^Browserless\b/;
-
-/** Rows for Browserless that this site measured itself, in sort order. */
-export function rerunBrowserlessRows(bench: OtherBenchmark, rerunLabel = 'Browserless rerun'): RowPlacement[] {
-  return placements(bench).filter((p) => BROWSERLESS.test(p.row.label) && p.row.measured_by === rerunLabel);
-}
-
 /** The latest run date on the benchmark, as an ISO day (month-only dates resolve to the 1st). */
 export function latestRunDate(bench: OtherBenchmark): string {
   return bench.runs

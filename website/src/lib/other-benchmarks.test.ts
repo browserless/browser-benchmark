@@ -4,10 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import {
-  describeRow,
   formatValue,
   latestRunDate,
-  rerunBrowserlessRows,
   loadOtherBenchmarks,
   otherBenchmarkSchema,
   sortRows,
@@ -116,33 +114,7 @@ describe('formatValue', () => {
   });
 });
 
-describe('summaries', () => {
-  it('describes a row with every non-null column', () => {
-    const b = bench({
-      columns: [
-        { key: 'score', label: 'Score', format: 'percent' },
-        { key: 'attempts', label: 'Attempts', format: 'text' },
-      ],
-      rows: [{ label: 'A', measured_by: 'X', values: { score: 0.9, attempts: null } }],
-    });
-    assert.equal(describeRow(b, b.rows[0]), '90.0%');
-  });
-
-  it('finds only Browserless rows from the rerun, with positions', () => {
-    const b = bench({
-      rows: [
-        { label: 'Browserless', measured_by: 'Example Co', values: { score: 0.7 } },
-        { label: 'Browserless (tuned)', measured_by: 'Browserless rerun', values: { score: 0.95 } },
-        { label: 'Other', measured_by: 'Example Co', values: { score: 0.8 } },
-      ],
-    });
-    const rows = rerunBrowserlessRows(b);
-    assert.deepEqual(
-      rows.map((r) => [r.row.label, r.position, r.total]),
-      [['Browserless (tuned)', 1, 3]],
-    );
-  });
-
+describe('latestRunDate', () => {
   it('returns the latest run date, treating a month as its first day', () => {
     const b = bench({
       runs: [
