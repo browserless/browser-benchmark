@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { hasFullStealthCoverage, type Summary, type TargetSet } from '@/lib/aggregate';
+import { DEFAULT_REGION, summaryDataPath, type SummaryWithoutRows } from '@/lib/summary-data';
 import { antibotName, fmtDate, formatRunnerRegion } from '@/lib/format';
 import { buildMarkdownSummary } from '@/lib/markdown';
 import { resolveTargetSetSelection, type GlobalFilters, type TargetSetSelection } from '@/lib/select';
@@ -25,19 +27,68 @@ import { useUrlState } from './useUrlState';
 export interface BenchmarkVersion {
   id: string;
   label: string;
-  regions: { region: string; summary: Summary }[];
+  /** Regions with a published run this month. */
+  regions: string[];
 }
 
 const KNOWN_REGIONS = ['us-west', 'us-east', 'eu-west'];
 
-export function Dashboard({ versions }: { versions: BenchmarkVersion[] }) {
-  const { params, set } = useUrlState();
+/**
+ * Loads one view's full summary from /api/summaries/ and caches it per URL.
+ * The homepage HTML only inlines the default view without its rows, so this
+ * runs right after hydration for the default view too (for the rows).
+ */
+function useViewSummary(url: string, enabled: boolean) {
+  const [loaded, setLoaded] = useState<Record<string, Summary>>({});
+  const [failed, setFailed] = useState<Record<string, true>>({});
+  useEffect(() => {
+    if (!enabled || loaded[url] || failed[url]) return;
+    let cancelled = false;
+    fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error(`${res.status} ${url}`);
+        return res.json() as Promise<Summary>;
+      })
+      .then((summary) => {
+        if (!cancelled) setLoaded((prev) => ({ ...prev, [url]: summary }));
+      })
+      .catch(() => {
+        if (!cancelled) setFailed((prev) => ({ ...prev, [url]: true }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [url, enabled, loaded, failed]);
+  return { summary: loaded[url] ?? null, failed: !!failed[url] };
+}
+
+export function Dashboard({
+  versions,
+  initial,
+}: {
+  versions: BenchmarkVersion[];
+  initial: { versionId: string; region: string; summary: SummaryWithoutRows };
+}) {
+  const { params, set, ready } = useUrlState();
   const activeVersion = versions.find((version) => version.id === params.version) ?? versions[0];
-  const activeEntry =
-    activeVersion.regions.find((entry) => entry.region === params.region) ??
-    activeVersion.regions.find((entry) => entry.region === 'us-west') ??
-    activeVersion.regions[0];
-  const summary = activeEntry.summary;
+  const activeRegion = activeVersion.regions.includes(params.region)
+    ? params.region
+    : activeVersion.regions.includes(DEFAULT_REGION)
+      ? DEFAULT_REGION
+      : activeVersion.regions[0];
+  const isInitialView = activeVersion.id === initial.versionId && activeRegion === initial.region;
+  const view = useViewSummary(summaryDataPath(activeVersion.id, activeRegion), ready);
+  const initialSummary = useMemo<Summary>(() => ({ ...initial.summary, rows: [] }), [initial.summary]);
+  // While another view loads, keep the last one on screen (dimmed) instead of blanking the page.
+  const lastShown = useRef<Summary>(initialSummary);
+  const summary = view.summary ?? (isInitialView ? initialSummary : lastShown.current);
+  useEffect(() => {
+    lastShown.current = summary;
+  }, [summary]);
+  const rowsReady = view.summary != null;
+  // Another view's data is on screen: dim it while loading, and keep it dimmed if loading failed.
+  const showingStaleView = !view.summary && !isInitialView;
+  const viewPending = showingStaleView && !view.failed;
   const hasFullStealth = hasFullStealthCoverage(summary);
   const protectedFrom = summary.protectedMeasuredFrom ? formatRunnerRegion(summary.protectedMeasuredFrom) : null;
 
@@ -96,7 +147,7 @@ export function Dashboard({ versions }: { versions: BenchmarkVersion[] }) {
               An open comparison of browser automation tools
             </p>
           </div>
-          <CopyPageButton getMarkdown={copyMarkdown} />
+          <CopyPageButton getMarkdown={copyMarkdown} disabled={showingStaleView} />
         </div>
       </header>
 
@@ -105,8 +156,8 @@ export function Dashboard({ versions }: { versions: BenchmarkVersion[] }) {
           label="Region"
           options={KNOWN_REGIONS.map((region) => {
             const label = formatRunnerRegion(region);
-            const inVersion = activeVersion.regions.some((entry) => entry.region === region);
-            const anywhere = versions.some((version) => version.regions.some((entry) => entry.region === region));
+            const inVersion = activeVersion.regions.includes(region);
+            const anywhere = versions.some((version) => version.regions.includes(region));
             return {
               value: region,
               label: inVersion ? label : anywhere ? `${label} (no run this version)` : `${label} (coming soon)`,
@@ -118,8 +169,8 @@ export function Dashboard({ versions }: { versions: BenchmarkVersion[] }) {
                   : `${label} results are coming soon`,
             };
           })}
-          value={activeEntry.region}
-          onChange={(region: string) => set({ region: region === 'us-west' ? null : region })}
+          value={activeRegion}
+          onChange={(region: string) => set({ region: region === DEFAULT_REGION ? null : region })}
         />
         <LabeledSelect
           label="Version"
@@ -129,166 +180,176 @@ export function Dashboard({ versions }: { versions: BenchmarkVersion[] }) {
         />
       </div>
 
-      <p className="mt-4 flex flex-wrap items-center gap-x-2 text-sm text-ink-3">
-        <span>
-          Last updated{' '}
-          <span className="num text-ink-2">
-            {fmtDate(summary.meta.targetedRecoveryReview?.latestMeasurementAt ?? summary.meta.timestamp)}
+      {(viewPending || view.failed) && (
+        <p role="status" className="mt-4 text-right text-sm text-ink-3">
+          {view.failed
+            ? `Couldn't load ${activeVersion.label} · ${formatRunnerRegion(activeRegion)}. Reload the page to try again.`
+            : `Loading ${activeVersion.label} · ${formatRunnerRegion(activeRegion)}…`}
+        </p>
+      )}
+
+      <div aria-busy={viewPending} className={showingStaleView ? 'opacity-60 transition-opacity' : undefined}>
+        <p className="mt-4 flex flex-wrap items-center gap-x-2 text-sm text-ink-3">
+          <span>
+            Last updated{' '}
+            <span className="num text-ink-2">
+              {fmtDate(summary.meta.targetedRecoveryReview?.latestMeasurementAt ?? summary.meta.timestamp)}
+            </span>
           </span>
-        </span>
-        <span aria-hidden>·</span>
-        <span>
-          Region: <span className="text-ink-2">{formatRunnerRegion(summary.meta.region)}</span>
-        </span>
-        {summary.meta.targetSnapshot && (
-          <>
-            <span aria-hidden>·</span>
-            <span>
-              Target snapshot:{' '}
-              <span className="num text-ink-2">
-                {summary.meta.targetSnapshot.month} · {summary.meta.targetSnapshot.snapshotHash.slice(0, 12)}
+          <span aria-hidden>·</span>
+          <span>
+            Region: <span className="text-ink-2">{formatRunnerRegion(summary.meta.region)}</span>
+          </span>
+          {summary.meta.targetSnapshot && (
+            <>
+              <span aria-hidden>·</span>
+              <span>
+                Target snapshot:{' '}
+                <span className="num text-ink-2">
+                  {summary.meta.targetSnapshot.month} · {summary.meta.targetSnapshot.snapshotHash.slice(0, 12)}
+                </span>
               </span>
-            </span>
-          </>
-        )}
-        {protectedFrom && (
-          <>
-            <span aria-hidden>·</span>
-            <span>
-              Protected targets measured from <span className="text-ink-2">{protectedFrom}</span>
-            </span>
-          </>
-        )}
-      </p>
-
-      <div className="mt-8">
-        <ScopeStatement />
-      </div>
-
-      <div className="mt-12">
-        <Highlights summary={summary} />
-      </div>
-
-      <hr className="mt-12 border-line" />
-
-      <div className="lg:flex lg:items-start lg:gap-10">
-        <AnchorNav />
-
-        <div className="mt-8 min-w-0 flex-1 space-y-20">
-          {/* Speed (§4.8) */}
-          <section>
-            <SectionHeading id="speed" title="Speed" />
-            <SpeedCard summary={summary} filters={filters} onChange={onFilters} />
-          </section>
-
-          {/* Reliability (§4.6) */}
-          <section>
-            <SectionHeading id="reliability" title="Reliability" />
-            <ReliabilityCard summary={summary} filters={filters} onChange={onFilters} />
-          </section>
-
-          {/* Antibot matrix (§4.7) */}
-          <section>
-            <SectionHeading id="antibot" title="Antibot matrix">
-              <span className="text-xs text-ink-3">
-                protected targets · concurrency {matrixConc}
-                {protectedFrom ? ` · measured from ${protectedFrom}` : ''}
+            </>
+          )}
+          {protectedFrom && (
+            <>
+              <span aria-hidden>·</span>
+              <span>
+                Protected targets measured from <span className="text-ink-2">{protectedFrom}</span>
               </span>
-            </SectionHeading>
-            {hasFullStealth ? (
+            </>
+          )}
+        </p>
+
+        <div className="mt-8">
+          <ScopeStatement />
+        </div>
+
+        <div className="mt-12">
+          <Highlights summary={summary} />
+        </div>
+
+        <hr className="mt-12 border-line" />
+
+        <div className="lg:flex lg:items-start lg:gap-10">
+          <AnchorNav />
+
+          <div className="mt-8 min-w-0 flex-1 space-y-20">
+            {/* Speed (§4.8) */}
+            <section>
+              <SectionHeading id="speed" title="Speed" />
+              <SpeedCard summary={summary} filters={filters} onChange={onFilters} />
+            </section>
+
+            {/* Reliability (§4.6) */}
+            <section>
+              <SectionHeading id="reliability" title="Reliability" />
+              <ReliabilityCard summary={summary} filters={filters} onChange={onFilters} />
+            </section>
+
+            {/* Antibot matrix (§4.7) */}
+            <section>
+              <SectionHeading id="antibot" title="Antibot matrix">
+                <span className="text-xs text-ink-3">
+                  protected targets · concurrency {matrixConc}
+                  {protectedFrom ? ` · measured from ${protectedFrom}` : ''}
+                </span>
+              </SectionHeading>
+              {hasFullStealth ? (
+                <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">
+                  <p className="mb-2 max-w-3xl text-sm text-ink-2">
+                    Bypass rate per provider against each antibot vendor. Category coverage can vary by published run,
+                    so every cell states the measured target count it rests on. Click a vendor column to sort by it.
+                  </p>
+                  <p className="mb-3 max-w-3xl text-xs text-ink-3">
+                    <span className="font-medium tracking-wide text-ink-2 uppercase">Why this matters: </span>
+                    Your workload is impacted by how well a browser automation tool does against the antibot vendors on
+                    your sites, not its average across all of them. A provider with a strong overall score can still be
+                    blocked by the vendor that stands between you and your data. Click a vendor&apos;s column to rank
+                    providers on just that vendor.
+                  </p>
+                  <AntibotMatrix summary={summary} concurrency={matrixConc} comparableOnly={filters.comparableOnly} />
+                </div>
+              ) : (
+                <div className="rounded-lg border border-line bg-surface p-5 text-sm text-ink-3 sm:p-6">
+                  Full-stealth measurements are not included in this regional run. Select a full-coverage run to view
+                  the antibot matrix.
+                </div>
+              )}
+            </section>
+
+            {/* Cost (§4.9) */}
+            <section>
+              <SectionHeading id="cost" title="Cost" />
+              <CostCard summary={summary} filters={filters} onChange={onFilters} />
+            </section>
+
+            {/* Concurrency degradation (§4.10) */}
+            <section>
+              <SectionHeading id="concurrency" title="Concurrency: degradation under load">
+                <span className="text-xs text-ink-3">{relTs} targets · concurrency 1 → 5</span>
+              </SectionHeading>
               <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">
                 <p className="mb-2 max-w-3xl text-sm text-ink-2">
-                  Bypass rate per provider against each antibot vendor. Category coverage can vary by published run, so
-                  every cell states the measured target count it rests on. Click a vendor column to sort by it.
+                  How much worse each provider gets when five sessions run at once, the thing agent fleets actually hit.
                 </p>
                 <p className="mb-3 max-w-3xl text-xs text-ink-3">
                   <span className="font-medium tracking-wide text-ink-2 uppercase">Why this matters: </span>
-                  Your workload is impacted by how well a browser automation tool does against the antibot vendors on
-                  your sites, not its average across all of them. A provider with a strong overall score can still be
-                  blocked by the vendor that stands between you and your data. Click a vendor&apos;s column to rank
-                  providers on just that vendor.
+                  Nobody runs one browser at a time in production. An automated browser provider that is fast in
+                  isolated tests but degrades badly at five concurrent sessions will be slower and flakier at your real
+                  fleet size. This table is the closest predictor of that.
                 </p>
-                <AntibotMatrix summary={summary} concurrency={matrixConc} comparableOnly={filters.comparableOnly} />
+                <DegradationTable
+                  summary={summary}
+                  targetSet={relTs}
+                  antibot={filters.antibot}
+                  comparableOnly={filters.comparableOnly}
+                />
               </div>
-            ) : (
-              <div className="rounded-lg border border-line bg-surface p-5 text-sm text-ink-3 sm:p-6">
-                Full-stealth measurements are not included in this regional run. Select a full-coverage run to view the
-                antibot matrix.
+            </section>
+
+            {/* Head-to-head (§4.12) */}
+            <section>
+              <SectionHeading id="head-to-head" title="Head-to-head" />
+              <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">
+                <HeadToHead
+                  summary={summary}
+                  targetSet={relTs}
+                  concurrency={h2hConc}
+                  a={h2hA}
+                  b={h2hB}
+                  onChange={(u) =>
+                    set({
+                      pa: u.a ?? h2hA,
+                      pb: u.b ?? h2hB,
+                      pc: u.concurrency != null ? String(u.concurrency) : (params.pc ?? null),
+                    })
+                  }
+                />
               </div>
-            )}
-          </section>
+            </section>
 
-          {/* Cost (§4.9) */}
-          <section>
-            <SectionHeading id="cost" title="Cost" />
-            <CostCard summary={summary} filters={filters} onChange={onFilters} />
-          </section>
+            {/* Leader summaries + full table (§4.13, §4.14) */}
+            <section>
+              <SectionHeading id="table" title="Full results" />
+              <div className="mb-4">
+                <LeaderSummaries
+                  summary={summary}
+                  ctx={{
+                    targetSet: relTs,
+                    concurrency: matrixConc,
+                    antibot: filters.antibot,
+                    comparableOnly: filters.comparableOnly,
+                  }}
+                />
+              </div>
+              <ResultsTable summary={summary} rowsReady={rowsReady} params={params} setParams={set} />
+            </section>
 
-          {/* Concurrency degradation (§4.10) */}
-          <section>
-            <SectionHeading id="concurrency" title="Concurrency: degradation under load">
-              <span className="text-xs text-ink-3">{relTs} targets · concurrency 1 → 5</span>
-            </SectionHeading>
-            <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">
-              <p className="mb-2 max-w-3xl text-sm text-ink-2">
-                How much worse each provider gets when five sessions run at once, the thing agent fleets actually hit.
-              </p>
-              <p className="mb-3 max-w-3xl text-xs text-ink-3">
-                <span className="font-medium tracking-wide text-ink-2 uppercase">Why this matters: </span>
-                Nobody runs one browser at a time in production. An automated browser provider that is fast in isolated
-                tests but degrades badly at five concurrent sessions will be slower and flakier at your real fleet size.
-                This table is the closest predictor of that.
-              </p>
-              <DegradationTable
-                summary={summary}
-                targetSet={relTs}
-                antibot={filters.antibot}
-                comparableOnly={filters.comparableOnly}
-              />
-            </div>
-          </section>
-
-          {/* Head-to-head (§4.12) */}
-          <section>
-            <SectionHeading id="head-to-head" title="Head-to-head" />
-            <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">
-              <HeadToHead
-                summary={summary}
-                targetSet={relTs}
-                concurrency={h2hConc}
-                a={h2hA}
-                b={h2hB}
-                onChange={(u) =>
-                  set({
-                    pa: u.a ?? h2hA,
-                    pb: u.b ?? h2hB,
-                    pc: u.concurrency != null ? String(u.concurrency) : (params.pc ?? null),
-                  })
-                }
-              />
-            </div>
-          </section>
-
-          {/* Leader summaries + full table (§4.13, §4.14) */}
-          <section>
-            <SectionHeading id="table" title="Full results" />
-            <div className="mb-4">
-              <LeaderSummaries
-                summary={summary}
-                ctx={{
-                  targetSet: relTs,
-                  concurrency: matrixConc,
-                  antibot: filters.antibot,
-                  comparableOnly: filters.comparableOnly,
-                }}
-              />
-            </div>
-            <ResultsTable summary={summary} params={params} setParams={set} />
-          </section>
-
-          <FailureExplorer summary={summary} />
-          <FaqSection summary={summary} />
-          <RunHistorySection summary={summary} />
+            <FailureExplorer summary={summary} rowsReady={rowsReady} />
+            <FaqSection summary={summary} />
+            <RunHistorySection summary={summary} />
+          </div>
         </div>
       </div>
     </main>
