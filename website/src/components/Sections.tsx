@@ -206,7 +206,14 @@ const LLM_TARGETS: { label: string; url: (prompt: string) => string }[] = [
   },
 ];
 
-export function CopyPageButton({ getMarkdown }: { getMarkdown: () => string }) {
+export function CopyPageButton({
+  getMarkdown,
+  disabled = false,
+}: {
+  getMarkdown: () => string;
+  /** Set while the page shows another view's data, so the copy can't pair it with the selected view's URL. */
+  disabled?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -216,26 +223,29 @@ export function CopyPageButton({ getMarkdown }: { getMarkdown: () => string }) {
   return (
     <div className="relative inline-flex text-sm">
       <button
+        disabled={disabled}
+        title={disabled ? 'Available once the selected view has loaded' : undefined}
         onClick={async () => {
           await navigator.clipboard.writeText(getMarkdown());
           setCopied(true);
           setTimeout(() => setCopied(false), 1600);
         }}
-        className="flex items-center gap-1.5 rounded-l-md border border-line bg-surface px-3 py-1.5 text-ink-2 hover:border-line-strong hover:text-ink"
+        className="flex items-center gap-1.5 rounded-l-md border border-line bg-surface px-3 py-1.5 text-ink-2 hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-line disabled:hover:text-ink-2"
       >
         {copied ? <Check aria-hidden size={14} strokeWidth={2} /> : <Copy aria-hidden size={14} strokeWidth={1.75} />}
         {copied ? 'Copied' : 'Copy page'}
       </button>
       <button
         aria-label="More ways to use this page"
-        aria-expanded={open}
+        aria-expanded={open && !disabled}
         aria-haspopup="menu"
+        disabled={disabled}
         onClick={() => setOpen(!open)}
-        className="rounded-r-md border border-l-0 border-line bg-surface px-2 py-1.5 text-ink-2 hover:border-line-strong hover:text-ink"
+        className="rounded-r-md border border-l-0 border-line bg-surface px-2 py-1.5 text-ink-2 hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-line disabled:hover:text-ink-2"
       >
-        <ChevronDown aria-hidden size={14} strokeWidth={1.75} className={open ? 'rotate-180' : ''} />
+        <ChevronDown aria-hidden size={14} strokeWidth={1.75} className={open && !disabled ? 'rotate-180' : ''} />
       </button>
-      {open && (
+      {open && !disabled && (
         <div
           role="menu"
           className="absolute top-full right-0 z-40 mt-1 w-48 rounded-md border border-line bg-surface py-1 shadow-lg"
@@ -335,15 +345,19 @@ export function FaqSection({ summary }: { summary: Summary }) {
 }
 
 /** Failure explorer (§4.16): every non-passing row, grouped by classification, filterable by provider. */
-export function FailureExplorer({ summary }: { summary: Summary }) {
+export function FailureExplorer({ summary, rowsReady = true }: { summary: Summary; rowsReady?: boolean }) {
   const [group, setGroup] = useState<'harness_error' | 'infra_failure' | 'blocked'>('blocked');
   const [provider, setProvider] = useState<string>('all');
   const scoped = summary.rows.filter((r) => provider === 'all' || r.provider === provider);
   const failing = scoped.filter((r) => r.status === group);
+  // Counts come from the precomputed per-provider stats so they're right before the rows arrive.
+  const stats = (provider === 'all' ? summary.providers : [provider]).map((p) => summary.providerRowStats[p]);
+  const sum = (key: 'blocked' | 'infraFailure' | 'harnessError') =>
+    stats.reduce((total, s) => total + (s?.[key] ?? 0), 0);
   const counts = {
-    blocked: scoped.filter((r) => r.status === 'blocked').length,
-    infra_failure: scoped.filter((r) => r.status === 'infra_failure').length,
-    harness_error: scoped.filter((r) => r.status === 'harness_error').length,
+    blocked: sum('blocked'),
+    infra_failure: sum('infraFailure'),
+    harness_error: sum('harnessError'),
   };
   const labels = {
     blocked: `Blocked by antibot (${counts.blocked})`,
@@ -443,7 +457,14 @@ export function FailureExplorer({ summary }: { summary: Summary }) {
                 </td>
               </tr>
             ))}
-            {failing.length === 0 && (
+            {!rowsReady && (
+              <tr>
+                <td colSpan={5} className="p-4 text-center text-ink-3" aria-busy>
+                  Loading rows…
+                </td>
+              </tr>
+            )}
+            {rowsReady && failing.length === 0 && (
               <tr>
                 <td colSpan={5} className="p-4 text-center text-ink-3">
                   No rows in this class for the current run.
@@ -457,8 +478,11 @@ export function FailureExplorer({ summary }: { summary: Summary }) {
   );
 }
 
+/** The fields the methodology copy reads; the about page passes only these so its HTML stays small. */
+export type MethodologySummary = Pick<Summary, 'meta' | 'protectedMeasuredFrom' | 'providers' | 'targetCounts'>;
+
 /** A concise, project-wide methodology for the public About page. */
-export function MethodologySection({ summary }: { summary: Summary }) {
+export function MethodologySection({ summary }: { summary: MethodologySummary }) {
   const m = summary.meta;
   const toc: [string, string][] = [
     ['why', 'Why it exists'],

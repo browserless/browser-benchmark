@@ -92,13 +92,13 @@ function degradationSection(summary: Summary, ts: TargetSet): string {
 
 function failureSection(summary: Summary): string {
   const rows = summary.providers.map((p) => {
-    const mine = summary.rows.filter((r) => r.provider === p);
+    const stats = summary.providerRowStats[p];
     return [
       providerName(p),
-      String(mine.filter((r) => r.status === 'blocked').length),
-      String(mine.filter((r) => r.status === 'infra_failure').length),
-      String(mine.filter((r) => r.status === 'harness_error').length),
-      String(mine.length),
+      String(stats?.blocked ?? 0),
+      String(stats?.infraFailure ?? 0),
+      String(stats?.harnessError ?? 0),
+      String(stats?.total ?? 0),
     ];
   });
   return table(['Provider', 'Blocked (antibot won)', 'Infra failures', 'Config/billing errors', 'Total rows'], rows);
@@ -111,9 +111,7 @@ export function buildMarkdownSummary(
   sourceUrl: string,
 ): string {
   const m = summary.meta;
-  const singleShot = summary.providers.filter((p) =>
-    summary.rows.filter((r) => r.provider === p).every((r) => r.sampleSize === 1),
-  );
+  const singleShot = summary.providers.filter((p) => summary.providerRowStats[p]?.singleShot ?? true);
   const costRows = summary.providers.map((p) => {
     const cb = findCell(summary.cells, p, 'baseline', 1, null);
     const cp = findCell(summary.cells, p, 'protected', 1, null);
