@@ -179,7 +179,7 @@ export interface Summary {
   providerRowStats: Record<string, ProviderRowStats>;
   /**
    * Per-target detail rows. The homepage inlines its summary without them
-   * (see SummaryWithoutRows) and fetches them from /api/summaries/ after load.
+   * (see SummaryWithoutRows) and fetches them from /api/rows/ only when needed.
    */
   rows: SlimRow[];
   history: HistoryEntry[];

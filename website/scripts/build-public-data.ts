@@ -12,7 +12,7 @@ import {
 import { buildRegionalSummary, historyEntry, findCell, type Summary, type TargetSet } from '../src/lib/aggregate';
 import { COST_MIN_SESSION_S } from '../src/config';
 import { fmtDate } from '../src/lib/format';
-import { summaryDataPath } from '../src/lib/summary-data';
+import { rowsDataPath, summaryDataPath, withoutRows } from '../src/lib/summary-data';
 import { buildBenchmarkVersions } from '../src/lib/versions';
 
 /**
@@ -20,10 +20,13 @@ import { buildBenchmarkVersions } from '../src/lib/versions';
  *  - public/api/results.json   full precomputed summary (typed)
  *  - public/api/table.csv      full results table, one row per provider × target set
  *  - public/api/runs/<file>    raw JSONL copies, linked from every chart
- *  - public/api/summaries/<month>-<region>.json
- *                              one homepage view each, rows included; the
- *                              homepage inlines only its default view and
- *                              fetches these on demand
+ *  - public/api/views/<month>-<region>.json
+ *                              one homepage view each, without rows; the
+ *                              homepage inlines its default view and fetches
+ *                              the others when selected
+ *  - public/api/rows/<month>-<region>.json
+ *                              that view's per-target rows, fetched only when
+ *                              the row detail or failure explorer needs them
  *
  * Runs as the first step of `npm run website:build`.
  */
@@ -145,9 +148,14 @@ const versions = buildBenchmarkVersions();
 let summaryFiles = 0;
 for (const version of versions) {
   for (const { region, summary: view } of version.regions) {
-    const file = path.join(OUT, '..', summaryDataPath(version.id, region));
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify(view));
+    for (const [publicPath, data] of [
+      [summaryDataPath(version.id, region), withoutRows(view)],
+      [rowsDataPath(version.id, region), view.rows],
+    ] as const) {
+      const file = path.join(OUT, '..', publicPath);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(data));
+    }
     summaryFiles++;
   }
 }

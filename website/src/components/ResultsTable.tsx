@@ -4,7 +4,7 @@ import { COST_MIN_SESSION_S, MIN_SAMPLES } from '@/config';
 import type { Cell, Summary, TargetSet } from '@/lib/aggregate';
 import { findCell } from '@/lib/aggregate';
 import { antibotName, fmtMs, fmtPct, fmtUsd, fmtUsdPerHour } from '@/lib/format';
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { LabeledSelect, ProviderLabel, ProviderTableRow, Toggle } from './ui';
 
 /**
@@ -249,10 +249,15 @@ export function ResultsTable({
   params,
   setParams,
   rowsReady = true,
+  rowsFailed = false,
+  onNeedRows,
 }: {
   summary: Summary;
-  /** False while the per-target rows are still being fetched. */
+  /** False until the per-target rows have been fetched. */
   rowsReady?: boolean;
+  rowsFailed?: boolean;
+  /** Called when a row is expanded before the per-target rows have loaded. */
+  onNeedRows?: () => void;
   params: Record<string, string>;
   setParams: (u: Record<string, string | null>) => void;
 }) {
@@ -267,6 +272,9 @@ export function ResultsTable({
   const sortCol = params.sort ?? 'frt';
   const sortDir: 'asc' | 'desc' | null = params.dir === 'asc' || params.dir === 'desc' ? params.dir : null;
   const [openRow, setOpenRow] = useState<string | null>(null);
+  useEffect(() => {
+    if (openRow != null && !rowsReady) onNeedRows?.();
+  }, [openRow, rowsReady, onNeedRows]);
 
   const columns = useMemo(() => makeColumns(expanded, summary), [expanded, summary]);
 
@@ -576,8 +584,10 @@ export function ResultsTable({
                         {rowsReady ? (
                           <RowDetail rows={detailRows(r)} />
                         ) : (
-                          <p className="text-xs text-ink-3" aria-busy>
-                            Loading per-target rows…
+                          <p className="text-xs text-ink-3" aria-busy={!rowsFailed}>
+                            {rowsFailed
+                              ? "Couldn't load per-target rows. Reload the page to try again."
+                              : 'Loading per-target rows…'}
                           </p>
                         )}
                       </td>

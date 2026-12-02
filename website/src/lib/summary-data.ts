@@ -7,12 +7,23 @@ export const DEFAULT_REGION = 'us-west';
 export type SummaryWithoutRows = Omit<Summary, 'rows'>;
 
 /**
- * Public path of one month × region summary, rows included. Written by
- * scripts/build-public-data.ts so the homepage HTML only has to carry the
- * default view; other views and the row-level detail are fetched on demand.
+ * Public path of one month × region summary without its rows. Written by
+ * scripts/build-public-data.ts; the homepage inlines the default view and
+ * fetches others from here when the visitor switches month or region.
+ * (Not /api/summaries/: older pages still open in a browser expect rows in
+ * those files, and a 404 makes them show their load error instead of crashing.)
  */
 export function summaryDataPath(versionId: string, region: string): string {
-  return `/api/summaries/${versionId}-${region}.json`;
+  return `/api/views/${versionId}-${region}.json`;
+}
+
+/**
+ * Public path of one view's per-target rows (`SlimRow[]`). They are most of a
+ * view's size and only the row detail and failure explorer need them, so the
+ * homepage fetches them only when one of those is about to be used.
+ */
+export function rowsDataPath(versionId: string, region: string): string {
+  return `/api/rows/${versionId}-${region}.json`;
 }
 
 export function withoutRows(summary: Summary): SummaryWithoutRows {
