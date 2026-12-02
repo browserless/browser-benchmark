@@ -146,7 +146,7 @@ export function Dashboard({
     );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+    <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
       {/* Header (§4.2) */}
       <header className="pt-14 pb-6 sm:pt-16">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -373,6 +373,6 @@ export function Dashboard({
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
