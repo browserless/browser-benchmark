@@ -6,7 +6,7 @@ import { antibotName, formatRunnerRegion, providerName } from '@/lib/format';
 import { generateFaq, leaderSummaries, type LeaderContext } from '@/lib/leaders';
 import { githubResultFile, monthlyRunHistory } from '@/lib/run-history';
 import { Check, ChevronDown, Copy } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { LabeledSelect, SectionHeading } from './ui';
 
 /**
@@ -345,7 +345,32 @@ export function FaqSection({ summary }: { summary: Summary }) {
 }
 
 /** Failure explorer (§4.16): every non-passing row, grouped by classification, filterable by provider. */
-export function FailureExplorer({ summary, rowsReady = true }: { summary: Summary; rowsReady?: boolean }) {
+export function FailureExplorer({
+  summary,
+  rowsReady = true,
+  rowsFailed = false,
+  onNeedRows,
+}: {
+  summary: Summary;
+  /** False until the per-target rows have been fetched. */
+  rowsReady?: boolean;
+  rowsFailed?: boolean;
+  /** Called when the section nears the viewport, so the rows load before anyone reaches it. */
+  onNeedRows?: () => void;
+}) {
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (rowsReady || !onNeedRows || !el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) onNeedRows();
+      },
+      { rootMargin: '800px 0px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [rowsReady, onNeedRows]);
   const [group, setGroup] = useState<'harness_error' | 'infra_failure' | 'blocked'>('blocked');
   const [provider, setProvider] = useState<string>('all');
   const scoped = summary.rows.filter((r) => provider === 'all' || r.provider === provider);
@@ -365,7 +390,7 @@ export function FailureExplorer({ summary, rowsReady = true }: { summary: Summar
     harness_error: `Not benchmarked; config/billing errors (${counts.harness_error})`,
   } as const;
   return (
-    <section>
+    <section ref={sectionRef}>
       <SectionHeading id="failures" title="Failure explorer" />
       <p className="mb-3 max-w-3xl text-sm text-ink-2">
         Every non-passing row in the current run, with its raw error text. Blocked (the antibot won), infrastructure
@@ -459,8 +484,8 @@ export function FailureExplorer({ summary, rowsReady = true }: { summary: Summar
             ))}
             {!rowsReady && (
               <tr>
-                <td colSpan={5} className="p-4 text-center text-ink-3" aria-busy>
-                  Loading rows…
+                <td colSpan={5} className="p-4 text-center text-ink-3" aria-busy={!rowsFailed}>
+                  {rowsFailed ? "Couldn't load the rows. Reload the page to try again." : 'Loading rows…'}
                 </td>
               </tr>
             )}

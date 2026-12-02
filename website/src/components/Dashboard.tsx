@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { hasFullStealthCoverage, type Summary, type TargetSet } from '@/lib/aggregate';
-import { DEFAULT_REGION, summaryDataPath, type SummaryWithoutRows } from '@/lib/summary-data';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { hasFullStealthCoverage, type SlimRow, type Summary, type TargetSet } from '@/lib/aggregate';
+import { DEFAULT_REGION, rowsDataPath, summaryDataPath, type SummaryWithoutRows } from '@/lib/summary-data';
 import { antibotName, fmtDate, formatRunnerRegion } from '@/lib/format';
 import { buildMarkdownSummary } from '@/lib/markdown';
 import { resolveTargetSetSelection, type GlobalFilters, type TargetSetSelection } from '@/lib/select';
@@ -33,24 +33,20 @@ export interface BenchmarkVersion {
 
 const KNOWN_REGIONS = ['us-west', 'us-east', 'eu-west'];
 
-/**
- * Loads one view's full summary from /api/summaries/ and caches it per URL.
- * The homepage HTML only inlines the default view without its rows, so this
- * runs right after hydration for the default view too (for the rows).
- */
-function useViewSummary(url: string, enabled: boolean) {
-  const [loaded, setLoaded] = useState<Record<string, Summary>>({});
+/** Fetches JSON from `url` once `enabled`, caching each URL's result (or failure) for the session. */
+function useCachedJson<T>(url: string, enabled: boolean) {
+  const [loaded, setLoaded] = useState<Record<string, T>>({});
   const [failed, setFailed] = useState<Record<string, true>>({});
   useEffect(() => {
-    if (!enabled || loaded[url] || failed[url]) return;
+    if (!enabled || url in loaded || failed[url]) return;
     let cancelled = false;
     fetch(url)
       .then((res) => {
         if (!res.ok) throw new Error(`${res.status} ${url}`);
-        return res.json() as Promise<Summary>;
+        return res.json() as Promise<T>;
       })
-      .then((summary) => {
-        if (!cancelled) setLoaded((prev) => ({ ...prev, [url]: summary }));
+      .then((data) => {
+        if (!cancelled) setLoaded((prev) => ({ ...prev, [url]: data }));
       })
       .catch(() => {
         if (!cancelled) setFailed((prev) => ({ ...prev, [url]: true }));
@@ -59,7 +55,7 @@ function useViewSummary(url: string, enabled: boolean) {
       cancelled = true;
     };
   }, [url, enabled, loaded, failed]);
-  return { summary: loaded[url] ?? null, failed: !!failed[url] };
+  return { data: url in loaded ? loaded[url] : null, failed: !!failed[url] };
 }
 
 export function Dashboard({
@@ -77,18 +73,31 @@ export function Dashboard({
       ? DEFAULT_REGION
       : activeVersion.regions[0];
   const isInitialView = activeVersion.id === initial.versionId && activeRegion === initial.region;
-  const view = useViewSummary(summaryDataPath(activeVersion.id, activeRegion), ready);
-  const initialSummary = useMemo<Summary>(() => ({ ...initial.summary, rows: [] }), [initial.summary]);
+  // The default view is already in the HTML; other views are fetched once the URL has been read.
+  const view = useCachedJson<SummaryWithoutRows>(
+    summaryDataPath(activeVersion.id, activeRegion),
+    ready && !isInitialView,
+  );
+  // Rows are fetched only after something asks for them (the failure explorer nearing the viewport, or a
+  // results-table row being expanded), then for every view shown after that.
+  const [rowsWanted, setRowsWanted] = useState(false);
+  const requestRows = useCallback(() => setRowsWanted(true), []);
+  const rows = useCachedJson<SlimRow[]>(rowsDataPath(activeVersion.id, activeRegion), ready && rowsWanted);
   // While another view loads, keep the last one on screen (dimmed) instead of blanking the page.
-  const lastShown = useRef<Summary>(initialSummary);
-  const summary = view.summary ?? (isInitialView ? initialSummary : lastShown.current);
+  const activeLite = isInitialView ? initial.summary : view.data;
+  const lastShown = useRef<SummaryWithoutRows>(initial.summary);
+  const lite = activeLite ?? lastShown.current;
   useEffect(() => {
-    lastShown.current = summary;
-  }, [summary]);
-  const rowsReady = view.summary != null;
+    lastShown.current = lite;
+  }, [lite]);
   // Another view's data is on screen: dim it while loading, and keep it dimmed if loading failed.
-  const showingStaleView = !view.summary && !isInitialView;
+  const showingStaleView = activeLite == null;
   const viewPending = showingStaleView && !view.failed;
+  const rowsReady = !showingStaleView && rows.data != null;
+  const summary = useMemo<Summary>(
+    () => ({ ...lite, rows: rowsReady && rows.data ? rows.data : [] }),
+    [lite, rowsReady, rows.data],
+  );
   const hasFullStealth = hasFullStealthCoverage(summary);
   const protectedFrom = summary.protectedMeasuredFrom ? formatRunnerRegion(summary.protectedMeasuredFrom) : null;
 
@@ -343,10 +352,22 @@ export function Dashboard({
                   }}
                 />
               </div>
-              <ResultsTable summary={summary} rowsReady={rowsReady} params={params} setParams={set} />
+              <ResultsTable
+                summary={summary}
+                rowsReady={rowsReady}
+                rowsFailed={rows.failed}
+                onNeedRows={requestRows}
+                params={params}
+                setParams={set}
+              />
             </section>
 
-            <FailureExplorer summary={summary} rowsReady={rowsReady} />
+            <FailureExplorer
+              summary={summary}
+              rowsReady={rowsReady}
+              rowsFailed={rows.failed}
+              onNeedRows={requestRows}
+            />
             <FaqSection summary={summary} />
             <RunHistorySection summary={summary} />
           </div>
