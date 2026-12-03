@@ -123,11 +123,18 @@ export function detectChallengeCategories(
     .map(({ id }) => id);
 }
 
+const NAMED_ENTITIES = new Map([
+  ['amp', '&'],
+  ['quot', '"'],
+  ['apos', "'"],
+  ['lt', '<'],
+  ['gt', '>'],
+]);
+
 function decodeEntities(value: string): string {
   // One pass, so a decoded '&' is never decoded again ('&amp;lt;' stays '&lt;').
-  const named: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
   return value.replace(/&(?:#(\d+)|([a-z]+));/gi, (match, number?: string, name?: string) =>
-    number !== undefined ? String.fromCodePoint(Number(number)) : (named[name!.toLowerCase()] ?? match),
+    number !== undefined ? String.fromCodePoint(Number(number)) : (NAMED_ENTITIES.get(name!.toLowerCase()) ?? match),
   );
 }
 
