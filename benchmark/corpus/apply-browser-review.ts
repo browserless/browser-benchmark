@@ -188,13 +188,14 @@ function id(prefix: string, ...parts: string[]): string {
 }
 
 function decodeEntities(value: string): string {
+  // '&amp;' goes last, so a decoded '&' is never decoded again ('&amp;quot;' stays '&quot;').
   return value
-    .replaceAll('&amp;', '&')
     .replaceAll('&reg;', '®')
     .replaceAll('&ndash;', '–')
     .replaceAll('&nbsp;', ' ')
     .replaceAll('&quot;', '"')
     .replaceAll('&#39;', "'")
+    .replaceAll('&amp;', '&')
     .replace(/\s+/g, ' ')
     .trim();
 }
