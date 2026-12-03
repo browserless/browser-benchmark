@@ -14,8 +14,7 @@ import { SITE_URL } from '@/lib/site';
 const PATH = '/other-benchmarks/';
 
 const TITLE = 'Other Browser Benchmarks: Outside Results and Browserless Reruns';
-const DESCRIPTION =
-  "Browser benchmarks published by other groups, with their results, sources and caveats, rerun with Browserless included using each benchmark's own method wherever the method and data are public.";
+const DESCRIPTION = 'Browser benchmarks that other groups publish, with their results, sources and caveats.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -157,6 +156,13 @@ function BenchmarkSection({ bench }: { bench: OtherBenchmark }) {
                 </a>
               </li>
             )}
+            {bench.data_url && (
+              <li>
+                <a className="text-ink-2 underline" href={bench.data_url} target="_blank" rel="noopener noreferrer">
+                  {bench.publisher}&apos;s raw data ↗
+                </a>
+              </li>
+            )}
           </ul>
         </Block>
       </div>
@@ -207,7 +213,7 @@ function structuredData(benchmarks: OtherBenchmark[]) {
           creator: rerun
             ? { '@type': 'Organization', name: 'Browserless', url: 'https://www.browserless.io' }
             : { '@type': 'Organization', name: b.publisher },
-          isBasedOn: [b.published_url, b.harness_url].filter((u): u is string => u !== null),
+          isBasedOn: [b.published_url, b.harness_url, b.data_url].filter((u): u is string => !!u),
           temporalCoverage: latestRunDate(b),
           dateModified: latestRunDate(b),
           variableMeasured: b.columns.map((c) => c.label),

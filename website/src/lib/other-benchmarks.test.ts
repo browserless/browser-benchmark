@@ -49,6 +49,14 @@ describe('otherBenchmarkSchema', () => {
     assert.equal(otherBenchmarkSchema.safeParse(bench({ harness_url: null, rerun_url: null })).success, true);
   });
 
+  it('accepts raw data published without a harness, and rejects a malformed data link', () => {
+    assert.equal(
+      otherBenchmarkSchema.safeParse(bench({ harness_url: null, data_url: 'https://example.com/data' })).success,
+      true,
+    );
+    assert.equal(otherBenchmarkSchema.safeParse(bench({ data_url: 'not a url' })).success, false);
+  });
+
   it('rejects a sort key that is not a column', () => {
     const result = otherBenchmarkSchema.safeParse(bench({ sort: [{ key: 'missing', direction: 'asc' }] }));
     assert.equal(result.success, false);

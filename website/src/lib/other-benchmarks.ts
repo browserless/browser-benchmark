@@ -34,6 +34,8 @@ export const otherBenchmarkSchema = z
       .string()
       .regex(/^[0-9a-f]{40}$/)
       .nullable(),
+    /** The publisher's raw result data, when it is published apart from a harness. */
+    data_url: z.string().url().optional(),
     /** Null when Browserless could not rerun the benchmark; only the publisher's results are shown. */
     rerun_url: z.string().url().nullable(),
     /** One sentence on what the benchmark measures, shown in cards and section headers. */
