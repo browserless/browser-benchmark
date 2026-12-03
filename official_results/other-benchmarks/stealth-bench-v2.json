@@ -7,7 +7,7 @@
   "published_url": "https://browser-use.com/posts/stealth-benchmark",
   "harness_url": "https://github.com/browser-use/benchmark/tree/codex/stealth-bench-v2/stealth_bench",
   "harness_commit": "74b427184d84b0df391a9c337def5aadf115a893",
-  "rerun_url": null,
+  "rerun_url": "https://github.com/browserless/stealth-bench-v2",
   "summary": "How often a cloud browser reaches real content on 100 bot-protected websites.",
   "measures": "Whether a cloud browser reaches usable content on 100 bot-protected websites. Each site is opened once per pass, a screenshot is taken after 60 seconds, and an LLM judge decides whether genuine content is visible. The score is the share of attempts, over two passes, that reached content.",
   "method": [
