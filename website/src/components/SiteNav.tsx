@@ -9,6 +9,7 @@ import { ThemeToggle } from './ThemeToggle';
  */
 const LINKS: { label: string; href: string; external?: boolean }[] = [
   { label: 'Home', href: '/' },
+  { label: 'Other benchmarks', href: '/other-benchmarks/' },
   { label: 'About', href: '/about/' },
   { label: 'Contribute', href: 'https://github.com/browserless/browser-benchmark', external: true },
 ];
@@ -20,11 +21,14 @@ export function SiteNav() {
 
   return (
     <div className="border-b border-line bg-ground">
-      <nav aria-label="Site" className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <nav
+        aria-label="Site"
+        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6"
+      >
         <a href="/" className="font-display text-base text-ink">
           Automated Browser Benchmark
         </a>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           {LINKS.map((l) =>
             l.external ? (
               <a

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "slug": "apify-web-unblocker",
+  "display_order": 3,
+  "name": "Web Unblocker Benchmark",
+  "short_name": "Apify Web Unblocker Benchmark",
+  "publisher": "Apify",
+  "published_url": "https://blog.apify.com/web-unblocker-benchmark/",
+  "harness_url": null,
+  "harness_commit": null,
+  "rerun_url": null,
+  "summary": "How often web unblocking tools return page content from 384 URLs, including bot-protected sites.",
+  "measures": "Four web unblocking tools fetched the same 384 URLs in one pass. A fetch counts as returned content when a response with a body came back and Apify's block detector found no anti-bot signature in it, checking the HTTP status and known challenge fingerprints such as Cloudflare Turnstile, DataDome and challenge-page markers.",
+  "method": [
+    "Results are Apify's, copied from its published post. Browserless was not rerun because the URL list is not public.",
+    "One pass on August 20, 2026, with all four tools in the same run and a 120-second timeout per request. Latency covers successful fetches only."
+  ],
+  "runs": [
+    {
+      "label": "Apify's published results",
+      "date": "2026-08-20",
+      "region": null,
+      "detail": "Single pass over 384 URLs, run by Apify"
+    }
+  ],
+  "columns": [
+    { "key": "returned", "label": "Returned content", "format": "percent" },
+    { "key": "blocked", "label": "Blocked", "format": "integer" },
+    { "key": "no_response", "label": "No response", "format": "integer" },
+    { "key": "p50", "label": "Latency p50", "format": "text" },
+    { "key": "p95", "label": "Latency p95", "format": "text" }
+  ],
+  "sort": [{ "key": "returned", "direction": "desc" }],
+  "rows": [
+    {
+      "label": "Apify Web Fetch",
+      "measured_by": "Apify",
+      "values": { "returned": 0.9141, "blocked": 3, "no_response": 30, "p50": "3.10s", "p95": "48.1s" }
+    },
+    {
+      "label": "Bright Data Web Unlocker",
+      "measured_by": "Apify",
+      "values": { "returned": 0.9036, "blocked": 12, "no_response": 25, "p50": "3.10s", "p95": "40.9s" }
+    },
+    {
+      "label": "Firecrawl",
+      "measured_by": "Apify",
+      "values": { "returned": 0.888, "blocked": 3, "no_response": 40, "p50": "3.65s", "p95": "19.0s" }
+    },
+    {
+      "label": "Playwright browser, no unblocker",
+      "measured_by": "Apify",
+      "values": { "returned": 0.8698, "blocked": 5, "no_response": 45, "p50": "23.9s", "p95": "80.9s" }
+    }
+  ],
+  "caveats": [
+    "Apify publishes neither the 384-URL list nor its harness, so the run cannot be reproduced or checked by anyone outside Apify.",
+    "Apify picked the URLs, ran the benchmark, wrote the post and is one of the tools measured. Its own product placed first.",
+    "The top three tools are separated by 4 to 10 URLs out of 384, from a single pass with no repeat runs or confidence intervals.",
+    "Retries, concurrency and each tool's settings are not stated, and the 'no response' category is not defined.",
+    "Browserless is not included. It could not be rerun on the same URLs because the list is not public."
+  ]
+}

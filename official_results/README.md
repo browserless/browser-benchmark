@@ -28,3 +28,10 @@ The publisher validates and redacts the input, refuses uncertain source
 provenance or an existing destination, and updates the manifest/latest pointers.
 Monthly consolidation is a separate reviewed step. Track 2 shards must first be
 merged with `npm run benchmark:merge-track2 -- shard-results/*.jsonl`.
+
+`other-benchmarks/` holds results from benchmarks other groups publish. Where
+the method and data are public, Browserless is rerun with the benchmark's own
+method; otherwise only the publisher's results are shown. Each file is one
+benchmark, validated at build time by `website/src/lib/other-benchmarks.ts` and
+shown on the Other benchmarks page. Every row names who measured it; rows from
+the publisher are copied from its published results and were not rerun.

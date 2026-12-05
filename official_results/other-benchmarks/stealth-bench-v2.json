@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "slug": "stealth-bench-v2",
+  "display_order": 1,
+  "name": "Stealth Bench V2",
+  "publisher": "Browser Use",
+  "published_url": "https://browser-use.com/posts/stealth-benchmark",
+  "harness_url": "https://github.com/browser-use/benchmark/tree/codex/stealth-bench-v2/stealth_bench",
+  "harness_commit": "74b427184d84b0df391a9c337def5aadf115a893",
+  "rerun_url": "https://github.com/browserless/stealth-bench-v2",
+  "summary": "How often a cloud browser reaches real content on 100 bot-protected websites.",
+  "measures": "Whether a cloud browser reaches usable content on 100 bot-protected websites. Each site is opened once per pass, a screenshot is taken after 60 seconds, and an LLM judge decides whether genuine content is visible. The score is the share of attempts, over two passes, that reached content.",
+  "method": [
+    "The benchmark's own probe, judge (gpt-5.6-luna) and scoring were used unchanged, with every site kept in the denominator.",
+    "Benchmark setup: the Browserless connection Browser Use configured, the /stealth route with a US residential proxy and CAPTCHA solving.",
+    "Recommended setup: each attempt that failed with the benchmark setup was rerun once with emulationOs=windows added, and a rerun that reached content replaced the failed attempt."
+  ],
+  "runs": [
+    {
+      "label": "Browserless rerun",
+      "date": "2026-11-30",
+      "region": "SFO region",
+      "detail": "Two passes over 100 sites, five sessions at a time"
+    },
+    {
+      "label": "Browser Use's published results",
+      "date": "2026-09-25",
+      "region": null,
+      "detail": "Two passes per provider, run by Browser Use"
+    }
+  ],
+  "columns": [
+    {
+      "key": "score",
+      "label": "Reached content",
+      "format": "percent"
+    }
+  ],
+  "sort": [
+    {
+      "key": "score",
+      "direction": "desc"
+    }
+  ],
+  "rows": [
+    {
+      "label": "Browserless (recommended setup)",
+      "measured_by": "Browserless rerun",
+      "values": {
+        "score": 0.945
+      }
+    },
+    {
+      "label": "Browser Use Cloud",
+      "measured_by": "Browser Use",
+      "values": {
+        "score": 0.905
+      }
+    },
+    {
+      "label": "Browserless (benchmark setup)",
+      "measured_by": "Browserless rerun",
+      "values": {
+        "score": 0.82
+      }
+    },
+    {
+      "label": "Anchor",
+      "measured_by": "Browser Use",
+      "values": {
+        "score": 0.82
+      }
+    },
+    {
+      "label": "Kernel",
+      "measured_by": "Browser Use",
+      "values": {
+        "score": 0.805
+      }
+    },
+    {
+      "label": "Browserbase (standard)",
+      "measured_by": "Browser Use",
+      "values": {
+        "score": 0.785
+      }
+    },
+    {
+      "label": "Browserless (Browser Use's run)",
+      "measured_by": "Browser Use",
+      "values": {
+        "score": 0.775
+      }
+    },
+    {
+      "label": "Steel",
+      "measured_by": "Browser Use",
+      "values": {
+        "score": 0.745
+      }
+    },
+    {
+      "label": "Hyperbrowser",
+      "measured_by": "Browser Use",
+      "values": {
+        "score": 0.735
+      }
+    }
+  ],
+  "caveats": [
+    "Browser Use picked the 100 sites from those where its own cloud had historically beaten stock Chromium, so the set favors Browser Use and is not a representative sample of the web.",
+    "Only Browserless was rerun. Every other row is Browser Use's published September 2026 result.",
+    "Anti-bot behavior changes by day and IP pool, so results from different dates are not a controlled comparison."
+  ]
+}
