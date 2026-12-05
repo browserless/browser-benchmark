@@ -160,45 +160,11 @@ export function Dashboard({
         </div>
       </header>
 
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-        <LabeledSelect
-          label="Region"
-          options={KNOWN_REGIONS.map((region) => {
-            const label = formatRunnerRegion(region);
-            const inVersion = activeVersion.regions.includes(region);
-            const anywhere = versions.some((version) => version.regions.includes(region));
-            return {
-              value: region,
-              label: inVersion ? label : anywhere ? `${label} (no run this version)` : `${label} (coming soon)`,
-              disabled: !inVersion,
-              title: inVersion
-                ? undefined
-                : anywhere
-                  ? `No ${label} run in this version`
-                  : `${label} results are coming soon`,
-            };
-          })}
-          value={activeRegion}
-          onChange={(region: string) => set({ region: region === DEFAULT_REGION ? null : region })}
-        />
-        <LabeledSelect
-          label="Version"
-          options={versions.map((version) => ({ value: version.id, label: version.label }))}
-          value={activeVersion.id}
-          onChange={(version: string) => set({ version: version === versions[0].id ? null : version })}
-        />
-      </div>
-
-      {(viewPending || view.failed) && (
-        <p role="status" className="mt-4 text-right text-sm text-ink-3">
-          {view.failed
-            ? `Couldn't load ${activeVersion.label} · ${formatRunnerRegion(activeRegion)}. Reload the page to try again.`
-            : `Loading ${activeVersion.label} · ${formatRunnerRegion(activeRegion)}…`}
-        </p>
-      )}
-
-      <div aria-busy={viewPending} className={showingStaleView ? 'opacity-60 transition-opacity' : undefined}>
-        <p className="mt-4 flex flex-wrap items-center gap-x-2 text-sm text-ink-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p
+          aria-busy={viewPending}
+          className={`flex flex-wrap items-center gap-x-2 text-sm text-ink-3 ${showingStaleView ? 'opacity-60 transition-opacity' : ''}`}
+        >
           <span>
             Last updated{' '}
             <span className="num text-ink-2">
@@ -229,7 +195,45 @@ export function Dashboard({
             </>
           )}
         </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <LabeledSelect
+            label="Region"
+            options={KNOWN_REGIONS.map((region) => {
+              const label = formatRunnerRegion(region);
+              const inVersion = activeVersion.regions.includes(region);
+              const anywhere = versions.some((version) => version.regions.includes(region));
+              return {
+                value: region,
+                label: inVersion ? label : anywhere ? `${label} (no run this version)` : `${label} (coming soon)`,
+                disabled: !inVersion,
+                title: inVersion
+                  ? undefined
+                  : anywhere
+                    ? `No ${label} run in this version`
+                    : `${label} results are coming soon`,
+              };
+            })}
+            value={activeRegion}
+            onChange={(region: string) => set({ region: region === DEFAULT_REGION ? null : region })}
+          />
+          <LabeledSelect
+            label="Version"
+            options={versions.map((version) => ({ value: version.id, label: version.label }))}
+            value={activeVersion.id}
+            onChange={(version: string) => set({ version: version === versions[0].id ? null : version })}
+          />
+        </div>
+      </div>
 
+      {(viewPending || view.failed) && (
+        <p role="status" className="mt-4 text-right text-sm text-ink-3">
+          {view.failed
+            ? `Couldn't load ${activeVersion.label} · ${formatRunnerRegion(activeRegion)}. Reload the page to try again.`
+            : `Loading ${activeVersion.label} · ${formatRunnerRegion(activeRegion)}…`}
+        </p>
+      )}
+
+      <div aria-busy={viewPending} className={showingStaleView ? 'opacity-60 transition-opacity' : undefined}>
         <div className="mt-8">
           <ScopeStatement />
         </div>
