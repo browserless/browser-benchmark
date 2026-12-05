@@ -5,6 +5,7 @@ import {
   formatValue,
   latestRunDate,
   loadOtherBenchmarks,
+  logoFor,
   shortName,
   sortRows,
   type OtherBenchmark,
@@ -115,7 +116,7 @@ function BenchmarkSection({ bench }: { bench: OtherBenchmark }) {
                 {rows.map((row) => (
                   <tr key={`${row.label}-${row.measured_by}`} className="border-b border-line last:border-0">
                     <th scope="row" className="px-4 py-3 font-normal text-ink">
-                      {row.label}
+                      <ProviderCell label={row.label} />
                     </th>
                     {bench.columns.map((c) => (
                       <td key={c.key} className="num px-4 py-3">
@@ -167,6 +168,28 @@ function BenchmarkSection({ bench }: { bench: OtherBenchmark }) {
         </Block>
       </div>
     </section>
+  );
+}
+
+/** Row label with the provider's logo; rows without one keep the same indent. */
+function ProviderCell({ label }: { label: string }) {
+  const logo = logoFor(label);
+  return (
+    <span className="inline-flex items-center gap-2">
+      {logo ? (
+        <img
+          src={`/logos/${logo}.png`}
+          alt=""
+          width={16}
+          height={16}
+          loading="lazy"
+          className="logo-mono h-4 w-4 shrink-0 rounded-[3px]"
+        />
+      ) : (
+        <span aria-hidden className="h-4 w-4 shrink-0" />
+      )}
+      {label}
+    </span>
   );
 }
 
