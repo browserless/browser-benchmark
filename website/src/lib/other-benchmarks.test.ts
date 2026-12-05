@@ -7,6 +7,7 @@ import {
   formatValue,
   latestRunDate,
   loadOtherBenchmarks,
+  logoFor,
   otherBenchmarkSchema,
   sortRows,
   type OtherBenchmark,
@@ -131,5 +132,26 @@ describe('latestRunDate', () => {
       ],
     });
     assert.equal(latestRunDate(b), '2026-11-30');
+  });
+});
+
+describe('logoFor', () => {
+  it('matches row labels by provider prefix', () => {
+    assert.equal(logoFor("Browserless (Browser Use's run)"), 'browserless');
+    assert.equal(logoFor('Browser Use Cloud'), 'browserusecloud');
+    assert.equal(logoFor('Anchor Browser'), 'anchorbrowser');
+    assert.equal(logoFor('Browserbase (standard)'), 'browserbase');
+    assert.equal(logoFor('Bright Data Web Unlocker'), 'brightdata');
+    assert.equal(logoFor('ZenRows Scraping Browser'), 'zenrows');
+    assert.equal(logoFor('Playwright browser, no unblocker'), null);
+  });
+
+  it('points only at logos that exist', () => {
+    const labels = loadOtherBenchmarks(path.resolve('official_results/other-benchmarks')).flatMap((b) =>
+      b.rows.map((r) => r.label),
+    );
+    for (const slug of new Set(labels.map(logoFor).filter((s): s is string => !!s))) {
+      assert.ok(fs.existsSync(path.resolve('website/public/logos', `${slug}.png`)), `missing logo ${slug}`);
+    }
   });
 });
