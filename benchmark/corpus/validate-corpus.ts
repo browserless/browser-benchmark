@@ -123,14 +123,19 @@ export function detectChallengeCategories(
     .map(({ id }) => id);
 }
 
+const NAMED_ENTITIES = new Map([
+  ['amp', '&'],
+  ['quot', '"'],
+  ['apos', "'"],
+  ['lt', '<'],
+  ['gt', '>'],
+]);
+
 function decodeEntities(value: string): string {
-  return value
-    .replace(/&amp;/gi, '&')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&#(\d+);/g, (_match, number: string) => String.fromCodePoint(Number(number)));
+  // One pass, so a decoded '&' is never decoded again ('&amp;lt;' stays '&lt;').
+  return value.replace(/&(?:#(\d+)|([a-z]+));/gi, (match, number?: string, name?: string) =>
+    number !== undefined ? String.fromCodePoint(Number(number)) : (NAMED_ENTITIES.get(name!.toLowerCase()) ?? match),
+  );
 }
 
 function cleanText(value: string): string {
