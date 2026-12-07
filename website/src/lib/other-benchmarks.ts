@@ -148,6 +148,29 @@ export function latestRunDate(bench: OtherBenchmark): string {
     .at(-1)!;
 }
 
+/** Row-label prefixes (lower case) and the logo in public/logos/ each one uses. */
+const LOGO_PREFIXES: [prefix: string, slug: string][] = [
+  ['browserless', 'browserless'],
+  ['anchor', 'anchorbrowser'],
+  ['browser use', 'browserusecloud'],
+  ['browserbase', 'browserbase'],
+  ['hyperbrowser', 'hyperbrowser'],
+  ['kernel', 'kernel'],
+  ['steel', 'steel'],
+  ['bright data', 'brightdata'],
+  ['scrapfly', 'scrapfly'],
+  ['scrapeless', 'scrapeless'],
+  ['zenrows', 'zenrows'],
+  ['apify', 'apify'],
+  ['firecrawl', 'firecrawl'],
+];
+
+/** The provider logo for a row, by its label; null when there is none. */
+export function logoFor(label: string): string | null {
+  const lower = label.toLowerCase();
+  return LOGO_PREFIXES.find(([prefix]) => lower.startsWith(prefix))?.[1] ?? null;
+}
+
 /** Name for titles, menus and cards. */
 export function shortName(bench: OtherBenchmark): string {
   return bench.short_name ?? bench.name;
