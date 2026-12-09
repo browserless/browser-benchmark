@@ -1,21 +1,19 @@
-// Track 1 adapter for Notte — raw session create/teardown via notte-sdk; `none` means "no proxy add-on"
-// (Notte has no true no-stealth baseline).
-import { SHARED_VIEWPORT, type Provider } from './types.js';
+// Track 1 adapter for Notte — raw session create/teardown via notte-sdk. Notte turns its residential proxy and
+// CAPTCHA solver on by default, so both tiers set them explicitly: `none` switches them off, `full` on.
+import type { Provider, StealthTier } from './types.js';
+
+const SESSION_OPTIONS: Record<StealthTier, { proxies: boolean; solve_captchas: boolean }> = {
+  none: { proxies: false, solve_captchas: false },
+  full: { proxies: true, solve_captchas: true },
+};
 
 export const notte: Provider = {
   name: 'notte',
   envKeys: ['NOTTE_API_KEY'],
-  // Notte rejects Emulation.setDeviceMetricsOverride ("Native desktop viewport"), so the viewport is set at
-  // session creation instead of by the runner's CDP emulation.
-  ownsViewport: true,
   setup: async ({ stealth }) => {
     const { NotteClient } = await import('notte-sdk');
     const client = new NotteClient({ apiKey: process.env.NOTTE_API_KEY! });
-    const session = client.Session({
-      viewport_width: SHARED_VIEWPORT.width,
-      viewport_height: SHARED_VIEWPORT.height,
-      ...(stealth === 'full' ? { proxies: true } : {}),
-    });
+    const session = client.Session({ ...SESSION_OPTIONS[stealth] });
     // Notte's "200/hour" session quota is ridden out by the runner's shared rate-limit retry, which is
     // sized for it.
     await session.start();

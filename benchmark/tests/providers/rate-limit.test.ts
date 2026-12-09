@@ -18,6 +18,7 @@ function mockBrowser(t: TestContext, connect: () => void = () => {}) {
     connect();
     return {
       version: async () => 'fixture',
+      pages: async () => [],
       newPage: async () => page,
       close: async () => {},
     } as unknown as Awaited<ReturnType<typeof puppeteer.connect>>;
