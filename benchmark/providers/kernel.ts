@@ -1,4 +1,4 @@
-// Track 1 adapter for Kernel — raw session create/teardown, no-stealth vs full-stealth via a single boolean flag.
+// Track 1 adapter for Kernel — raw session create/teardown; `full` adds the CAPTCHA solver and stealth proxy.
 import { resolveProviderRegion } from '../provider-region.js';
 import type { Provider } from './types.js';
 
@@ -23,7 +23,9 @@ export const kernelProvider: Provider = {
     const browser = await kernel.browsers.create({
       headless: true,
       ...(region ? { region } : {}),
-      ...(stealth === 'full' ? { stealth: true } : {}),
+      // What the deprecated `stealth: true` stood for: the CAPTCHA solver plus Kernel's default stealth proxy
+      // (an ISP pool), which `mode: 'default'` selects once the solver is on.
+      ...(stealth === 'full' ? { captcha_solver: { enabled: true }, proxy: { mode: 'default' as const } } : {}),
     });
     return { browserWSEndpoint: browser.cdp_ws_url, stealthTier: stealth, sessionId: browser.session_id };
   },

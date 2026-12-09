@@ -14,7 +14,8 @@ export const browserbase: Provider = {
     const session = await bb.sessions.create({
       projectId: process.env.BROWSERBASE_PROJECT_ID!,
       ...(region ? { region: region as 'us-west-2' | 'us-east-1' | 'eu-central-1' | 'ap-southeast-1' } : {}),
-      ...(stealth === 'full' ? { proxies: true } : {}),
+      // Browserbase solves CAPTCHAs by default, so `none` turns that off to stay a no-stealth baseline.
+      ...(stealth === 'full' ? { proxies: true } : { browserSettings: { solveCaptchas: false } }),
     });
     return { browserWSEndpoint: session.connectUrl, stealthTier: stealth, sessionId: session.id };
   },

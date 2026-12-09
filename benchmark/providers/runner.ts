@@ -149,14 +149,18 @@ export async function runSingleIteration(
       puppeteer.connect({
         browserWSEndpoint,
         protocolTimeout: PROTOCOL_TIMEOUT_MS,
-        // null skips puppeteer's per-page viewport emulation; the provider already sized it to SHARED_VIEWPORT.
-        ...(provider.ownsViewport ? { defaultViewport: null } : {}),
+        // No viewport emulation: each provider's browser keeps the window size it chose. Puppeteer's default
+        // 800x600 override leaves the page smaller than its window, a mismatch providers document as detectable.
+        defaultViewport: null,
       }),
     );
     browserVersion = await browser.version();
 
-    const page = await browser.newPage();
-    sessionReadyMs = Date.now() - sessionReadyStart;
+    // The session's own first tab, as every provider's connect example uses; a fresh blank tab looks less like
+    // a person's browser. A new tab only when the session opened none.
+    const [existingPage] = await browser.pages();
+    const page = existingPage ?? (await browser.newPage());
+    sessionReadyMs = Date.now() - sessionReadyStart - (session.setupOverheadMs ?? 0);
 
     // Attached after sessionReadyMs is captured and before navigation starts, so it sees every byte the
     // goto/content-poll transfers without counting its own setup cost.
@@ -225,7 +229,7 @@ export async function runSingleIteration(
   return {
     sessionReadyMs,
     navigationMs,
-    fullRoundTripMs: Date.now() - fullRoundTripStart,
+    fullRoundTripMs: Date.now() - fullRoundTripStart - (session?.setupOverheadMs ?? 0),
     failed,
     blocked,
     errorMessage,

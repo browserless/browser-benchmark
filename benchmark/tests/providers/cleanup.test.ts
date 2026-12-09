@@ -20,6 +20,7 @@ test('shared CDP cleanup failure does not change verified content and still runs
     async () =>
       ({
         version: async () => 'fixture',
+        pages: async () => [],
         newPage: async () => page,
         close: async () => {
           calls.push('browser.close');

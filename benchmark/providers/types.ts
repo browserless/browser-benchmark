@@ -8,13 +8,12 @@ export type StealthTier = 'none' | 'full';
 // time the provider reports itself, which excludes the host's network path. No current adapter reports one.
 export type NavigationModel = 'client' | 'provider';
 
-// The viewport every Track 1 page renders at: puppeteer-core's default, which the shared CDP path applies to
-// each page by emulation unless the provider owns the viewport (see Provider.ownsViewport).
-export const SHARED_VIEWPORT = { width: 800, height: 600 } as const;
-
 export interface ProviderSession {
   browserWSEndpoint: string;
   stealthTier: StealthTier;
+  // Time setup spent on benchmark-only configuration that other providers get for free in their create request,
+  // such as a separate call to turn a default feature off. The runner leaves it out of the reported timings.
+  setupOverheadMs?: number;
   [key: string]: unknown;
 }
 
@@ -30,10 +29,6 @@ export interface Provider {
   // Plan's concurrency ceiling; cells above it are skipped so rejections don't inflate failureRate as if
   // they were infrastructure unreliability.
   maxConcurrent?: number;
-  // true when the provider sizes the viewport itself at session creation and rejects CDP viewport emulation
-  // (Emulation.setDeviceMetricsOverride). The runner then connects with no default viewport, and the adapter
-  // must request SHARED_VIEWPORT from its own API so pages stay the size every other provider gets.
-  ownsViewport?: boolean;
   // `target` lets a provider whose unblock flow needs the destination up front (e.g. browserless's BQL
   // mutation) use it; client-side navigators ignore it.
   setup: (opts: { stealth: StealthTier; target: Target }) => Promise<ProviderSession>;

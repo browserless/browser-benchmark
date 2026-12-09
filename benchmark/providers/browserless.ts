@@ -1,7 +1,6 @@
 // Track 1 adapter for Browserless — raw WSS for `none`; BAP (typed client over BrowserQL) for `full`, timed
 // client-side like every other provider's puppeteer-core calls so its figures stay comparable.
 import Browserless, { type Browser as BapBrowser } from '@browserless.io/bap-ts';
-import puppeteer from 'puppeteer-core';
 import { browserlessWsUrl } from '../browserless-endpoint.js';
 import { retryOnRateLimit } from './_shared.js';
 import type { Provider } from './types.js';
@@ -52,35 +51,102 @@ type BapPage = Awaited<ReturnType<BapBrowser['newPage']>>;
 // closed before browser.close(), so this only bounds a session leaked by a crashed run.
 const RECONNECT_GRACE_MS = 5_000;
 
+// Bounds each raw CDP command the bandwidth listener sends.
+const PROBE_COMMAND_TIMEOUT_MS = 10_000;
+
+interface CdpMessage {
+  id?: number;
+  method?: string;
+  sessionId?: string;
+  params?: { encodedDataLength?: number };
+  result?: Record<string, unknown>;
+  error?: { message?: string };
+}
+
 /**
  * Counts proxy bandwidth the same way the shared CDP path does for every other provider (summed
  * Network.loadingFinished encodedDataLength), over a CDP connection to this same live session obtained
  * from BrowserQL's reconnect(). BQL keeps driving the page; the CDP connection only listens.
+ *
+ * Deliberately a raw WebSocket that attaches to the page and sends Network.enable, nothing else. A
+ * puppeteer-core connection initialises every page it sees (Runtime, Page lifecycle, frame tracking), and
+ * anti-bot scripts noticed it: with it attached, solved challenges on real targets never released content.
  * Replaceable so tests can run without a live session.
  */
 export const bandwidthProbe = {
-  async attach(page: BapPage): Promise<{ bytes: () => number; detach: () => Promise<void> }> {
+  async attach(page: BapPage): Promise<{ bytes: () => number | undefined; detach: () => Promise<void> }> {
     const { browserWSEndpoint } = await page.reconnect({ timeout: RECONNECT_GRACE_MS });
     if (!browserWSEndpoint) throw new Error('reconnect() returned no browserWSEndpoint');
     // reconnect() omits the token from the URL it returns.
     const endpoint = new URL(browserWSEndpoint);
     if (!endpoint.searchParams.has('token')) endpoint.searchParams.set('token', API_KEY ?? '');
-    const cdp = await puppeteer.connect({
-      browserWSEndpoint: endpoint.toString(),
-      protocolTimeout: PROTOCOL_TIMEOUT_MS,
+
+    const ws = new WebSocket(endpoint.toString());
+    const closed = new Promise<void>((resolve) => ws.addEventListener('close', () => resolve()));
+    // A connection that closes before detach() missed bytes, so its total is unmeasured, not a low count.
+    let detaching = false;
+    let lostConnection = false;
+    const detach = async () => {
+      detaching = true;
+      if (ws.readyState !== WebSocket.CLOSED) ws.close();
+      await closed;
+    };
+    const pending = new Map<number, { resolve: (msg: CdpMessage) => void; reject: (err: Error) => void }>();
+    let nextId = 0;
+    let pageSessionId: string | undefined;
+    let bytes = 0;
+    ws.addEventListener('message', (event) => {
+      let msg: CdpMessage;
+      try {
+        msg = JSON.parse(String(event.data)) as CdpMessage;
+      } catch {
+        return; // A frame that isn't CDP JSON carries nothing to count; never let it throw out of the listener.
+      }
+      if (msg.id !== undefined) {
+        pending.get(msg.id)?.resolve(msg);
+        pending.delete(msg.id);
+      } else if (msg.method === 'Network.loadingFinished' && msg.sessionId === pageSessionId) {
+        bytes += msg.params?.encodedDataLength ?? 0;
+      }
     });
+    ws.addEventListener('close', () => {
+      if (!detaching) lostConnection = true;
+      for (const { reject } of pending.values()) reject(new Error('CDP connection closed'));
+      pending.clear();
+    });
+    const send = (method: string, params: Record<string, unknown> = {}, sessionId?: string) => {
+      const id = ++nextId;
+      const reply = new Promise<CdpMessage>((resolve, reject) => pending.set(id, { resolve, reject }));
+      ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+      return withTimeout(reply, PROBE_COMMAND_TIMEOUT_MS, `CDP ${method} exceeded ${PROBE_COMMAND_TIMEOUT_MS}ms`)
+        .finally(() => pending.delete(id))
+        .then((msg) => {
+          if (msg.error) throw new Error(`CDP ${method} failed: ${msg.error.message ?? 'unknown error'}`);
+          return msg.result ?? {};
+        });
+    };
+
     try {
-      const [cdpPage] = await cdp.pages();
-      if (!cdpPage) throw new Error('reconnected session has no page target');
-      const session = await cdpPage.createCDPSession();
-      await session.send('Network.enable');
-      let bytes = 0;
-      session.on('Network.loadingFinished', (event) => {
-        bytes += event.encodedDataLength;
+      await new Promise<void>((resolve, reject) => {
+        ws.addEventListener('open', () => resolve(), { once: true });
+        ws.addEventListener('error', () => reject(new Error('CDP connection failed')), { once: true });
       });
-      return { bytes: () => bytes, detach: () => cdp.disconnect() };
+      const { targetInfos } = (await send('Target.getTargets')) as {
+        targetInfos?: { targetId: string; type: string }[];
+      };
+      const target = targetInfos?.find((info) => info.type === 'page');
+      if (!target) throw new Error('reconnected session has no page target');
+      const { sessionId } = (await send('Target.attachToTarget', { targetId: target.targetId, flatten: true })) as {
+        sessionId?: string;
+      };
+      if (!sessionId) throw new Error('Target.attachToTarget returned no sessionId');
+      pageSessionId = sessionId;
+      await send('Network.enable', {}, sessionId);
+      // Read before detach(), so a socket that isn't open by then has already dropped, even if its close event
+      // hasn't fired yet (readyState is CLOSING as soon as the server's close frame arrives).
+      return { bytes: () => (lostConnection || ws.readyState !== WebSocket.OPEN ? undefined : bytes), detach };
     } catch (err) {
-      await cdp.disconnect().catch(() => {});
+      await detach().catch(() => {});
       throw err;
     }
   },

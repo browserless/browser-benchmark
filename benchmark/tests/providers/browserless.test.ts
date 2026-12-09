@@ -463,48 +463,156 @@ test('Browserless leaves proxy bytes unmeasured, not zero, when the probe cannot
   }
 });
 
-test('bandwidthProbe sums loadingFinished bytes over a CDP connection to the reconnected session', async (t) => {
-  const puppeteer = (await import('puppeteer-core')).default;
-  let listener: ((event: { encodedDataLength: number }) => void) | undefined;
-  let connectedTo: string | undefined;
-  let disconnected = false;
-  const sent: string[] = [];
-  t.mock.method(puppeteer, 'connect', async (options: { browserWSEndpoint: string }) => {
-    connectedTo = options.browserWSEndpoint;
-    return {
-      pages: async () => [
-        {
-          createCDPSession: async () => ({
-            send: async (method: string) => {
-              sent.push(method);
-            },
-            on: (_event: string, fn: typeof listener) => {
-              listener = fn;
-            },
-          }),
-        },
-      ],
-      disconnect: async () => {
-        disconnected = true;
-      },
-    };
+// Stands in for the global WebSocket: answers the probe's CDP commands like a browser endpoint would.
+class FakeCdpSocket extends EventTarget {
+  static OPEN = 1;
+  static CLOSING = 2;
+  static CLOSED = 3;
+  static last: FakeCdpSocket | undefined;
+  readyState = 1;
+  sent: { id: number; method: string; params: Record<string, unknown>; sessionId?: string }[] = [];
+  constructor(
+    readonly url: string,
+    private readonly targets = [
+      { targetId: 'worker-1', type: 'service_worker' },
+      { targetId: 'page-1', type: 'page' },
+    ],
+    connectEvent: 'open' | 'error' = 'open',
+  ) {
+    super();
+    FakeCdpSocket.last = this;
+    queueMicrotask(() => this.dispatchEvent(new Event(connectEvent)));
+  }
+  send(raw: string) {
+    const msg = JSON.parse(raw) as FakeCdpSocket['sent'][number];
+    this.sent.push(msg);
+    const result =
+      msg.method === 'Target.getTargets'
+        ? { targetInfos: this.targets }
+        : msg.method === 'Target.attachToTarget'
+          ? { sessionId: 'session-1' }
+          : {};
+    queueMicrotask(() => this.emit({ id: msg.id, result }));
+  }
+  emit(msg: unknown) {
+    this.dispatchEvent(Object.assign(new Event('message'), { data: JSON.stringify(msg) }));
+  }
+  close() {
+    this.readyState = FakeCdpSocket.CLOSED;
+    queueMicrotask(() => this.dispatchEvent(new Event('close')));
+  }
+}
+
+function useFakeWebSocket(t: TestContext, socket: typeof FakeCdpSocket = FakeCdpSocket) {
+  const original = globalThis.WebSocket;
+  globalThis.WebSocket = socket as unknown as typeof WebSocket;
+  t.after(() => {
+    globalThis.WebSocket = original;
   });
-  let reconnectOptions: unknown;
-  const page = {
+}
+
+const reconnectingPage = (onReconnect?: (options: unknown) => void) =>
+  ({
     reconnect: async (options: unknown) => {
-      reconnectOptions = options;
+      onReconnect?.(options);
       return { browserWSEndpoint: 'wss://production-sfo.browserless.io/e/abc/chromium/stealth/reconnect/123' };
     },
-  };
-  const probe = await realAttach(page as unknown as Parameters<typeof realAttach>[0]);
-  listener!({ encodedDataLength: 1_000 });
-  listener!({ encodedDataLength: 234 });
+  }) as unknown as Parameters<typeof realAttach>[0];
+
+test('bandwidthProbe sums the page session loadingFinished bytes over a bare CDP connection', async (t) => {
+  useFakeWebSocket(t);
+  let reconnectOptions: unknown;
+  const probe = await realAttach(reconnectingPage((options) => (reconnectOptions = options)));
+  const socket = FakeCdpSocket.last!;
+  socket.emit({ method: 'Network.loadingFinished', sessionId: 'session-1', params: { encodedDataLength: 1_000 } });
+  socket.emit({ method: 'Network.loadingFinished', sessionId: 'session-1', params: { encodedDataLength: 234 } });
+  socket.emit({ method: 'Network.loadingFinished', sessionId: 'other', params: { encodedDataLength: 9_999 } });
   assert.equal(probe.bytes(), 1_234);
-  assert.deepEqual(sent, ['Network.enable']);
+  // Only what byte counting needs: no Runtime/Page domains a page script could notice.
+  assert.deepEqual(
+    socket.sent.map(({ method, params, sessionId }) => ({ method, params, sessionId })),
+    [
+      { method: 'Target.getTargets', params: {}, sessionId: undefined },
+      { method: 'Target.attachToTarget', params: { targetId: 'page-1', flatten: true }, sessionId: undefined },
+      { method: 'Network.enable', params: {}, sessionId: 'session-1' },
+    ],
+  );
   assert.deepEqual(reconnectOptions, { timeout: 5_000 });
-  assert.equal(new URL(connectedTo!).searchParams.get('token'), 'test-token');
+  assert.equal(new URL(socket.url).searchParams.get('token'), 'test-token');
   await probe.detach();
-  assert.equal(disconnected, true);
+  assert.equal(socket.readyState, FakeCdpSocket.CLOSED);
+});
+
+test('bandwidthProbe closes its connection when the session has no page target', async (t) => {
+  useFakeWebSocket(
+    t,
+    class extends FakeCdpSocket {
+      constructor(url: string) {
+        super(url, []);
+      }
+    },
+  );
+  await assert.rejects(realAttach(reconnectingPage()), /no page target/);
+  assert.equal(FakeCdpSocket.last!.readyState, FakeCdpSocket.CLOSED);
+});
+
+test('bandwidthProbe rejects and closes its connection when a CDP command returns an error', async (t) => {
+  useFakeWebSocket(
+    t,
+    class extends FakeCdpSocket {
+      send(raw: string) {
+        const msg = JSON.parse(raw) as { id: number };
+        queueMicrotask(() => this.emit({ id: msg.id, error: { message: 'boom' } }));
+      }
+    },
+  );
+  await assert.rejects(realAttach(reconnectingPage()), /CDP Target\.getTargets failed: boom/);
+  assert.equal(FakeCdpSocket.last!.readyState, FakeCdpSocket.CLOSED);
+});
+
+test('bandwidthProbe rejects and closes its connection when the socket fails to connect', async (t) => {
+  useFakeWebSocket(
+    t,
+    class extends FakeCdpSocket {
+      constructor(url: string) {
+        super(url, undefined, 'error');
+      }
+    },
+  );
+  await assert.rejects(realAttach(reconnectingPage()), /CDP connection failed/);
+  assert.equal(FakeCdpSocket.last!.readyState, FakeCdpSocket.CLOSED);
+});
+
+test('bandwidthProbe ignores frames that are not JSON', async (t) => {
+  useFakeWebSocket(t);
+  const probe = await realAttach(reconnectingPage());
+  const socket = FakeCdpSocket.last!;
+  socket.dispatchEvent(Object.assign(new Event('message'), { data: 'not json' }));
+  socket.emit({ method: 'Network.loadingFinished', sessionId: 'session-1', params: { encodedDataLength: 42 } });
+  assert.equal(probe.bytes(), 42);
+  await probe.detach();
+});
+
+test('bandwidthProbe reports bytes as unmeasured when the connection drops before detach', async (t) => {
+  useFakeWebSocket(t);
+  const probe = await realAttach(reconnectingPage());
+  const socket = FakeCdpSocket.last!;
+  socket.emit({ method: 'Network.loadingFinished', sessionId: 'session-1', params: { encodedDataLength: 500 } });
+  socket.close();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(probe.bytes(), undefined);
+  await probe.detach();
+});
+
+test('bandwidthProbe reports bytes as unmeasured while the connection is closing', async (t) => {
+  useFakeWebSocket(t);
+  const probe = await realAttach(reconnectingPage());
+  const socket = FakeCdpSocket.last!;
+  socket.emit({ method: 'Network.loadingFinished', sessionId: 'session-1', params: { encodedDataLength: 500 } });
+  // The server's close frame has arrived but the close event hasn't fired yet.
+  socket.readyState = FakeCdpSocket.CLOSING;
+  assert.equal(probe.bytes(), undefined);
+  await probe.detach();
 });
 
 test('Browserless bounds a stalled probe attach and closes a listener that connects late', async (t) => {
