@@ -1,8 +1,10 @@
 # Browser Benchmark
 
 Browser Benchmark is an open, reproducible comparison of hosted browser infrastructure and browser-agent
-products. It is maintained by Browserless and is designed so that target selection, scoring, pricing
+products. It is maintained by [Browserless](https://www.browserless.io/?utm_source=github&utm_medium=referral&utm_campaign=browser-benchmark&utm_content=intro) and is designed so that target selection, scoring, pricing
 assumptions, raw results, and known limitations can be audited in the same repository.
+
+[View the results](https://cloudbrowserbenchmark.com/?utm_source=github&utm_medium=referral&utm_campaign=browser-benchmark&utm_content=cta-results) · [Methodology](benchmark/METHODOLOGY.md) · [Report a correction](https://github.com/browserless/browser-benchmark/issues/new?template=correction.yml)
 
 Browserless is both the project maintainer and one of the providers measured by Track 1 and Track 2. That is
 a conflict of interest. The project addresses it through versioned inputs, provider-neutral scoring,
@@ -73,3 +75,7 @@ private vulnerability reporting, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) fo
 Source code is available under the [MIT License](LICENSE). Benchmark inputs, raw measurements, third-party
 names, and logos may also be subject to their original sources' terms and trademark rights; the MIT license
 does not grant rights in third-party marks.
+
+---
+
+Maintained by [Browserless](https://www.browserless.io/?utm_source=github&utm_medium=referral&utm_campaign=browser-benchmark&utm_content=footer). See our [other repositories](https://github.com/browserless).
