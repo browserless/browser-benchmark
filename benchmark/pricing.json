@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "last_updated": "2026-11-18",
+  "last_updated": "2026-12-10",
   "currency": "USD",
   "methodology_notes": [
     "All rates below were confirmed against each provider's own official pricing page. Each provider's entry cites the page it was read from and the date it was verified.",
@@ -17,7 +17,7 @@
     "browserless": {
       "source": "https://www.browserless.io/pricing",
       "confidence": "exact",
-      "last_verified": "2026-11-18",
+      "last_verified": "2026-12-10",
       "concurrency_note": "Concurrency of 10/40/100 is the annual-billing limit (browserless.io/pricing tooltip: '+5 extra concurrency on annual plans vs monthly'); monthly billing allows 5/30/80. `billing: annual` makes every Browserless figure use annual billing: annual_usd_per_mo fees, this concurrency, and the annual-derived rate_usd_per_hour. Browserless is the only provider that publishes annual plans; every other provider is priced monthly.",
       "billing_model": "Unit-based. 1 Unit = up to 30s of browser connection time; a new Unit is charged every 30s of a running session; reconnects incur a fresh Unit.",
       "billing": "annual",
@@ -108,14 +108,12 @@
     "browserbase": {
       "source": "https://docs.browserbase.com/account/billing/plans",
       "confidence": "exact",
-      "last_verified": "2026-11-18",
-      "billing_model": "Included browser-hours per plan, then hourly overage; billed by the minute (1-minute minimum per session). Proxy billed by the MB/GB, 1-MB minimum per session.",
+      "last_verified": "2026-12-10",
+      "billing_model": "Included browser-hours per plan, then hourly overage. Browser time is billed per millisecond and proxy bandwidth per byte, with no per-session minimum.",
       "session_billing": {
-        "increment_s": 60,
-        "minimum_s": 60,
-        "proxy_increment_mb": 1,
-        "proxy_minimum_mb": 1,
-        "note": "'Browser time is billed by the minute and proxy bandwidth by the MB, rounded, with a one-minute and one-MB minimum per session' (docs.browserbase.com/account/billing/plans, 2026-11-02)."
+        "increment_s": 0,
+        "minimum_s": 0,
+        "note": "'Browser time is billed per millisecond' and 'Browserbase bills proxy bandwidth per byte' (docs.browserbase.com/account/billing/plans, 2026-12-10). Until at least 2026-11-18 the same page said browser time was billed by the minute and proxy by the MB, each with a one-minute or one-MB minimum per session."
       },
       "plans": [
         {
@@ -191,7 +189,7 @@
       "track2_allocation": {
         "source": "https://docs.browserbase.com/introduction/pricing",
         "confidence": "exact",
-        "last_verified": "2026-08-03",
+        "last_verified": "2026-12-10",
         "unit": "agent_runs",
         "units_per_task_trial": 1,
         "included_monthly": {
@@ -199,19 +197,19 @@
           "Developer": 15,
           "Startup": 50
         },
-        "overage": "not disclosed",
-        "note": "Agents API bills by agent runs per month, bundled with the plan on top of the normal browser-hour rate. One Track 2 task-trial is exactly one agent run. Overage pricing is not published, so exceeding the allocation may be a hard block (like this plan's browser-hour allocation, which blocks past its limit) rather than a bill — treat a projected breach as blocking, not chargeable."
+        "overage": "token costs",
+        "note": "Agents API bills by agent runs per month, bundled with the plan on top of the normal browser-hour rate. One Track 2 task-trial is exactly one agent run. Past the allocation the plans table now lists the overage as 'Token costs' (browserbase.com/pricing: pay per token through Model Gateway), with no per-run price, so a projected breach can't be priced from this entry."
       }
     },
     "hyperbrowser": {
       "source": "https://www.hyperbrowser.ai/pricing",
       "confidence": "exact",
-      "last_verified": "2026-11-18",
+      "last_verified": "2026-12-10",
       "billing_model": "Credits. 1 credit = $0.001 (1,000 credits = $1.00). Browser Usage: 100 credits/hour ($0.10/hour). Proxy Data Usage: 10,000 credits/GB ($10/GB).",
       "session_billing": {
         "increment_s": 1,
         "minimum_s": 0,
-        "note": "No rounding or per-session minimum published for browser usage (100 credits/hour); priced per second."
+        "note": "Browser time is 'measured in milliseconds and charged proportionally', with no rounding and no minimum billable duration (hyperbrowser.ai/docs/pricing, 2026-12-10). Priced here in whole seconds rounded up, which adds under one second's cost per session."
       },
       "plans": [
         {
@@ -247,7 +245,7 @@
           "note": "custom; 1,000+ concurrent sessions (hyperbrowser.ai/pricing, 2026-11-02)"
         }
       ],
-      "plans_note": "Tier names and limits confirmed 2026-08-09 from hyperbrowser.ai/pricing (the page is JavaScript-rendered, so it was read in a browser rather than fetched). The $30/mo, 25-concurrent tier is the Startup plan.",
+      "plans_note": "Tier names and limits read from hyperbrowser.ai/pricing and hyperbrowser.ai/docs/pricing (2026-12-10). The 100 credits/hour rate is the `small` (4 GiB) browser the benchmark uses; `medium` and `large` cost 2x and 4x and need a paid plan.",
       "assumed_plan": "Startup",
       "rate_usd_per_hour": 0.1,
       "stealth": {
@@ -266,7 +264,7 @@
     "steel": {
       "source": "https://steel.dev/docs/platform/pricing",
       "confidence": "exact",
-      "last_verified": "2026-11-18",
+      "last_verified": "2026-12-10",
       "billing_model": "Per-hour, billed per second, rounded up to the next whole second (per-minute rounding until the docs changed by 2026-11-12). Launch: $0 + usage, $30 one-time credits (90-day). Scale: $250/mo + usage, $100/mo recurring credits. Enterprise: custom.",
       "session_billing": {
         "increment_s": 1,
@@ -315,7 +313,7 @@
       },
       "stealth": {
         "full_tier_gate": "Launch (requires $10 paid-balance verification deposit)",
-        "full_tier_gate_note": "Base browser-hour usage against Launch's free credits does NOT require the $10 deposit — only proxy/CAPTCHA access does. Deposit goes toward usage, not a separate fee. Free credits don't count toward the $10.",
+        "full_tier_gate_note": "Base browser-hour usage against Launch's free credits does NOT require verification. Proxy and CAPTCHA access on Launch needs at least $10 of paid credits added, which 'is not a fee' and goes toward usage; free credits don't count toward it. Steel's browser-tools price ($5/1k) applies only to /scrape; /screenshot and /pdf bill as browser time and proxy bandwidth.",
         "vendor_max_gate": "Enterprise",
         "vendor_max_gate_note": "Updated 2026-11-02: the plan-level 'Stealth browser' feature is now listed as Enterprise-only ('-' on both Launch and Scale). This benchmark's `full` tier (useProxy+solveCaptcha) is NOT Steel's maximum stealth capability.",
         "proxy": {
@@ -335,7 +333,7 @@
     "anchorbrowser": {
       "source": "https://docs.anchorbrowser.io/pricing",
       "confidence": "exact",
-      "last_verified": "2026-11-18",
+      "last_verified": "2026-12-10",
       "billing_model": "Per-browser-hour + per-browser-creation flat fee, billed to the nearest minute. Proxy billed by GB.",
       "session_billing": {
         "increment_s": 60,
@@ -369,7 +367,8 @@
           "overage_usd_per_credit": 1.0,
           "max_concurrent": 50,
           "captcha_bypass": true,
-          "full_stealth_solution": false
+          "full_stealth_solution": false,
+          "note": "anchorbrowser.io/pricing says up to 50 concurrent browsers; docs.anchorbrowser.io/pricing says up to 30 (both 2026-12-10). 50 is kept from the pricing page."
         },
         {
           "name": "Growth",
@@ -406,7 +405,7 @@
     "kernel": {
       "source": "https://www.kernel.sh/docs/info/pricing",
       "confidence": "exact",
-      "last_verified": "2026-11-18",
+      "last_verified": "2026-12-10",
       "billing_model": "Per-second, by browser type. No idle-time charges (Standby Mode); idle pooled browsers incur no disk charges. providers/kernel.ts launches headless browsers from 2026-11-03 (`browser_type`), and every run is priced at the headless rate, including October 2026, whose sessions ran headful (the SDK's default before the switch) and billed at $0.48/hour. Kernel bills headful at 8 GB-seconds and headless at 1 GB-second per second ($0.0000166667 per GB-second).",
       "session_billing": {
         "increment_s": 1,
@@ -429,7 +428,7 @@
       "browser_type": "headless",
       "plans": [
         {
-          "name": "Developer",
+          "name": "Free",
           "monthly_usd": 0,
           "note": "free + usage",
           "included_credits_usd_monthly": 5,
@@ -470,19 +469,19 @@
       "assumed_plan": "Hobbyist",
       "stealth": {
         "full_tier_gate": null,
-        "full_tier_gate_note": "'Managed stealth mode' is included (free, no surcharge) on EVERY plan including Developer/free — the only outlier among all 6 providers where `full` costs exactly the same as `none`.",
+        "full_tier_gate_note": "Stealth mode (CAPTCHA solver and a Kernel-managed residential proxy) is included on every plan, Free included, so `full` costs the same per second as `none`.",
         "vendor_max_gate": null,
         "proxy": {
           "usd_per_gb": 0,
-          "note": "\"You're never charged for proxies.\" Only CONFIGURABLE/BYO proxy is gated (Start-Up, $200/mo+usage) — the default managed stealth proxy is free on every tier."
+          "note": "Kernel no longer says it never charges for proxies. Its pricing FAQ (kernel.sh/pricing, 2026-12-10) says Hobbyist includes 5 GB and Start-Up 20 GB of free proxies, the Free plan's stealth mode attaches a managed residential proxy, and enterprise proxy pricing is set by order form. No per-GB rate past the included allowance is published, so this stays 0: the benchmark's proxy traffic is far below 5 GB a month."
         }
       }
     },
     "notte": {
       "source": "https://notte.cc/pricing",
       "confidence": "exact",
-      "last_verified": "2026-11-18",
-      "billing_model": "Per-hour, flat rate across all plans: browser sessions $0.01/hour (cut from $0.05 by 2026-11-02; $0.05/hour now applies to 'browser functions', which Track 1 doesn't use). LLM tokens pass through at cost (no markup) — not relevant to Track 1, which never invokes an LLM.",
+      "last_verified": "2026-12-10",
+      "billing_model": "Per-hour, flat rate across all plans: browser sessions $0.01/hour (cut from $0.05 by 2026-11-02; $0.05/hour now applies to 'browser functions', which Track 1 doesn't use). LLM tokens are billed at provider cost plus a plan markup (notte.cc/pricing, 2026-12-10; previously at cost) — not relevant to Track 1, which never invokes an LLM.",
       "session_billing": {
         "increment_s": 60,
         "minimum_s": 60,
@@ -524,7 +523,7 @@
       "assumed_plan": "Developer",
       "stealth": {
         "full_tier_gate": null,
-        "full_tier_gate_note": "UNIQUE among all 7 providers: stealth (fingerprint masking, WebDriver-detection prevention, canvas/WebGL randomization, CDP hiding) is on by default for every session, every plan including Free, with NO flag to disable it. There is no true zero-stealth baseline to measure — `none` and `full` differ only in the proxy add-on, not in stealth itself.",
+        "full_tier_gate_note": "Stealth (fingerprint masking, WebDriver-detection prevention, canvas/WebGL randomization, CDP hiding) is on by default for every session, every plan including Free, with NO flag to disable it. There is no true zero-stealth baseline to measure — `none` and `full` differ only in the proxy add-on, not in stealth itself.",
         "vendor_max_gate": null,
         "proxy": {
           "usd_per_gb": 10,
@@ -536,7 +535,7 @@
     "browserusecloud": {
       "source": "https://browser-use.com/pricing",
       "confidence": "exact",
-      "last_verified": "2026-11-18",
+      "last_verified": "2026-12-10",
       "billing_model": "Pay as you go (subscriptions discontinued by 2026-11-02): prepaid credits that never expire. Browsers $0.06/hour (raised from $0.02 by 2026-11-18), rounded up to whole minutes with a 1-minute minimum; residential proxy $5/GB (on by default); direct or BYO-proxy traffic $0.20/GB. Concurrency unlocks by cumulative amount paid per project ($0 -> 10, $100 -> 50, $1,000 -> 250, $5,000 -> 500, $25,000 -> 1,000) and never goes down. Top-ups are usage credits, not a fee, so these tiers carry monthly_usd 0.",
       "session_billing": {
         "increment_s": 60,
@@ -592,19 +591,23 @@
       "assumed_plan": "Dev (legacy)",
       "stealth": {
         "full_tier_gate": null,
-        "full_tier_gate_note": "`none` and `full` are distinguishable: the browser-use-sdk v2 CreateBrowserSessionRequest type documents `proxyCountryCode: null` as disabling the residential proxy (default `\"us\"`, proxy on), and providers/browserusecloud.ts sends that for `none`. Anti-fingerprinting itself may still be always-on per browser-use.com's docs; only the proxy toggle is confirmed from the API schema.",
+        "full_tier_gate_note": "`none` and `full` are distinguishable. For `none`, providers/browserusecloud.ts sends `proxyCountryCode: null` to POST /api/v4/browsers, which disables the residential proxy (default `\"us\"`, proxy on), and then turns CAPTCHA solving off with Browser Use's browser-level CDP command `BrowserUse.setCaptchaSolverEnabled`. Browser Use's settings docs list `solveCaptchas` (default true) but don't document the CDP command. Anti-fingerprinting itself may still be always-on per browser-use.com's docs.",
         "vendor_max_gate": null,
         "proxy": {
           "usd_per_gb": 5,
           "egress_usd_per_gb_without_proxy": 0.2
+        },
+        "captcha_solving": {
+          "included": true,
+          "note": "browser-use.com/pricing lists 'Stealth + CAPTCHA' as included, with no per-solve charge (2026-12-10)."
         }
       }
     },
     "driver": {
       "source": "https://driver.dev/pricing",
       "confidence": "exact",
-      "last_verified": "2026-11-18",
-      "billing_model": "Bandwidth only: $5 per GB a session moves, with no charge for browser time. Each plan's fee comes back as credits: Start $0 ($5 in credits, up to 1 GB, 5 concurrent), Grow $49/month ($49 in credits, up to 10 GB, 30 concurrent), Scale $129/month ($129 in credits, up to 26 GB, 100 concurrent). docs.driver.dev/docs/account/billing (2026-11-03) lists different terms at the same prices (Free, Advanced and Scale with 1, 10 and 50 GB, or $5, $50 and $250 in credits); this entry follows the public pricing page.",
+      "last_verified": "2026-12-10",
+      "billing_model": "Bandwidth only: $5 per GB a session moves, with no charge for browser time. Each plan's fee comes back as credits: Start $0 ($5 in credits, up to 1 GB, 5 concurrent), Grow $49/month ($49 in credits, up to 10 GB, 30 concurrent), Scale $129/month ($129 in credits, up to 26 GB, 100 concurrent). docs.driver.dev/docs/account/billing (2026-12-10) now lists the same prices, credits and allowances under the names Free, Advanced and Scale.",
       "session_billing": {
         "increment_s": 1,
         "minimum_s": 0,
@@ -650,15 +653,15 @@
         },
         "captcha_solving": {
           "included": true,
-          "note": "captchaSolver is a session flag with no separate charge."
+          "note": "captchaSolver is a session flag with no separate charge; the pricing page lists 'CAPTCHA handling: Included' on every plan."
         }
       }
     },
     "firecrawl": {
       "source": "https://www.firecrawl.dev/pricing",
       "confidence": "partial",
-      "last_verified": "2026-11-18",
-      "billing_model": "Monthly credit pool. Agent (POST /v2/agent) is in preview with 5 free daily runs and 'dynamic pricing' (firecrawl.dev/pricing, 2026-11-18); the credits one call consumes are still not published, so neither cost per task nor allocation headroom can be projected.",
+      "last_verified": "2026-12-10",
+      "billing_model": "Monthly credit pool. Agent (POST /v2/agent) is in preview with 5 free daily runs, then 'dynamic pricing in credits based on agent tokens' (firecrawl.dev/pricing, 2026-12-10); the credits one call consumes are still not published, so neither cost per task nor allocation headroom can be projected.",
       "plans": [
         {
           "name": "Free",
