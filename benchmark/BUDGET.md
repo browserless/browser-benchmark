@@ -42,7 +42,8 @@ that limit records account errors, not measurements, so check these balances bef
   credit or move the account to Startup ($100/month), and confirm the remaining balance in Notte's console.
 - **Steel:** Launch has no monthly fee and comes with $30 of one-time credit that expires after 90 days; after
   that, sessions draw on a funded balance and are refused with "Add funds to continue" when it is empty.
-  Proxy and CAPTCHA access on Launch also needs at least $10 of paid credit. All three September 2026 runs
+  Proxy and CAPTCHA access on Launch also needs a one-time verification: once $10 of paid credit has been
+  added, those features stay on even after it is spent. All three September 2026 runs
   lost Steel rows to an empty balance. Fund the balance before a run.
 - **Browser Use Cloud:** usage comes from prepaid credit, and sessions are refused with HTTP 402 once the
   balance reaches $0.00, as happened in a September 2026 run. Its residential proxy costs $5/GB, so the
