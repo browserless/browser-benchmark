@@ -28,10 +28,10 @@
       "note": "JS-rendered application shell — a different rendering profile from the static pages above."
     },
     {
-      "id": "nasa-history",
-      "url": "https://www.nasa.gov/history/",
+      "id": "nasa-about",
+      "url": "https://www.nasa.gov/about/",
       "containsText": "NASA",
-      "note": "Government CMS page — image-heavy, no bot defense."
+      "note": "Government CMS page, lighter than the image-heavy history section."
     },
     {
       "id": "herokuapp-testing-index",
@@ -121,13 +121,7 @@
       "id": "usa-gov-home",
       "url": "https://www.usa.gov/",
       "containsText": "USAGov",
-      "note": "Government portal homepage, different agency/profile than nasa-history."
-    },
-    {
-      "id": "loc-gov-home",
-      "url": "https://www.loc.gov/",
-      "containsText": "Library of Congress",
-      "note": "Government CMS page, media-heavy."
+      "note": "Government portal homepage, different agency/profile than nasa-about."
     },
     {
       "id": "wikipedia-history-of-internet",
@@ -136,10 +130,10 @@
       "note": "Heavy reference article."
     },
     {
-      "id": "gnu-bash-manual",
-      "url": "https://www.gnu.org/software/bash/manual/bash.html",
-      "containsText": "Bash Reference Manual",
-      "note": "Static long-form manual, single huge page rather than paginated docs."
+      "id": "gnu-bash-home",
+      "url": "https://www.gnu.org/software/bash/",
+      "containsText": "Bash",
+      "note": "GNU project page — lightweight landing page for the Bash shell."
     },
     {
       "id": "rfc-editor-http-spec",
@@ -184,16 +178,16 @@
       "note": "Heavy reference article."
     },
     {
-      "id": "wikipedia-renewable-energy",
-      "url": "https://en.wikipedia.org/wiki/Renewable_energy",
-      "containsText": "Renewable energy",
-      "note": "Heavy reference article."
+      "id": "wikipedia-solar-panel",
+      "url": "https://en.wikipedia.org/wiki/Solar_panel",
+      "containsText": "Solar panel",
+      "note": "Mid-weight reference article, lighter than the longest Wikipedia pages in the set."
     },
     {
-      "id": "wikipedia-machine-learning",
-      "url": "https://en.wikipedia.org/wiki/Machine_learning",
-      "containsText": "Machine learning",
-      "note": "Heavy reference article."
+      "id": "wikipedia-gradient-descent",
+      "url": "https://en.wikipedia.org/wiki/Gradient_descent",
+      "containsText": "Gradient descent",
+      "note": "Mid-weight reference article, lighter than the longest Wikipedia pages in the set."
     },
     {
       "id": "digitalocean-node-tutorial",

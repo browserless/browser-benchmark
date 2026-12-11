@@ -58,7 +58,7 @@ test('browserless setup defaults to the existing SFO endpoint when no override i
   }
 });
 
-test('browserless full-stealth uses BROWSERLESS_WS_ENDPOINT with a sticky proxy for BrowserQL', async () => {
+test('browserless full-stealth uses BROWSERLESS_WS_ENDPOINT for BrowserQL', async () => {
   const originalEndpoint = process.env.BROWSERLESS_WS_ENDPOINT;
   const originalConnect = Browserless.connect;
   process.env.BROWSERLESS_WS_ENDPOINT = 'wss://production-ams.browserless.io/';
@@ -81,7 +81,7 @@ test('browserless full-stealth uses BROWSERLESS_WS_ENDPOINT with a sticky proxy 
     const { browserless } = await import('../../providers/browserless.js');
     const result = await browserless.runIteration!({ stealth: 'full', target: TARGET });
     assert.match(connectedEndpoint!, /^wss:\/\/production-ams\.browserless\.io\/stealth\/bql\?/);
-    assert.equal(new URL(connectedEndpoint!).searchParams.get('proxySticky'), 'true');
+    assert.equal(new URL(connectedEndpoint!).searchParams.has('proxySticky'), false);
     assert.equal(result.navigationModel, 'client');
   } finally {
     Browserless.connect = originalConnect;
