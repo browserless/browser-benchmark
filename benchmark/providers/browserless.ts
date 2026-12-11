@@ -20,9 +20,8 @@ const API_KEY = process.env.BROWSERLESS_API_KEY;
 // blockAds/blockConsentModals prevent cookie banners from failing containsText and misreading as `blocked`.
 // Proxy set via connect-level params, not BAP's typed page.proxy() mutation — that call demonstrably
 // doesn't take effect in time for solve() (observed failure on a real datadome target).
-// Sticky keeps the page and CAPTCHA solver on the same exit IP; each iteration still creates a fresh session.
 const STEALTH_CONNECTION_PARAMS =
-  'humanlike=true&blockAds=true&blockConsentModals=true&proxy=residential&proxyCountry=US&proxySticky=true';
+  'humanlike=true&blockAds=true&blockConsentModals=true&proxy=residential&proxyCountry=US';
 
 // Per-operation RPC timeout, the BAP equivalent of the puppeteer-core protocolTimeout every CDP provider gets.
 // The dial gets the same bound: a BrowserQL endpoint under load can hold the upgrade open while it queues,

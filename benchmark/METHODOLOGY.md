@@ -53,7 +53,9 @@ The protected set contains real pages behind seven bot-defense families. Coverag
 For most providers, a Track 1 iteration performs this sequence:
 
 1. Request a new provider session using the selected stealth configuration.
-2. Connect with Puppeteer and open a new page.
+2. Connect with Puppeteer and use the session's own first tab (a new one only if the session opened none). The
+   runner applies no viewport emulation: each page keeps the window size its provider chose, as the providers'
+   own connection guides do, since an emulated viewport smaller than the window is a documented bot signal.
 3. Record `sessionReadyMs` once the page is usable.
 4. Navigate to the target and record `navigationMs` at `domcontentloaded`.
 5. Poll the rendered page for the target's required `containsText` assertion.

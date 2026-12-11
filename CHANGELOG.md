@@ -5,6 +5,14 @@ source for ordinary implementation changes that do not affect how results are pr
 
 ## Unreleased
 
+- Track 1 corpus: fixes from the 2026-12 test run, where six targets failed on missing content. easycosmetic.nl dropped
+  the ™ from its heading, and Funjet's checked heading was a monthly sale banner, so both get new content checks
+  (Funjet now checks the page title). Canada Goose moved its store to Shopify behind Cloudflare and no longer uses
+  Kasada, so `canadagoose-product` is quarantined on manual review; Apple Vacations, a Kasada candidate checked in a
+  real browser, is promoted to keep Kasada at five eligible targets. Citilink (`crawlora-perimeterx-8ffa3c69eb`) is
+  quarantined because it blocks visitors outside Indonesia, and no runner exits there: providers use US proxies, and
+  Driver's EU West runner uses Netherlands sessions. Earlier months' results on these targets were scored against the
+  old checks.
 - Pricing: `pricing.json` re-verified against every provider's pricing page on 2026-12-10. Browserbase now bills
   browser time per millisecond and proxy bandwidth per byte, with no per-session minimum, so its sessions are no
   longer priced as at least one minute and one MB; every Browserbase run is priced at the new billing. Kernel no
@@ -13,6 +21,26 @@ source for ordinary implementation changes that do not affect how results are pr
   markup (Track 1 uses none), and Anchor Browser's two pricing pages disagree on Team concurrency (50 or 30).
   Browser Use Cloud's entry records that CAPTCHA solving is included at no extra charge and that its `none` tier
   turns the solver off. Every other rate is unchanged.
+- Track 1: the Browserless bandwidth listener no longer attaches Puppeteer to the live session. It now opens a bare
+  CDP connection that enables only the `Network` domain on the page and sums `Network.loadingFinished` bytes as
+  before. Puppeteer's page setup was visible to bot defenses: with it attached, solved challenges on some targets
+  never released the page, so earlier Browserless full-stealth rows can understate its success rate.
+- Track 1: the shared CDP path no longer emulates an 800x600 viewport and no longer opens a fresh tab. Pages keep
+  each provider's own window size and the session's first tab, as the providers' connection guides recommend;
+  several providers document the emulated viewport and blank tab as detectable. Every CDP provider's results can
+  shift, so rows before this change are not directly comparable with later ones.
+- Track 1: `none` is now a real no-stealth baseline for Notte and Browserbase. Both solve CAPTCHAs by default, and
+  Notte also routes through its residential proxy by default, so their `none` rows had stealth features on. Notte's
+  `none` now sets `proxies: false` and `solve_captchas: false`; Browserbase's sets `solveCaptchas: false`.
+- Track 1: Kernel's full tier uses `captcha_solver` and `proxy: { mode: 'default' }` in place of the deprecated
+  `stealth: true`, which Kernel's SDK documents as the same setting. Its stealth proxy is an ISP pool.
+- Track 1: Browser Use Cloud sessions use its current v4 API. The request and defaults are unchanged from v2.
+- Track 1: Browser Use Cloud's `none` tier now turns CAPTCHA solving off, which Browser Use enables by default, so
+  its `none` rows had a solver on. It sends Browser Use's browser-level CDP command
+  `BrowserUse.setCaptchaSolverEnabled` with `enabled: false` after creating the session, because the create-time
+  `solveCaptchas: false` is rejected for some US projects. The full tier keeps the default solver. The switch's time
+  is left out of session start-up and round-trip timings, since other providers set the same option in their create
+  request. If the switch fails, the session is stopped and the iteration counts as a failure, not a `none` row.
 - Track 2: three providers now get a total cost per task, from their own billing, so the agents page's cost columns
   fill in. Browser Use Cloud reports each session's total (model, browser time and proxy). Firecrawl reports the
   credits each agent job used, priced at its Hobby plan's $0.0038 per credit; its agent is in preview, and the five
