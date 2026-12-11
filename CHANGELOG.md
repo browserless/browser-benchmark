@@ -5,6 +5,14 @@ source for ordinary implementation changes that do not affect how results are pr
 
 ## Unreleased
 
+- Pricing: `pricing.json` re-verified against every provider's pricing page on 2026-12-10. Browserbase now bills
+  browser time per millisecond and proxy bandwidth per byte, with no per-session minimum, so its sessions are no
+  longer priced as at least one minute and one MB; every Browserbase run is priced at the new billing. Kernel no
+  longer says it never charges for proxies: Hobbyist includes 5 GB and Start-Up 20 GB, with no published rate past
+  that, so its proxy stays priced at $0. Kernel's free plan is now named Free, Notte bills LLM tokens with a plan
+  markup (Track 1 uses none), and Anchor Browser's two pricing pages disagree on Team concurrency (50 or 30).
+  Browser Use Cloud's entry records that CAPTCHA solving is included at no extra charge and that its `none` tier
+  turns the solver off. Every other rate is unchanged.
 - Track 2: three providers now get a total cost per task, from their own billing, so the agents page's cost columns
   fill in. Browser Use Cloud reports each session's total (model, browser time and proxy). Firecrawl reports the
   credits each agent job used, priced at its Hobby plan's $0.0038 per credit; its agent is in preview, and the five

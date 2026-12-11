@@ -34,12 +34,14 @@ that limit records account errors, not measurements, so check these balances bef
 - **Notte:** the Developer plan includes $20 of credit a month, shared by browser time and proxy traffic, and
   refuses new sessions with HTTP 401 "Pro plan limit exceeded" once it is spent. Browser time is negligible
   ($0.01/hour); residential proxy traffic at $10/GB is what uses the credit. In October 2026, proxy use reached
-  $19.78 of the $20, and that error took out nearly all of Notte's full-stealth rows in all three regions; every
-  run since September 2026 has hit it. The `none` tier now turns Notte's proxy off, so only the `full` tier
-  spends proxy credit. A full-stealth pass on the protected targets is about 490 sessions per region. At the
-  bandwidth other providers measure on those targets, that is roughly $8 of proxy per region and about $24
-  across three regions, which is more than the monthly credit. Before a multi-region run, top up Notte's
-  credit or move the account to Startup ($100/month), and confirm the remaining balance in Notte's console.
+  $19.78 of the $20. That error hit 62 of Notte's 70 full-stealth rows in US West, the only October region
+  with full-stealth rows, and all 68 of its baseline rows in US East and EU West, whose `none` sessions then
+  still went through Notte's proxy. Every run since September 2026 has hit it. The `none` tier now turns
+  Notte's proxy off, so only the `full` tier spends proxy credit. A full-stealth pass on the protected targets
+  is about 490 sessions per region. At the bandwidth other providers measure on those targets, that is roughly
+  $8 of proxy per region and about $24 across three regions, which is more than the monthly credit. Before a
+  multi-region run, top up Notte's credit or move the account to Startup ($100/month), and confirm the
+  remaining balance in Notte's console.
 - **Steel:** Launch has no monthly fee and comes with $30 of one-time credit that expires after 90 days; after
   that, sessions draw on a funded balance and are refused with "Add funds to continue" when it is empty.
   Proxy and CAPTCHA access on Launch also needs a one-time verification: once $10 of paid credit has been
