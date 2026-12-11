@@ -70,6 +70,14 @@ evidence for another person to reproduce the claim.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development and review requirements, [SECURITY.md](SECURITY.md) for
 private vulnerability reporting, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for participation expectations.
 
+## Related benchmarks
+
+Part of the Browserless benchmarks:
+
+- [benchmarks](https://github.com/browserless/benchmarks): provider performance benchmarks referenced in our blog posts
+- [stealth-bench-v2](https://github.com/browserless/stealth-bench-v2): Browser Use's Stealth Bench V2, rerun against Browserless
+- [stealth-browser-fingerprint-benchmark](https://github.com/browserless/stealth-browser-fingerprint-benchmark): the ScrapeOps fingerprint benchmark, rerun against Browserless
+
 ## License
 
 Source code is available under the [MIT License](LICENSE). Benchmark inputs, raw measurements, third-party
