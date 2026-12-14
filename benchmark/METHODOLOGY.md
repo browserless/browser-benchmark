@@ -53,14 +53,16 @@ The protected set contains real pages behind seven bot-defense families. Coverag
 For most providers, a Track 1 iteration performs this sequence:
 
 1. Request a new provider session using the selected stealth configuration.
-2. Connect with Puppeteer and open a new page.
+2. Connect with Puppeteer and use the session's own first tab (a new one only if the session opened none). The
+   runner applies no viewport emulation: each page keeps the window size its provider chose, as the providers'
+   own connection guides do, since an emulated viewport smaller than the window is a documented bot signal.
 3. Record `sessionReadyMs` once the page is usable.
 4. Navigate to the target and record `navigationMs` at `domcontentloaded`.
 5. Poll the rendered page for the target's required `containsText` assertion.
 6. Close the browser connection and provider session.
 7. Record the full wall-clock round trip, including cleanup.
 
-The content assertion is the success signal, not the HTTP status. Bot challenges frequently return HTTP 200, so a resolved navigation can still be a blocked result. Client-rendered pages also need time after `domcontentloaded`; the runner polls for the tier's content window rather than checking the DOM once.
+The content assertion is the success signal, not a successful HTTP status alone. Bot challenges frequently return HTTP 200, so a resolved navigation can still be a blocked result. Client-rendered pages also need time after `domcontentloaded`; the runner polls for the tier's content window rather than checking the DOM once. A target response of HTTP 429 or 5xx is classified immediately as an infrastructure failure instead of being mislabeled as a content block; the diagnostic records its status, final URL, and page title.
 
 Every provider in a stealth tier gets the same two deadlines: a navigation deadline to reach `domcontentloaded`, then a content window.
 

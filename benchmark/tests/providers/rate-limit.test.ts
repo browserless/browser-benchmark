@@ -8,11 +8,16 @@ import type { Provider } from '../../providers/types.js';
 
 const TARGET = { id: 'fixture', url: 'https://example.test', containsText: 'Example' };
 
-function mockBrowser(t: TestContext, connect: () => void = () => {}) {
+function mockBrowser(t: TestContext, connect: () => void = () => {}, navigationStatus?: number) {
   const page = {
     createCDPSession: async () => ({ send: async () => {}, on: () => {} }),
-    goto: async () => {},
+    goto: async () =>
+      navigationStatus === undefined
+        ? undefined
+        : { status: () => navigationStatus, url: () => 'https://example.test/rate-limited' },
     evaluate: async () => '<p>Example</p>',
+    url: () => 'https://example.test/rate-limited',
+    title: async () => 'Too Many Requests',
   };
   return t.mock.method(puppeteer, 'connect', async () => {
     connect();
@@ -91,4 +96,14 @@ test('a 429 on teardown is retried so the session does not keep billing', async 
   );
   assert.equal(result.failed, false);
   assert.equal(teardowns, 2);
+});
+
+test('a target HTTP 429 is an infrastructure failure, not a content block', async (t) => {
+  mockBrowser(t, () => {}, 429);
+  const result = await runSingleIteration(provider(), { stealth: 'none', target: TARGET });
+  assert.equal(result.failed, true);
+  assert.equal(result.blocked, false);
+  assert.match(result.errorMessage!, /target navigation returned HTTP 429/);
+  assert.match(result.errorMessage!, /final URL https:\/\/example\.test\/rate-limited/);
+  assert.match(result.errorMessage!, /title "Too Many Requests"/);
 });

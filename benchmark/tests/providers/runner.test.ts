@@ -8,6 +8,7 @@ import {
   STEALTH_DEADLINES,
   PROTOCOL_TIMEOUT_MS,
   hasContent,
+  isInfrastructureHttpStatus,
   waitForContent,
   spansMultipleNavigationModels,
   withTimeout,
@@ -198,6 +199,15 @@ test('STEALTH_DEADLINES: full stealth gets the longer navigation and solve windo
   assert.deepEqual(STEALTH_DEADLINES.full, { navigationMs: 60_000, contentMs: 120_000 });
   // A shorter protocolTimeout would cut off page.goto() before its own deadline.
   assert.ok(PROTOCOL_TIMEOUT_MS > STEALTH_DEADLINES.full.navigationMs);
+});
+
+test('target HTTP throttling and server errors are infrastructure failures', () => {
+  assert.equal(isInfrastructureHttpStatus(429), true);
+  assert.equal(isInfrastructureHttpStatus(500), true);
+  assert.equal(isInfrastructureHttpStatus(503), true);
+  assert.equal(isInfrastructureHttpStatus(403), false);
+  assert.equal(isInfrastructureHttpStatus(404), false);
+  assert.equal(isInfrastructureHttpStatus(200), false);
 });
 
 test('proxyCostUnknown: full-tier cost is unknown when proxy bytes were not measured', () => {

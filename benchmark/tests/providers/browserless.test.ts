@@ -58,7 +58,7 @@ test('browserless setup defaults to the existing SFO endpoint when no override i
   }
 });
 
-test('browserless full-stealth uses BROWSERLESS_WS_ENDPOINT with a sticky proxy for BrowserQL', async () => {
+test('browserless full-stealth uses BROWSERLESS_WS_ENDPOINT for BrowserQL', async () => {
   const originalEndpoint = process.env.BROWSERLESS_WS_ENDPOINT;
   const originalConnect = Browserless.connect;
   process.env.BROWSERLESS_WS_ENDPOINT = 'wss://production-ams.browserless.io/';
@@ -81,7 +81,7 @@ test('browserless full-stealth uses BROWSERLESS_WS_ENDPOINT with a sticky proxy 
     const { browserless } = await import('../../providers/browserless.js');
     const result = await browserless.runIteration!({ stealth: 'full', target: TARGET });
     assert.match(connectedEndpoint!, /^wss:\/\/production-ams\.browserless\.io\/stealth\/bql\?/);
-    assert.equal(new URL(connectedEndpoint!).searchParams.get('proxySticky'), 'true');
+    assert.equal(new URL(connectedEndpoint!).searchParams.has('proxySticky'), false);
     assert.equal(result.navigationModel, 'client');
   } finally {
     Browserless.connect = originalConnect;
@@ -234,6 +234,27 @@ test('Browserless treats a navigation timeout as a failure, like every other pro
       assert.equal(result.blocked, false);
       assert.equal(result.captchaSolved, undefined);
       assert.equal(result.errorMessage, NAVIGATION_TIMEOUT);
+      assert.deepEqual(calls, ['browser.close']);
+    },
+  );
+});
+
+test('Browserless full-stealth classifies a target HTTP 429 as an infrastructure failure', async () => {
+  await withMockPage(
+    {
+      goto: async () => ({
+        status: 429,
+        url: 'https://example.test/rate-limited',
+      }),
+      title: async () => 'Too Many Requests',
+    },
+    (result, calls) => {
+      assert.equal(result.failed, true);
+      assert.equal(result.blocked, false);
+      assert.equal(result.captchaSolved, undefined);
+      assert.match(result.errorMessage!, /target navigation returned HTTP 429/);
+      assert.match(result.errorMessage!, /final URL https:\/\/example\.test\/rate-limited/);
+      assert.match(result.errorMessage!, /title "Too Many Requests"/);
       assert.deepEqual(calls, ['browser.close']);
     },
   );
