@@ -69,6 +69,52 @@ export function hasContent(html: string, containsText: string): boolean {
   return hasDocumentContent(html, containsText);
 }
 
+/** Target-side throttling and server errors are infrastructure failures, not evidence of an antibot block. */
+export function isInfrastructureHttpStatus(status: number): boolean {
+  return status === 429 || status >= 500;
+}
+
+function compactDiagnosticValue(value: string, maxLength = 240): string {
+  const compact = value.replace(/\s+/gu, ' ').trim();
+  return compact.length > maxLength ? `${compact.slice(0, maxLength - 1)}…` : compact;
+}
+
+export async function navigationDiagnostic(
+  page: { url: () => string | Promise<string>; title: () => Promise<string> },
+  status: number | undefined,
+  knownFinalUrl?: string,
+): Promise<string> {
+  let finalUrl = knownFinalUrl ? compactDiagnosticValue(knownFinalUrl) : '';
+  if (!finalUrl) {
+    try {
+      finalUrl = compactDiagnosticValue(
+        await withTimeout(
+          Promise.resolve(page.url()),
+          CONTENT_CALL_TIMEOUT_MS,
+          `page URL exceeded ${CONTENT_CALL_TIMEOUT_MS}ms`,
+        ),
+      );
+    } catch {
+      // A missing diagnostic is preferable to changing the navigation outcome.
+    }
+  }
+  let title = '';
+  try {
+    title = compactDiagnosticValue(
+      await withTimeout(page.title(), CONTENT_CALL_TIMEOUT_MS, `page title exceeded ${CONTENT_CALL_TIMEOUT_MS}ms`),
+    );
+  } catch {
+    // Diagnostics must never turn an already-classified navigation outcome into a different failure.
+  }
+  return [
+    `HTTP ${status ?? 'status unavailable'}`,
+    finalUrl ? `final URL ${finalUrl}` : null,
+    title ? `title "${title}"` : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
 // Minimal surface of puppeteer's Page needed here, so this is testable without a live browser.
 export interface ContentSource {
   evaluate: (script: string) => Promise<unknown>;
@@ -184,13 +230,24 @@ export async function runSingleIteration(
     // The containsText check below, not goto resolving, decides whether real content was reached.
     const deadlines = STEALTH_DEADLINES[opts.stealth];
     const navigationStart = Date.now();
-    await page.goto(opts.target.url, { waitUntil: 'domcontentloaded', timeout: deadlines.navigationMs });
+    const response = await page.goto(opts.target.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: deadlines.navigationMs,
+    });
     navigationMs = Date.now() - navigationStart;
+    const status = response?.status();
 
-    // Polled, not checked once — domcontentloaded fires before client-rendered content is necessarily in the DOM.
-    if (!(await waitForContent(page, opts.target.containsText, { timeoutMs: deadlines.contentMs }))) {
+    // A target-side throttle or server error is an infrastructure failure. Treating its small error document as
+    // a content block hides the real cause and wastes the whole content window polling text that cannot appear.
+    if (status !== undefined && isInfrastructureHttpStatus(status)) {
+      failed = true;
+      errorMessage = `target navigation returned ${await navigationDiagnostic(page, status)}`;
+    } else if (!(await waitForContent(page, opts.target.containsText, { timeoutMs: deadlines.contentMs }))) {
+      // Polled, not checked once — domcontentloaded fires before client-rendered content is necessarily in the DOM.
       blocked = true;
-      errorMessage = `expected content absent after ${deadlines.contentMs}ms: "${opts.target.containsText}"`;
+      errorMessage =
+        `expected content absent after ${deadlines.contentMs}ms: "${opts.target.containsText}"` +
+        ` (${await navigationDiagnostic(page, status)})`;
     }
 
     // browser.close() closes its pages in finally; cleanup errors are not measurement failures.

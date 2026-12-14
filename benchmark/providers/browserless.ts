@@ -6,6 +6,8 @@ import { retryOnRateLimit } from './_shared.js';
 import type { Provider } from './types.js';
 import {
   runSingleIteration,
+  isInfrastructureHttpStatus,
+  navigationDiagnostic,
   waitForContent,
   withTimeout,
   CLEANUP_TIMEOUT_MS,
@@ -20,9 +22,8 @@ const API_KEY = process.env.BROWSERLESS_API_KEY;
 // blockAds/blockConsentModals prevent cookie banners from failing containsText and misreading as `blocked`.
 // Proxy set via connect-level params, not BAP's typed page.proxy() mutation — that call demonstrably
 // doesn't take effect in time for solve() (observed failure on a real datadome target).
-// Sticky keeps the page and CAPTCHA solver on the same exit IP; each iteration still creates a fresh session.
 const STEALTH_CONNECTION_PARAMS =
-  'humanlike=true&blockAds=true&blockConsentModals=true&proxy=residential&proxyCountry=US&proxySticky=true';
+  'humanlike=true&blockAds=true&blockConsentModals=true&proxy=residential&proxyCountry=US';
 
 // Per-operation RPC timeout, the BAP equivalent of the puppeteer-core protocolTimeout every CDP provider gets.
 // The dial gets the same bound: a BrowserQL endpoint under load can hold the upgrade open while it queues,
@@ -214,8 +215,18 @@ export const browserless: Provider = {
       // domContentLoaded, not load/networkIdle — these targets keep beacons/lazy media in flight for
       // minutes, burning proxy bandwidth for no benefit.
       const navigationStart = Date.now();
-      await page.goto(target.url, { waitUntil: 'domContentLoaded', timeout: NAVIGATION_TIMEOUT_MS });
+      const response = await page.goto(target.url, {
+        waitUntil: 'domContentLoaded',
+        timeout: NAVIGATION_TIMEOUT_MS,
+      });
       navigationMs = Date.now() - navigationStart;
+
+      const status = response?.status ?? undefined;
+      if (status !== undefined && isInfrastructureHttpStatus(status)) {
+        throw new Error(
+          `target navigation returned ${await navigationDiagnostic(page, status, response?.url ?? undefined)}`,
+        );
+      }
 
       // Solving shares the content window other providers' own solvers work inside, rather than getting
       // time of its own. wait:false so a page with no challenge doesn't park on solve's challenge wait.
