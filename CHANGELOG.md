@@ -20,7 +20,9 @@ source for ordinary implementation changes that do not affect how results are pr
   that, so its proxy stays priced at $0. Kernel's free plan is now named Free, Notte bills LLM tokens with a plan
   markup (Track 1 uses none), and Anchor Browser's two pricing pages disagree on Team concurrency (50 or 30).
   Browser Use Cloud's entry records that CAPTCHA solving is included at no extra charge and that its `none` tier
-  turns the solver off. Every other rate is unchanged.
+  turns the solver off. Every other rate is unchanged. Because published results are repriced against the current
+  `pricing.json` at build time, Browserbase's costs drop on every published run's page, and its US West cost per
+  1,000 protected sessions falls from $21.67 to $15.34; each JSONL file keeps its as-run cost.
 - Track 1: the Browserless bandwidth listener no longer attaches Puppeteer to the live session. It now opens a bare
   CDP connection that enables only the `Network` domain on the page and sums `Network.loadingFinished` bytes as
   before. Puppeteer's page setup was visible to bot defenses: with it attached, solved challenges on some targets
