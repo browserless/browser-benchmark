@@ -5,14 +5,10 @@ source for ordinary implementation changes that do not affect how results are pr
 
 ## Unreleased
 
-- Track 1 corpus: fixes from the 2026-12 test run, where six targets failed on missing content. easycosmetic.nl dropped
-  the ™ from its heading, and Funjet's checked heading was a monthly sale banner, so both get new content checks
-  (Funjet now checks the page title). Canada Goose moved its store to Shopify behind Cloudflare and no longer uses
-  Kasada, so `canadagoose-product` is quarantined on manual review; Apple Vacations, a Kasada candidate checked in a
-  real browser, is promoted to keep Kasada at five eligible targets. Citilink (`crawlora-perimeterx-8ffa3c69eb`) is
-  quarantined because it blocks visitors outside Indonesia, and no runner exits there: providers use US proxies, and
-  Driver's EU West runner uses Netherlands sessions. Earlier months' results on these targets were scored against the
-  old checks.
+- Track 1 baseline targets: `loc-gov-home` is removed, and four heavy pages are replaced with lighter ones:
+  `nasa-history` with `nasa-about`, `gnu-bash-manual` with `gnu-bash-home`, `wikipedia-renewable-energy` with
+  `wikipedia-solar-panel`, and `wikipedia-machine-learning` with `wikipedia-gradient-descent`. Baseline latency and
+  bandwidth from before this change are not directly comparable with later runs.
 - Pricing: `pricing.json` re-verified against every provider's pricing page on 2026-12-10. Browserbase now bills
   browser time per millisecond and proxy bandwidth per byte, with no per-session minimum, so its sessions are no
   longer priced as at least one minute and one MB; every Browserbase run is priced at the new billing. Kernel no
