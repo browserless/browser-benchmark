@@ -10,6 +10,7 @@ import {
   sortRows,
   type OtherBenchmark,
 } from '@/lib/other-benchmarks';
+import { pageSocial } from '@/lib/metadata';
 import { SITE_URL } from '@/lib/site';
 
 const PATH = '/other-benchmarks/';
@@ -21,8 +22,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: PATH },
-  openGraph: { title: TITLE, description: DESCRIPTION, type: 'website', url: PATH },
-  twitter: { card: 'summary', title: TITLE, description: DESCRIPTION },
+  ...pageSocial({ title: TITLE, description: DESCRIPTION, path: PATH }),
 };
 
 /** Outside benchmarks, rerun with Browserless where possible, rendered from committed result files. */
@@ -179,7 +179,7 @@ function ProviderCell({ label }: { label: string }) {
       {logo ? (
         <img
           src={`/logos/${logo}.png`}
-          alt=""
+          alt={`${label} logo`}
           width={16}
           height={16}
           loading="lazy"
