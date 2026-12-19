@@ -138,7 +138,7 @@ export function buildMarkdownSummary(
   });
 
   return [
-    `# Automated Browser Benchmark · ${fmtDate(m.timestamp)}`,
+    `# Cloud Browser Benchmark · ${fmtDate(m.timestamp)}`,
     '',
     `An open comparison of browser automation tools, published by Browserless (which is also measured in it).`,
     `Run: benchmark commit ${m.gitSha?.slice(0, 12) ?? 'unknown'}, region ${formatRunnerRegion(m.region)}, Node ${m.nodeVersion}, target sets v${m.targetSetSchemaVersions.baseline}/v${m.targetSetSchemaVersions.protected}, pricing v${m.pricingSchemaVersion} (updated ${m.pricingLastUpdated}).`,

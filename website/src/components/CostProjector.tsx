@@ -200,7 +200,7 @@ export function CostProjector({ summary, targetSet }: { summary: Summary; target
       {custom.length > 0 && (
         <div className="mt-3 rounded-md border border-line bg-sunken px-3 py-2">
           <p className="text-xs font-medium text-ink-2">
-            No published plan at {concurrent} concurrent for this volume — not ranked
+            No published plan at {concurrent} concurrent for this volume, not ranked
           </p>
           <p className="mt-1 text-xs text-ink-3">
             {custom.map((r) => providerName(r.provider)).join(', ')}: no published plan covers {concurrent} concurrent

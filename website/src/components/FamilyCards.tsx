@@ -150,7 +150,7 @@ export function ReliabilityCard({
       descriptor: 'Share of sessions the antibot did not block · Higher is better',
       definitionTitle: 'What bypass rate measures',
       definition:
-        'For each target, the benchmark code records whether the expected page content appeared. bypassRate is reachedContent ÷ n per target — equivalently 1 − blockedRate − failureRate — the bar is the unweighted mean across the filtered targets. Blocked is distinct from failed: a timeout or 503 is an infrastructure failure and is charged to the failure metric, not here.',
+        'For each target, the benchmark code records whether the expected page content appeared. bypassRate is reachedContent ÷ n per target, equivalently 1 − blockedRate − failureRate. The bar is the unweighted mean across the filtered targets. Blocked is distinct from failed: a timeout or 503 is an infrastructure failure and is charged to the failure metric, not here.',
       whyItMatters:
         'If your workload touches protected sites, bypass rate is the ceiling on everything else: a blocked session delivers nothing, regardless of how fast or cheap it was. These browser automation platforms, ranked by reliability, let you compare providers based on the vendors that actually guard your target sites (use the antibot chips), not just the overall mean.',
       notes: [
