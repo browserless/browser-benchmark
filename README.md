@@ -1,6 +1,6 @@
-# Browser Benchmark
+# Cloud Browser Benchmark
 
-Browser Benchmark is an open, reproducible comparison of hosted browser infrastructure and browser-agent
+Cloud Browser Benchmark is an open, reproducible comparison of cloud browser infrastructure and browser-agent
 products. It is maintained by [Browserless](https://www.browserless.io/?utm_source=github&utm_medium=referral&utm_campaign=browser-benchmark&utm_content=intro) and is designed so that target selection, scoring, pricing
 assumptions, raw results, and known limitations can be audited in the same repository.
 
@@ -11,11 +11,46 @@ a conflict of interest. The project addresses it through versioned inputs, provi
 committed raw results, reproducible commands, and a public correction process. Inclusion is not an
 endorsement, and no provider receives a scoring exception.
 
+## Latest published results
+
+These headline figures are computed from the canonical Track 1 release
+[`official_results/track1-2026-10-us-west.jsonl`](official_results/track1-2026-10-us-west.jsonl), the default
+view on [cloudbrowserbenchmark.com](https://cloudbrowserbenchmark.com/). Run date: October 20, 2026
+(`2026-10-20T21:42:08.284Z`). Runner region: US West (`us-west`). Headline metrics use concurrency 1
+(isolated). The run covers 34 baseline targets and 35 protected targets. The protected set covers 7 antibot
+vendors, with 5 targets each: Akamai, AWS WAF, Cloudflare, DataDome, Kasada, PerimeterX/HUMAN, and
+Ticketmaster. Regional measurements are published separately and are not averaged.
+
+| Provider                                                                     | Protected-target bypass rate | Baseline median full round trip | Projected cost per 1,000 standard sessions |
+| ---------------------------------------------------------------------------- | ---------------------------- | ------------------------------- | ------------------------------------------ |
+| [Anchor Browser](https://cloudbrowserbenchmark.com/providers/anchorbrowser/) | 81.0%                        | 4,266 ms                        | $10.94                                     |
+| [Browserbase](https://cloudbrowserbenchmark.com/providers/browserbase/)      | 78.1%                        | 1,604 ms                        | $1.67                                      |
+| [Browserless](https://cloudbrowserbenchmark.com/providers/browserless/)      | 93.7%                        | 1,452 ms                        | $1.40                                      |
+| [Browser Use](https://cloudbrowserbenchmark.com/providers/browserusecloud/)  | 87.9%                        | 2,722 ms                        | $1.15                                      |
+| [Driver](https://cloudbrowserbenchmark.com/providers/driver/)                | 75.9%                        | 7,276 ms                        | $2.81                                      |
+| [Hyperbrowser](https://cloudbrowserbenchmark.com/providers/hyperbrowser/)    | 73.7%                        | 1,615 ms                        | $1.67                                      |
+| [Kernel](https://cloudbrowserbenchmark.com/providers/kernel/)                | 81.9%                        | 2,136 ms                        | $1.00                                      |
+| [Notte](https://cloudbrowserbenchmark.com/providers/notte/)                  | Not benchmarked              | 1,705 ms                        | $0.17                                      |
+| [Steel](https://cloudbrowserbenchmark.com/providers/steel/)                  | 75.9%                        | 3,521 ms                        | $1.33                                      |
+
+Protected-target bypass rate is the mean bypass rate across protected targets at concurrency 1. Baseline
+median full round trip is the median of per-target median full round-trip times on baseline targets at
+concurrency 1. Projected cost per 1,000 standard sessions is the median across baseline targets of the
+duration-derived cost, with each session priced for at least 60 seconds at the provider's published standard
+browser rate and stealth add-ons excluded. No 1,000-session run was performed. Notte's protected-target
+bypass is marked Not benchmarked because account or plan errors dominated that scope, so the website excludes
+it from scoring rather than reporting 0%.
+
+Interactive charts, methodology, and outside comparisons are on
+[cloudbrowserbenchmark.com](https://cloudbrowserbenchmark.com/),
+[About](https://cloudbrowserbenchmark.com/about/), and
+[Other benchmarks](https://cloudbrowserbenchmark.com/other-benchmarks/).
+
 ## Benchmark tracks
 
-- **Track 1 — infrastructure:** connection, navigation, full round-trip latency, concurrency, reliability,
+- **Track 1: infrastructure:** connection, navigation, full round-trip latency, concurrency, reliability,
   anti-bot reach, and estimated cost across hosted browser providers.
-- **Track 2 — agentic:** independently scored browser tasks executed by each provider's hosted agent product.
+- **Track 2: agentic:** independently scored browser tasks executed by each provider's hosted agent product.
 
 Start with the [methodology](benchmark/METHODOLOGY.md), then use the [benchmark operator guide](benchmark/README.md)
 for the complete command and environment reference. Canonical published data lives in
