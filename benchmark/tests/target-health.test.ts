@@ -54,3 +54,26 @@ test('target-health checks report evidence without calling missing text a confir
     await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
   }
 });
+
+test('a target that declares a non-UTF-8 charset is checked against its decoded text', async () => {
+  // '<meta charset="Shift_JIS"><h1>公式通販サイト</h1>' as the bytes a Shift_JIS server sends.
+  const body = Buffer.concat([
+    Buffer.from('<meta charset="Shift_JIS"><h1>', 'latin1'),
+    Buffer.from([0x8c, 0xf6, 0x8e, 0xae, 0x92, 0xca, 0x94, 0xcc, 0x83, 0x54, 0x83, 0x43, 0x83, 0x67]),
+    Buffer.from('</h1>', 'latin1'),
+  ]);
+  const server = createServer((_req, res) => res.writeHead(200, { 'content-type': 'text/html' }).end(body));
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+  try {
+    const health = await checkTargetHealth(
+      { id: 'shift-jis', url: `http://127.0.0.1:${address.port}/`, containsText: '公式通販サイト' },
+      1000,
+    );
+    assert.equal(health.outcome, 'assertion-present');
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+  }
+});

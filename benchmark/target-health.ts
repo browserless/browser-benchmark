@@ -1,3 +1,4 @@
+import { decodeBody } from './corpus/decode-body.js';
 import { hasContent } from './providers/runner.js';
 import type { Target } from './providers/targets.js';
 
@@ -30,7 +31,7 @@ export async function checkTargetHealth(target: Target, timeoutMs = 10_000): Pro
         if (remaining === 0) break; // Leaving the iterator cancels the remaining body.
       }
     }
-    const html = new TextDecoder().decode(Buffer.concat(chunks));
+    const html = decodeBody(Buffer.concat(chunks), response.headers.get('content-type'));
     return { ...result, outcome: hasContent(html, target.containsText) ? 'assertion-present' : 'assertion-unverified' };
   } catch {
     // Fetch errors can include URLs or credentials. Persist only the inconclusive outcome.
