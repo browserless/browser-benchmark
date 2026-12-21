@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { BackToTop } from '@/components/BackToTop';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteNav } from '@/components/SiteNav';
+import { SITE_NAME, pageSocial } from '@/lib/metadata';
 import { SITE_URL } from '@/lib/site';
 import './globals.css';
 
@@ -19,11 +20,16 @@ const fraunces = Fraunces({
   variable: '--font-fraunces',
 });
 
+const SITE_TITLE = 'Cloud Browser Benchmark: Speed, Reliability & Cost';
+const SITE_DESCRIPTION =
+  'Compare automated and cloud browser providers on reliability, anti-bot bypass, speed, concurrency, and cost. Explore reproducible benchmarks with raw data.';
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Cloud Browser Benchmark: Speed, Reliability & Cost',
-  description:
-    'Compare automated and cloud browser providers on reliability, anti-bot bypass, speed, concurrency, and cost. Explore reproducible benchmarks with raw data.',
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  ...pageSocial({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: '/' }),
 };
 
 // Applies the saved theme to <html> before first paint so there is no flash.

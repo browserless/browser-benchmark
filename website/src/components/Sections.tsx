@@ -2,7 +2,7 @@
 
 import { HARNESS_REPO_URL } from '@/config';
 import type { Summary } from '@/lib/aggregate';
-import { antibotName, formatRunnerRegion, providerName } from '@/lib/format';
+import { antibotName, formatRunnerRegion, providerLogoAlt, providerName } from '@/lib/format';
 import { generateFaq, leaderSummaries, type LeaderContext } from '@/lib/leaders';
 import { githubResultFile, monthlyRunHistory } from '@/lib/run-history';
 import { Check, ChevronDown, Copy } from 'lucide-react';
@@ -218,7 +218,7 @@ export function CopyPageButton({
   const [open, setOpen] = useState(false);
 
   const llmPrompt = () =>
-    `Here is the current view of the Automated Browser Benchmark leaderboard (an open comparison of browser automation tools). Help me interpret it, and keep the stated caveats; sample sizes, provisional figures, and not-benchmarked providers; intact in any comparison.\n\n${getMarkdown()}`;
+    `Here is the current view of the Cloud Browser Benchmark leaderboard (an open comparison of browser automation tools). Help me interpret it, and keep the stated caveats; sample sizes, provisional figures, and not-benchmarked providers; intact in any comparison.\n\n${getMarkdown()}`;
 
   return (
     <div className="relative inline-flex text-sm">
@@ -397,6 +397,42 @@ export function FailureExplorer({
         failure (timeout, 5xx), and config/billing error (the provider never really ran) are different facts and are
         never merged.
       </p>
+      <div className="mb-4 overflow-x-auto rounded-lg border border-line">
+        <table className="w-full min-w-[32rem] text-xs">
+          <caption className="sr-only">Failure counts by provider and failure type for the current run</caption>
+          <thead className="bg-sunken text-left text-ink-3">
+            <tr>
+              <th scope="col" className="p-2 font-normal">
+                Provider
+              </th>
+              <th scope="col" className="p-2 font-normal">
+                Blocked by antibot
+              </th>
+              <th scope="col" className="p-2 font-normal">
+                Infrastructure failures
+              </th>
+              <th scope="col" className="p-2 font-normal">
+                Not benchmarked
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {summary.providers.map((p) => {
+              const stats = summary.providerRowStats[p];
+              return (
+                <tr key={p} className="border-t border-line">
+                  <th scope="row" className="p-2 text-left font-normal text-ink">
+                    {providerName(p)}
+                  </th>
+                  <td className="num p-2 text-ink-2">{stats?.blocked ?? 0}</td>
+                  <td className="num p-2 text-ink-2">{stats?.infraFailure ?? 0}</td>
+                  <td className="num p-2 text-ink-2">{stats?.harnessError ?? 0}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <div role="group" aria-label="Failure class" className="flex flex-wrap gap-1">
           {(Object.keys(labels) as (keyof typeof labels)[]).map((k) => (
@@ -426,7 +462,7 @@ export function FailureExplorer({
             provider !== 'all' ? (
               <img
                 src={`/logos/${provider}.png`}
-                alt=""
+                alt={providerLogoAlt(provider)}
                 width={16}
                 height={16}
                 className="logo-mono h-4 w-4 rounded-[3px]"
@@ -540,10 +576,9 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
             lookup may fail on a form or cart flow.
           </p>
           <p>
-            The Automated Browser Benchmark turns those trade-offs into repeatable tests. It asks two separate
-            questions: how well does the browser infrastructure perform, and how reliably can a hosted browser agent
-            finish real web tasks? The tracks stay separate because speed and task completion are different product
-            decisions.
+            The Cloud Browser Benchmark turns those trade-offs into repeatable tests. It asks two separate questions:
+            how well does the browser infrastructure perform, and how reliably can a hosted browser agent finish real
+            web tasks? The tracks stay separate because speed and task completion are different product decisions.
           </p>
         </div>
       </div>

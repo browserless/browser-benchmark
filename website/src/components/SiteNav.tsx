@@ -26,7 +26,7 @@ export function SiteNav() {
         className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6"
       >
         <a href="/" className="font-display text-base text-ink">
-          Automated Browser Benchmark
+          Cloud Browser Benchmark
         </a>
         <div className="flex flex-wrap items-center gap-1">
           {LINKS.map((l) =>

@@ -3,7 +3,7 @@
 import type { Concurrency, Summary, TargetSet } from '@/lib/aggregate';
 import { findCell, type Cell } from '@/lib/aggregate';
 import { COST_MIN_SESSION_S } from '@/config';
-import { fmtMs, fmtPct, fmtUsd, fmtUsdPerHour, providerName } from '@/lib/format';
+import { fmtMs, fmtPct, fmtUsd, fmtUsdPerHour, providerLogoAlt, providerName } from '@/lib/format';
 import { LabeledSelect, ProviderLabel } from './ui';
 
 /**
@@ -111,7 +111,13 @@ export function HeadToHead({
           options={options}
           onChange={(v) => onChange({ a: v })}
           icon={
-            <img src={`/logos/${a}.png`} alt="" width={16} height={16} className="logo-mono h-4 w-4 rounded-[3px]" />
+            <img
+              src={`/logos/${a}.png`}
+              alt={providerLogoAlt(a)}
+              width={16}
+              height={16}
+              className="logo-mono h-4 w-4 rounded-[3px]"
+            />
           }
         />
         <span className="text-ink-3">vs</span>
@@ -121,7 +127,13 @@ export function HeadToHead({
           options={options}
           onChange={(v) => onChange({ b: v })}
           icon={
-            <img src={`/logos/${b}.png`} alt="" width={16} height={16} className="logo-mono h-4 w-4 rounded-[3px]" />
+            <img
+              src={`/logos/${b}.png`}
+              alt={providerLogoAlt(b)}
+              width={16}
+              height={16}
+              className="logo-mono h-4 w-4 rounded-[3px]"
+            />
           }
         />
         <LabeledSelect
