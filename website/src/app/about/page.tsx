@@ -1,7 +1,7 @@
 import { MethodologySection } from '@/components/Sections';
 import { buildRegionalSummary } from '@/lib/aggregate';
-import { loadPricing, loadTrack1Releases } from '@/lib/loader';
-import { fmtDate } from '@/lib/format';
+import { loadPricing, loadTrack1Releases, preferredTrack1Run } from '@/lib/loader';
+import { fmtDate, publishedRunTimestamp } from '@/lib/format';
 
 export const metadata = {
   title: 'Cloud Browser Benchmark — How It Works & What We Measure',
@@ -18,7 +18,7 @@ export const metadata = {
 /** About: a short, project-wide explanation of the benchmark methodology. */
 export default function AboutPage() {
   const runs = loadTrack1Releases();
-  const latest = runs[0];
+  const latest = preferredTrack1Run(runs);
   if (!latest) {
     return (
       <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
@@ -43,7 +43,8 @@ export default function AboutPage() {
           them.
         </p>
         <p className="mt-3 text-sm text-ink-3">
-          Latest published infrastructure run: <span className="num text-ink-2">{fmtDate(summary.meta.timestamp)}</span>
+          Latest published infrastructure run:{' '}
+          <span className="num text-ink-2">{fmtDate(publishedRunTimestamp(summary.meta))}</span>
         </p>
       </header>
       <MethodologySection

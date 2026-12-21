@@ -238,7 +238,7 @@ occurred; response bodies and redirect URLs are not saved. Omit the flag to pres
 ### 5. Run Track 2 — agentic task completion
 
 ```bash
-npm run benchmark:agentic                              # all 7 harnesses, 15 core tasks, 1 trial each
+npm run benchmark:agentic                              # all 6 harnesses, 15 core tasks, 1 trial each
 npm run benchmark:agentic -- --harness browserless-agent # Browserless only
 npm run benchmark:agentic -- --harness notte-agent     # a single harness
 npm run benchmark:agentic -- --trials 2                # only after checking plan allocations

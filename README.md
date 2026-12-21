@@ -19,7 +19,11 @@ view on [cloudbrowserbenchmark.com](https://cloudbrowserbenchmark.com/). Run dat
 (`2026-10-20T21:42:08.284Z`). Runner region: US West (`us-west`). Headline metrics use concurrency 1
 (isolated). The run covers 34 baseline targets and 35 protected targets. The protected set covers 7 antibot
 vendors, with 5 targets each: Akamai, AWS WAF, Cloudflare, DataDome, Kasada, PerimeterX/HUMAN, and
-Ticketmaster. Regional measurements are published separately and are not averaged.
+Ticketmaster. Those 35 protected targets are the October monthly snapshot, sampled from the corpus at 5
+targets per category. The curated `benchmark/tasks/protected-targets.json` file currently lists 39 pages and
+is used when a run omits `--snapshot`. Regional measurements are published separately and are not averaged.
+The October run metadata records Node `v24.20.0`. Current repository development, CI, and local reproduction
+use Node.js 26.
 
 | Provider                                                                     | Protected-target bypass rate | Baseline median full round trip | Projected cost per 1,000 standard sessions |
 | ---------------------------------------------------------------------------- | ---------------------------- | ------------------------------- | ------------------------------------------ |
@@ -58,7 +62,7 @@ for the complete command and environment reference. Canonical published data liv
 
 ## Reproduce locally
 
-Node.js 26 is selected by [`.nvmrc`](.nvmrc); `package.json#packageManager` pins npm.
+Node.js 26 is selected by [`.nvmrc`](.nvmrc) and required by `package.json#engines`; `package.json#packageManager` pins npm. The published October 2026 results recorded Node `v24.20.0` at run time.
 
 ```bash
 nvm install "$(cat .nvmrc)"
