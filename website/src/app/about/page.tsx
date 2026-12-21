@@ -1,25 +1,23 @@
 import { MethodologySection } from '@/components/Sections';
-import { buildRegionalSummary } from '@/lib/aggregate';
-import { loadPricing, loadTrack1Releases } from '@/lib/loader';
-import { fmtDate } from '@/lib/format';
+import { fmtDate, formatRunnerRegion } from '@/lib/format';
+import { pageSocial } from '@/lib/metadata';
+import { buildBenchmarkVersions, defaultView } from '@/lib/versions';
+
+const ABOUT_TITLE = 'Cloud Browser Benchmark: How It Works & What We Measure';
+const ABOUT_DESCRIPTION =
+  'How the Cloud Browser Benchmark measures managed browser providers: Track 1 infrastructure tests, Track 2 agent tasks, scoring rules, regional runs, and how to reproduce a published result.';
 
 export const metadata = {
-  title: 'Cloud Browser Benchmark — How It Works & What We Measure',
-  description:
-    'Compare automated and cloud browser providers on reliability, anti-bot bypass, speed, concurrency, and cost. Explore reproducible benchmarks with raw data.',
+  title: ABOUT_TITLE,
+  description: ABOUT_DESCRIPTION,
   alternates: { canonical: '/about/' },
-  openGraph: {
-    title: 'Cloud Browser Benchmark — How It Works & What We Measure',
-    description:
-      'Compare automated and cloud browser providers on reliability, anti-bot bypass, speed, concurrency, and cost. Explore reproducible benchmarks with raw data.',
-  },
+  ...pageSocial({ title: ABOUT_TITLE, description: ABOUT_DESCRIPTION, path: '/about/' }),
 };
 
 /** About: a short, project-wide explanation of the benchmark methodology. */
 export default function AboutPage() {
-  const runs = loadTrack1Releases();
-  const latest = runs[0];
-  if (!latest) {
+  const versions = buildBenchmarkVersions();
+  if (versions.length === 0) {
     return (
       <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
         <header className="pt-14 pb-8 sm:pt-16">
@@ -32,8 +30,7 @@ export default function AboutPage() {
       </main>
     );
   }
-  const monthRuns = runs.filter((run) => run.meta.timestamp.slice(0, 7) === latest.meta.timestamp.slice(0, 7));
-  const summary = buildRegionalSummary(latest, monthRuns, loadPricing());
+  const { summary } = defaultView(versions);
   return (
     <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
       <header className="pt-14 pb-8 sm:pt-16">
@@ -44,6 +41,8 @@ export default function AboutPage() {
         </p>
         <p className="mt-3 text-sm text-ink-3">
           Latest published infrastructure run: <span className="num text-ink-2">{fmtDate(summary.meta.timestamp)}</span>
+          {' · '}
+          {formatRunnerRegion(summary.meta.region)}
         </p>
       </header>
       <MethodologySection

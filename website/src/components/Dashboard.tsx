@@ -151,7 +151,7 @@ export function Dashboard({
       <header className="pt-14 pb-6 sm:pt-16">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="font-display text-4xl text-ink sm:text-5xl">Automated Browser Benchmark</h1>
+            <h1 className="font-display text-4xl text-ink sm:text-5xl">Cloud Browser Benchmark</h1>
             <p className="mt-3 max-w-2xl text-lg text-ink-2 sm:text-xl">
               An open comparison of browser automation tools
             </p>

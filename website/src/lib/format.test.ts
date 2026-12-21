@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { fmtCoveredUsd, fmtDurationMs } from './format';
+import { fmtCoveredUsd, fmtDurationMs, providerLogoAlt } from './format';
 
 describe('fmtDurationMs', () => {
   it('uses milliseconds for short durations', () => {
@@ -9,6 +9,13 @@ describe('fmtDurationMs', () => {
 
   it('switches to seconds without appending a second unit', () => {
     assert.equal(fmtDurationMs(12_800), '12.8s');
+  });
+});
+
+describe('providerLogoAlt', () => {
+  it('names the provider logo', () => {
+    assert.equal(providerLogoAlt('browserbase'), 'Browserbase logo');
+    assert.equal(providerLogoAlt('anchorbrowser'), 'Anchor Browser logo');
   });
 });
 

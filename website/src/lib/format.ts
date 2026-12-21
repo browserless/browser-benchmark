@@ -81,6 +81,11 @@ export function providerName(slug: string): string {
   return PROVIDER_NAMES[slug] ?? slug;
 }
 
+/** Accessible name for a provider logo that identifies the vendor. */
+export function providerLogoAlt(slug: string): string {
+  return `${providerName(slug)} logo`;
+}
+
 const ANTIBOT_NAMES: Record<string, string> = {
   akamai: 'Akamai',
   'aws-waf': 'AWS WAF',

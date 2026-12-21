@@ -1,6 +1,6 @@
 'use client';
 
-import { providerName } from '@/lib/format';
+import { providerLogoAlt, providerName } from '@/lib/format';
 import { ChevronDown, Info } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useId, useState, type ComponentPropsWithoutRef, type MouseEvent, type ReactNode } from 'react';
@@ -29,7 +29,7 @@ export function ProviderLabel({
     <>
       <img
         src={`/logos/${slug}.png`}
-        alt=""
+        alt={providerLogoAlt(slug)}
         width={16}
         height={16}
         loading="lazy"

@@ -5,7 +5,17 @@ import { MIN_SAMPLES } from '@/config';
 import { githubResultFile } from '@/lib/run-history';
 import { SITE_URL } from '@/lib/site';
 import { buildSummary, findCell, type Concurrency, type Summary, type TargetSet } from '@/lib/aggregate';
-import { antibotName, fmtDate, fmtDurationMs, fmtPct, fmtUsd, formatRunnerRegion, providerName } from '@/lib/format';
+import {
+  antibotName,
+  fmtDate,
+  fmtDurationMs,
+  fmtPct,
+  fmtUsd,
+  formatRunnerRegion,
+  providerLogoAlt,
+  providerName,
+} from '@/lib/format';
+import { pageSocial } from '@/lib/metadata';
 import { loadPricing, loadTrack1Releases, preferredTrack1Run } from '@/lib/loader';
 import {
   providerAntibotMetrics,
@@ -37,15 +47,19 @@ export async function generateMetadata({ params }: { params: Promise<{ provider:
   if (providerRuns.length === 0) return { title: 'Provider not found | Browser Benchmark' };
   const summary = buildSummary([providerRuns[0]], loadPricing());
   const name = providerName(provider);
+  const title = `${name}: Speed, Reliability & Pricing`;
+  const description = `${name} benchmark history, latest available results, and rankings for protected-site bypass, browser speed, infrastructure reliability, and pricing. Compare ${name} with ${summary.providers.length - 1} browser providers.`;
+  const socialTitle = `${name} benchmark results`;
+  const socialDescription = `${name} browser infrastructure results, rankings, pricing, and competitor comparisons from the Cloud Browser Benchmark, maintained by Browserless.`;
   return {
-    title: `${name} Browser Benchmark: Speed, Reliability & Pricing`,
-    description: `${name} benchmark history, latest available results, and rankings for protected-site bypass, browser speed, infrastructure reliability, and pricing. Compare ${name} with ${summary.providers.length - 1} browser providers.`,
+    title,
+    description,
     alternates: { canonical: `/providers/${provider}/` },
-    openGraph: {
-      title: `${name} Browser Benchmark`,
-      description: `Independent ${name} browser infrastructure results, rankings, pricing, and competitor comparisons.`,
-      type: 'website',
-    },
+    ...pageSocial({
+      title: socialTitle,
+      description: socialDescription,
+      path: `/providers/${provider}/`,
+    }),
   };
 }
 
@@ -144,7 +158,7 @@ function MetricComparisonChart({
                 <span className="num w-3 shrink-0 text-[10px] text-ink-4">{item.metric.rank}</span>
                 <img
                   src={`/logos/${item.provider}.png`}
-                  alt=""
+                  alt={providerLogoAlt(item.provider)}
                   width={16}
                   height={16}
                   className="logo-mono h-4 w-4 shrink-0 rounded-[3px]"
@@ -517,7 +531,7 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
         <div className="mt-5 flex items-start gap-4">
           <img
             src={`/logos/${provider}.png`}
-            alt=""
+            alt={providerLogoAlt(provider)}
             width={56}
             height={56}
             className="logo-mono h-14 w-14 rounded-xl border border-line bg-surface p-1.5"
@@ -666,7 +680,7 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
                       >
                         <img
                           src={`/logos/${candidate}.png`}
-                          alt=""
+                          alt={providerLogoAlt(candidate)}
                           width={18}
                           height={18}
                           className="logo-mono h-4.5 w-4.5 rounded-[3px]"
@@ -781,7 +795,7 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
         </div>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
           Published plan prices and concurrency ceilings from the benchmark pricing snapshot, last updated{' '}
-          {summary.pricing?.lastUpdated ?? '—'}. The benchmark ran on {assumedPlan ?? 'an unspecified plan'}.
+          {summary.pricing?.lastUpdated ?? '--'}. The benchmark ran on {assumedPlan ?? 'an unspecified plan'}.
         </p>
         {plans.length > 0 ? (
           <div className="mt-5 overflow-x-auto rounded-lg border border-line">
