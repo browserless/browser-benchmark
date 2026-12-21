@@ -131,3 +131,23 @@ test('an ordinary 200 page stays reachable with no challenge recorded', () => {
   assert.deepEqual(result.challengeCategories, []);
   assert.equal(result.assertionPresent, true);
 });
+
+test('a title that did not decode is never offered as the assertion', () => {
+  const candidate = (title: string) =>
+    responseValidationResult(walmartTarget, taxonomy, {
+      checkedAt: '2026-11-17T22:49:53.668Z',
+      redirectChain: [walmartUrl],
+      finalUrl: walmartUrl,
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      body: `<html><head><title>${title}</title></head></html>`,
+    }).assertionCandidate;
+  assert.deepEqual(candidate('LIXIL 公式通販サイト'), {
+    type: 'contains-text',
+    value: 'LIXIL 公式通販サイト',
+    source: 'document-title',
+  });
+  // The same title read as UTF-8 from Shift_JIS bytes: no browser renders these characters.
+  assert.equal(candidate('LIXIL \uFFFD\uFFFD\uFFFD\uFFFD\uFFFD\u0294\u0303T\uFFFDC\uFFFDg'), null);
+});
