@@ -5,6 +5,11 @@ source for ordinary implementation changes that do not affect how results are pr
 
 ## Unreleased
 
+- Corpus validation: a fetched page is decoded with the charset it declares (the `Content-Type` header, then a
+  `<meta>` tag) and no longer always as UTF-8, and a title or heading that contains U+FFFD is not taken as a content
+  assertion. Pages in other encodings, such as Shift_JIS, had produced assertions made of replacement characters,
+  which no rendered page can match, so every provider is blocked on them: `crawlora-f8cc23b40898f230` (in the
+  2026-11 snapshot) and `crawlora-f44e9ba1f0ebe8d2`. Both entries keep that assertion until they are validated again.
 - Track 1 baseline targets: `loc-gov-home` is removed, and four heavy pages are replaced with lighter ones:
   `nasa-history` with `nasa-about`, `gnu-bash-manual` with `gnu-bash-home`, `wikipedia-renewable-energy` with
   `wikipedia-solar-panel`, and `wikipedia-machine-learning` with `wikipedia-gradient-descent`. Baseline latency and

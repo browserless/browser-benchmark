@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { basename } from 'node:path';
 import { canonicalizeUrl, safeFetch } from './canonical-url.js';
+import { decodeBody } from './decode-body.js';
 import { readCorpus, readValidationEvents, writeValidationEvents } from './io.js';
 import {
   VALIDATION_SCHEMA_VERSION,
@@ -32,7 +33,7 @@ async function cappedBody(response: Response): Promise<string> {
     if (value.length > remaining) break;
   }
   await reader.cancel().catch(() => undefined);
-  return new TextDecoder().decode(Buffer.concat(chunks));
+  return decodeBody(Buffer.concat(chunks), response.headers.get('content-type'));
 }
 
 function cookieNames(headers: Headers): Set<string> {
@@ -156,7 +157,13 @@ function assertionCandidate(body: string): ValidationResult['assertionCandidate'
   ] as const) {
     if (!raw) continue;
     const value = cleanText(raw);
-    if (value.length >= 8 && value.length <= 200 && !/access denied|captcha|just a moment|robot|blocked/i.test(value)) {
+    // U+FFFD marks bytes the decoder could not read. No rendered page contains it, so it can never match.
+    if (
+      value.length >= 8 &&
+      value.length <= 200 &&
+      !value.includes('\uFFFD') &&
+      !/access denied|captcha|just a moment|robot|blocked/i.test(value)
+    ) {
       return { type: 'contains-text', value, source };
     }
   }
