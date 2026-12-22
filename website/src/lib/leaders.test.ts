@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Cell, Summary } from './aggregate';
-import { generateFaq } from './leaders';
+import { generateFaq, leaderSummaries } from './leaders';
 
 function cell(
   provider: string,
   targetSet: 'baseline' | 'protected',
-  values: { frt?: number | null; cost?: number | null; bypass?: number | null; provisional?: boolean },
+  values: {
+    frt?: number | null;
+    nav?: number | null;
+    cost?: number | null;
+    bypass?: number | null;
+    provisional?: boolean;
+  },
 ): Cell {
   return {
     provider,
@@ -17,7 +23,10 @@ function cell(
     sampleProvisional: values.provisional ?? false,
     thinTargets: false,
     fullRoundTripMs: { value: values.frt ?? null, n: 10, targetCount: 5 },
+    navigationMs: { value: values.nav ?? null, n: 10, targetCount: 5 },
+    consistencyMs: { value: values.frt != null ? 10 : null, n: 10, targetCount: 5 },
     costPer1000Usd: { value: values.cost ?? null, n: 10, targetCount: 5 },
+    costAt10MinUsd: values.cost ?? null,
     bypassRate: { value: values.bypass ?? null, n: 10, targetCount: 5 },
   } as Cell;
 }
@@ -39,10 +48,10 @@ const answer = (s: Summary, question: string) => generateFaq(s).find((f) => f.qu
 
 describe('generateFaq headline answers', () => {
   const cells = [
-    cell('alpha', 'baseline', { frt: 1000, cost: 3 }),
-    cell('browserless', 'baseline', { frt: 2000, cost: 1 }),
-    cell('gamma', 'baseline', { frt: 3000, cost: 2 }),
-    cell('delta', 'baseline', { frt: 4000, cost: 4 }),
+    cell('alpha', 'baseline', { frt: 1000, nav: 800, cost: 3 }),
+    cell('browserless', 'baseline', { frt: 2000, nav: 200, cost: 1 }),
+    cell('gamma', 'baseline', { frt: 3000, nav: 400, cost: 2 }),
+    cell('delta', 'baseline', { frt: 4000, nav: 900, cost: 4 }),
     cell('alpha', 'protected', { bypass: 0.5 }),
     cell('browserless', 'protected', { bypass: 0.9, provisional: true }),
     cell('gamma', 'protected', { bypass: 0.7 }),
@@ -51,14 +60,19 @@ describe('generateFaq headline answers', () => {
   it('names the top three without singling out any provider', () => {
     const fastest = answer(summary(cells), 'What is the fastest cloud browser for web automation?');
     assert.match(fastest, /^In the October 2026 run from US West,/);
-    assert.match(fastest, /were alpha \(1,000 ms\), Browserless \(2,000 ms\), then gamma \(3,000 ms\)\. Latency/);
+    assert.match(fastest, /were alpha \(1,000 ms\), Browserless \(2,000 ms\), then gamma \(3,000 ms\)\./);
+    assert.match(fastest, /Full round trip includes session startup and teardown\./);
+    assert.match(
+      fastest,
+      /in-session navigation \(page load after a session is ready\).*were Browserless \(200 ms\), gamma \(400 ms\), then alpha \(800 ms\)\./,
+    );
     assert.doesNotMatch(fastest, /delta/);
   });
 
   it('never adds a placement sentence for a provider outside the top three', () => {
     const outside = cells.map((c) =>
       c.provider === 'browserless' && c.targetSet === 'baseline'
-        ? cell('browserless', 'baseline', { frt: 5000, cost: 5 })
+        ? cell('browserless', 'baseline', { frt: 5000, nav: 5000, cost: 5 })
         : c,
     );
     for (const q of [
@@ -78,7 +92,9 @@ describe('generateFaq headline answers', () => {
 
   it('names no leaders when every figure is provisional', () => {
     const allProvisional = cells.map((c) =>
-      c.targetSet === 'baseline' ? cell(c.provider, 'baseline', { frt: 1000, cost: 1, provisional: true }) : c,
+      c.targetSet === 'baseline'
+        ? cell(c.provider, 'baseline', { frt: 1000, nav: 200, cost: 1, provisional: true })
+        : c,
     );
     assert.match(
       answer(summary(allProvisional), 'What is the cheapest cloud browser per 1,000 sessions?'),
@@ -106,7 +122,9 @@ describe('generateFaq headline answers', () => {
 
   it('names every tied leader with a plural verb', () => {
     const tied = cells.map((c) =>
-      c.provider === 'alpha' && c.targetSet === 'baseline' ? cell('alpha', 'baseline', { frt: 1000, cost: 1 }) : c,
+      c.provider === 'alpha' && c.targetSet === 'baseline'
+        ? cell('alpha', 'baseline', { frt: 1000, nav: 800, cost: 1 })
+        : c,
     );
     assert.match(
       answer(summary(tied), 'What is the best cloud browser for AI agents?'),
@@ -116,7 +134,9 @@ describe('generateFaq headline answers', () => {
 
   it('formats round trips of 10 s or more without a doubled unit', () => {
     const slow = cells.map((c) =>
-      c.provider === 'alpha' && c.targetSet === 'baseline' ? cell('alpha', 'baseline', { frt: 12_000, cost: 3 }) : c,
+      c.provider === 'alpha' && c.targetSet === 'baseline'
+        ? cell('alpha', 'baseline', { frt: 12_000, nav: 800, cost: 3 })
+        : c,
     );
     const fastest = answer(summary(slow), 'What is the fastest cloud browser for web automation?');
     assert.match(fastest, /gamma \(3,000 ms\), then delta \(4,000 ms\)/);
@@ -141,6 +161,28 @@ describe('generateFaq headline answers', () => {
     assert.match(
       answer(s, 'What is the fastest cloud browser for web automation?'),
       /^In the October 2026 run from US West,/,
+    );
+  });
+});
+
+describe('leaderSummaries', () => {
+  it('ranks full round trip and in-session navigation separately', () => {
+    const cells = [
+      cell('alpha', 'baseline', { frt: 1000, nav: 800, cost: 3 }),
+      cell('browserless', 'baseline', { frt: 2000, nav: 200, cost: 1 }),
+      cell('gamma', 'baseline', { frt: 3000, nav: 400, cost: 2 }),
+      cell('delta', 'baseline', { frt: 4000, nav: 900, cost: 4 }),
+    ];
+    const lines = leaderSummaries(summary(cells), {
+      targetSet: 'baseline',
+      concurrency: 1,
+      antibot: null,
+      comparableOnly: false,
+    });
+    assert.match(lines[1], /^Fastest full round trip \(baseline targets, concurrency 1\): alpha \(1,000 ms median\)/);
+    assert.match(
+      lines[2],
+      /^Fastest in-session navigation \(baseline targets, concurrency 1\): Browserless \(200 ms median\), gamma \(400 ms median\), then alpha \(800 ms median\)\./,
     );
   });
 });
