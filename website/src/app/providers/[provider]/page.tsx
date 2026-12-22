@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { ComparePicker } from '@/components/ComparePicker';
+import { FeatureTable, ProductLineup } from '@/components/FeatureTable';
 import { ProviderListRow, ProviderTableRow } from '@/components/ui';
 import { MIN_SAMPLES } from '@/config';
 import { githubResultFile } from '@/lib/run-history';
 import { SITE_URL } from '@/lib/site';
+import { compareHref, pairTitle } from '@/lib/compare';
+import { featureCoverage, loadFeatures, providerProducts } from '@/lib/features';
 import { buildSummary, findCell, type Concurrency, type Summary, type TargetSet } from '@/lib/aggregate';
 import {
   antibotName,
@@ -447,6 +451,9 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
   const assumedPlan = summary.pricing?.assumedPlan[provider] ?? null;
   const pricingSource = summary.pricing?.source[provider] ?? null;
   const comparisonProviders = [provider, ...summary.providers.filter((candidate) => candidate !== provider)];
+  const features = loadFeatures();
+  const coverage = featureCoverage(features, provider);
+  const compareWith = providersAcrossRuns(runs).filter((candidate) => candidate !== provider);
   const comparisonMetrics = new Map(
     comparisonProviders.map((candidate) => [candidate, providerMetrics(summary, candidate)]),
   );
@@ -583,6 +590,9 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
               Regions
             </a>
           ) : null}
+          <a href="#features" className="hover:text-ink">
+            Features
+          </a>
           <a href="#pricing" className="hover:text-ink">
             Pricing
           </a>
@@ -777,6 +787,41 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
           </div>
         </section>
       ) : null}
+
+      <section id="features" className="scroll-mt-28 pt-14">
+        <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Products and features</p>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="mt-1 font-display text-2xl text-ink">{name} features and products</h2>
+          <a href="/compare/#matrix" className="text-xs text-[var(--accent)] hover:underline">
+            Compare all providers →
+          </a>
+        </div>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
+          What {name} offers, from its own docs and pricing pages. Each entry links to its source and the date it was
+          checked. Unknown means we have not confirmed it yet, not that {name} lacks it. {coverage.known} of{' '}
+          {coverage.total} features confirmed so far.
+        </p>
+        <div className="mt-5">
+          <ProductLineup provider={provider} products={providerProducts(features, provider)} />
+        </div>
+        <div className="mt-5 rounded-lg border border-line bg-surface p-4">
+          <ComparePicker provider={provider} others={compareWith} />
+          <p className="mt-3 text-xs leading-relaxed text-ink-3">
+            Or go straight to a comparison:{' '}
+            {compareWith.map((other, index) => (
+              <span key={other}>
+                {index > 0 ? ' · ' : ''}
+                <a href={compareHref(provider, other, '#features')} className="text-[var(--accent)] hover:underline">
+                  {pairTitle(provider, other)}
+                </a>
+              </span>
+            ))}
+          </p>
+        </div>
+        <div className="mt-5">
+          <FeatureTable data={features} providers={[provider]} />
+        </div>
+      </section>
 
       <section id="pricing" className="scroll-mt-28 pt-14">
         <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Commercial context</p>

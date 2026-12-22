@@ -1,80 +1,16 @@
 'use client';
 
 import type { Concurrency, Summary, TargetSet } from '@/lib/aggregate';
-import { findCell, type Cell } from '@/lib/aggregate';
-import { COST_MIN_SESSION_S } from '@/config';
-import { fmtMs, fmtPct, fmtUsd, fmtUsdPerHour, providerLogoAlt, providerName } from '@/lib/format';
+import { findCell } from '@/lib/aggregate';
+import { compareHref, pairTitle } from '@/lib/compare';
+import { providerLogoAlt, providerName } from '@/lib/format';
+import { compareHeadToHead, HEAD_TO_HEAD_ROWS } from '@/lib/head-to-head';
 import { LabeledSelect, ProviderLabel } from './ui';
 
 /**
  * Head-to-head (§4.12): two providers side by side across all metrics.
  * Deltas are absolute values with direction; never a "winner" verdict.
  */
-
-interface MetricRow {
-  label: string;
-  unit: string;
-  betterIs: 'lower' | 'higher';
-  get: (c: Cell) => number | null;
-  format: (v: number) => string;
-  /** Cost rows: mark the figure `est.` where the cell's cost is estimated. */
-  marksEstimate?: boolean;
-}
-
-const ROWS: MetricRow[] = [
-  { label: 'Bypass rate', unit: '', betterIs: 'higher', get: (c) => c.bypassRate.value, format: (v) => fmtPct(v, 1) },
-  {
-    label: 'Infrastructure failure rate',
-    unit: '',
-    betterIs: 'lower',
-    get: (c) => c.failureRate.value,
-    format: (v) => fmtPct(v, 1),
-  },
-  {
-    label: 'Session completion',
-    unit: '',
-    betterIs: 'higher',
-    get: (c) => c.completionRate.value,
-    format: (v) => fmtPct(v, 1),
-  },
-  { label: 'Session ready (median)', unit: 'ms', betterIs: 'lower', get: (c) => c.sessionReadyMs.value, format: fmtMs },
-  { label: 'Navigation (median)', unit: 'ms', betterIs: 'lower', get: (c) => c.navigationMs.value, format: fmtMs },
-  {
-    label: 'Full round trip (median)',
-    unit: 'ms',
-    betterIs: 'lower',
-    get: (c) => c.fullRoundTripMs.value,
-    format: fmtMs,
-  },
-  { label: 'Consistency (σ)', unit: 'ms', betterIs: 'lower', get: (c) => c.consistencyMs.value, format: fmtMs },
-  {
-    label: 'Cost per standard browser hour (list)',
-    unit: 'USD',
-    betterIs: 'lower',
-    get: (c) => c.costAt10MinUsd,
-    format: (v) => fmtUsdPerHour(v),
-  },
-  {
-    label: `Cost per 1k sessions (${COST_MIN_SESSION_S}+ s each)`,
-    unit: 'USD',
-    betterIs: 'lower',
-    get: (c) => c.costPer1000Usd.value,
-    format: (v) => fmtUsd(v, 2),
-    marksEstimate: true,
-  },
-];
-
-function cellText(cell: Cell | undefined, row: MetricRow): { text: string; qualified: boolean } {
-  if (!cell || cell.status === 'no_data') return { text: '--', qualified: true };
-  if (cell.status === 'not_benchmarked') return { text: '†', qualified: true };
-  const v = row.get(cell);
-  if (v == null) return { text: '--', qualified: true };
-  const estimated = row.marksEstimate === true && cell.costEstimated;
-  return {
-    text: `${row.format(v)}${cell.sampleProvisional ? '*' : ''}${estimated ? ' est.' : ''}`,
-    qualified: cell.sampleProvisional || estimated,
-  };
-}
 
 export function HeadToHead({
   summary,
@@ -166,20 +102,8 @@ export function HeadToHead({
             </tr>
           </thead>
           <tbody>
-            {ROWS.map((row) => {
-              const va = cellA ? row.get(cellA) : null;
-              const vb = cellB ? row.get(cellB) : null;
-              const ta = cellText(cellA, row);
-              const tb = cellText(cellB, row);
-              const bothBenchmarked = cellA?.status === 'benchmarked' && cellB?.status === 'benchmarked';
-              let diff = '--';
-              let better: 'a' | 'b' | null = null;
-              if (bothBenchmarked && va != null && vb != null && va !== vb) {
-                diff = `${row.format(Math.abs(va - vb))}${row.unit ? ` ${row.unit}` : ''}`;
-                better = row.betterIs === 'lower' ? (va < vb ? 'a' : 'b') : va > vb ? 'a' : 'b';
-              } else if (bothBenchmarked && va != null && vb != null) {
-                diff = 'identical';
-              }
+            {HEAD_TO_HEAD_ROWS.map((row) => {
+              const { a: ta, b: tb, diff, better } = compareHeadToHead(cellA, cellB, row);
               const cellClass = (side: 'a' | 'b', qualified: boolean) =>
                 `num py-2 pr-3 ${
                   better === side ? 'font-medium text-[var(--accent)]' : qualified ? 'text-ink-4' : 'text-ink'
@@ -210,6 +134,13 @@ export function HeadToHead({
         The teal ● marks the better value on each metric (direction depends on the metric - higher bypass, lower latency
         and cost). * single-sample data · † not benchmarked · -- not measured.
       </p>
+      {a !== b ? (
+        <p className="mt-3 text-sm">
+          <a href={compareHref(a, b)} className="text-[var(--accent)] hover:underline">
+            See the full {pairTitle(a, b)} comparison, with features and pricing →
+          </a>
+        </p>
+      ) : null}
     </div>
   );
 }
