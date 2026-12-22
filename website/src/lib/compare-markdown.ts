@@ -198,7 +198,7 @@ export function buildCompareIndexMarkdown(input: {
   const { url, siteUrl, providers, pairs, features } = input;
   return `${[
     '# Compare cloud browser providers',
-    `Source: ${url}\n\nBrowserless maintains this benchmark. Every provider runs through the same open-source harness.`,
+    `Source: ${url}`,
     `## Comparisons\n\n${pairs.map((pair) => `- [${pair.title}](${siteUrl}${pair.href})`).join('\n')}`,
     `## Feature matrix\n\nFrom each provider's own public documentation. Unknown means no statement was found, not that the feature is missing. A Yes or Limited can carry limits, such as a paid plan, that this table does not show; each provider's details, sources and checked dates are on its page:\n\n${providers
       .map((provider) => `- [${providerName(provider)}](${siteUrl}/providers/${provider}/#features)`)

@@ -717,8 +717,10 @@
           "checked": "2026-12-20"
         },
         "sdk_go": {
-          "status": "unknown",
-          "todo": "No official Go SDK documented and no explicit statement either way; docs only cover third-party chromedp and playwright-go"
+          "status": "no",
+          "detail": "The BAP SDK covers TypeScript and Python only; Go uses third-party libraries such as chromedp",
+          "source": "https://docs.browserless.io/bap",
+          "checked": "2026-12-22"
         },
         "api_screenshots": {
           "status": "yes",

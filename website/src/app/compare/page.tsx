@@ -45,7 +45,6 @@ export default function ComparePage() {
         </div>
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-2">
           Pick two providers to see their benchmark results side by side, then their products, features and plans.
-          Browserless maintains this benchmark; every provider runs through the same open-source harness.
         </p>
       </header>
 
