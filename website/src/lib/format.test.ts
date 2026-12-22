@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { fmtCoveredUsd, fmtDurationMs, providerLogoAlt } from './format';
+import { fmtCoveredUsd, fmtDurationMs, providerLogoAlt, publishedRunTimestamp } from './format';
 
 describe('fmtDurationMs', () => {
   it('uses milliseconds for short durations', () => {
@@ -9,6 +9,22 @@ describe('fmtDurationMs', () => {
 
   it('switches to seconds without appending a second unit', () => {
     assert.equal(fmtDurationMs(12_800), '12.8s');
+  });
+});
+
+describe('publishedRunTimestamp', () => {
+  it('prefers a targeted recovery measurement time when the run records one', () => {
+    assert.equal(
+      publishedRunTimestamp({
+        timestamp: '2026-10-20T21:42:08.284Z',
+        targetedRecoveryReview: { latestMeasurementAt: '2026-10-21T00:58:33.225Z' },
+      }),
+      '2026-10-21T00:58:33.225Z',
+    );
+  });
+
+  it('falls back to the run header timestamp', () => {
+    assert.equal(publishedRunTimestamp({ timestamp: '2026-10-20T21:42:08.284Z' }), '2026-10-20T21:42:08.284Z');
   });
 });
 

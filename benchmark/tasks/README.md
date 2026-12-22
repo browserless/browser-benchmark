@@ -6,8 +6,8 @@ directory.
 | File                                                        | Track | Entries | Drives                                                    |
 | ----------------------------------------------------------- | ----- | ------- | --------------------------------------------------------- |
 | [`agentic-tasks.json`](#agentic-tasksjson--track-2)         | 2     | 50      | Agentic inventory plus a 15-task default core             |
-| [`protected-targets.json`](#protected-targetsjson--track-1) | 1     | 39      | Full-stealth navigation targets, behind real bot defenses |
-| [`baseline-targets.json`](#baseline-targetsjson--track-1)   | 1     | 34      | No-stealth navigation targets, unprotected                |
+| [`protected-targets.json`](#protected-targetsjson--track-1) | 1     | 39      | Curated full-stealth targets; monthly snapshots sample 35 |
+| [`baseline-targets.json`](#baseline-targetsjson--track-1)   | 1     | 33      | No-stealth navigation targets, unprotected                |
 
 `run-agentic.ts` loads the task set; `providers/targets.ts` loads both target sets.
 
@@ -111,9 +111,13 @@ verifier is added.
 
 ## `protected-targets.json` — Track 1
 
-schema_version 4. The `full` stealth tier's target set. Each page sits behind a named commercial bot-defense
-product, and each carries a required `containsText` assertion — a soft block answers **HTTP 200 with a
+schema_version 4. The curated `full` stealth tier's target set: 39 pages. Each page sits behind a named commercial bot-defense
+product, and each carries a required `containsText` assertion. A soft block answers **HTTP 200 with a
 challenge page**, so `page.goto` resolving proves only that _something_ loaded.
+
+Published monthly Track 1 runs pass `--snapshot` and evaluate a 35-target sample instead: 5 targets from each
+of 7 categories. The October 2026 snapshot and run metadata both record those 35 protected targets. Use this
+39-page file when a run omits `--snapshot`.
 
 ### By vendor
 

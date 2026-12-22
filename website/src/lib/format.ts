@@ -64,6 +64,14 @@ export function fmtDate(iso: string): string {
   });
 }
 
+/** Timestamp the site treats as a run's published date: recovery review time when present, otherwise the run header. */
+export function publishedRunTimestamp(meta: {
+  timestamp: string;
+  targetedRecoveryReview?: { latestMeasurementAt?: string };
+}): string {
+  return meta.targetedRecoveryReview?.latestMeasurementAt ?? meta.timestamp;
+}
+
 /** Human name for a provider slug. Same treatment for all nine; no wordmark favoritism. */
 const PROVIDER_NAMES: Record<string, string> = {
   anchorbrowser: 'Anchor Browser',

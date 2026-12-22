@@ -13,21 +13,22 @@ The tracks do not share a composite score. A fast browser session is not the sam
 
 ## Scope at a glance
 
-|                    | Track 1 — Infrastructure                              | Track 2 — Agents                                                   |
-| ------------------ | ----------------------------------------------------- | ------------------------------------------------------------------ |
-| Compared products  | 9 managed browser providers                           | 6 autonomous hosted-agent products                                 |
-| Versioned inputs   | 34 baseline pages and 39 protected pages              | 15 independently scored core tasks from a 50-task inventory        |
-| Default repetition | 10 iterations per cell                                | 1 trial per task; increase only when plan allocations allow        |
-| Main outcomes      | Reliability, latency, consistency, and projected cost | Judged success, successful-task time, timeouts, and available cost |
-| Concurrency        | 1 and 5 sessions                                      | Sequential within a harness; harnesses run independently           |
-| Published data     | One JSONL row per provider/target/configuration cell  | Trial rows plus task, harness, and task-shape aggregates           |
+|                    | Track 1 — Infrastructure                                                                                                      | Track 2 — Agents                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Compared products  | 9 managed browser providers                                                                                                   | 6 autonomous hosted-agent products                                 |
+| Versioned inputs   | 33 baseline pages. Monthly published runs sample 35 protected pages (5 per category). The curated protected set has 39 pages. | 15 independently scored core tasks from a 50-task inventory        |
+| Default repetition | 10 iterations per cell                                                                                                        | 1 trial per task; increase only when plan allocations allow        |
+| Main outcomes      | Reliability, latency, consistency, and projected cost                                                                         | Judged success, successful-task time, timeouts, and available cost |
+| Concurrency        | 1 and 5 sessions                                                                                                              | Sequential within a harness; harnesses run independently           |
+| Published data     | One JSONL row per provider/target/configuration cell                                                                          | Trial rows plus task, harness, and task-shape aggregates           |
 
 Track 1 currently includes Browserless, Browserbase, Hyperbrowser, Anchor Browser, Steel, Kernel, Notte, Browser Use Cloud, and Driver. Track 2 includes the hosted agents from Anchor Browser, Browserbase, Browserless, Firecrawl, Notte, and Browser Use Cloud. Every Track 2 harness is `autonomous-hosted`: the vendor's own product performs the reasoning rather than a shared external model driving each provider's low-level browser primitive.
 
 The checked-in input definitions are the authority for exact coverage:
 
-- [`tasks/baseline-targets.json`](tasks/baseline-targets.json)
-- [`tasks/protected-targets.json`](tasks/protected-targets.json)
+- [`tasks/baseline-targets.json`](tasks/baseline-targets.json): 33 current baseline pages. The published October 2026 run used 34 baseline pages.
+- [`tasks/protected-targets.json`](tasks/protected-targets.json): 39 curated protected pages, used when a run omits `--snapshot`.
+- [`corpus/snapshots/`](corpus/snapshots/): monthly protected samples. October 2026 and November 2026 each contain 35 targets, 5 from each of 7 categories. The published October run evaluated that 35-target snapshot.
 - [`tasks/agentic-tasks.json`](tasks/agentic-tasks.json)
 - [`tasks/README.md`](tasks/README.md), which documents every target and task
 
@@ -46,7 +47,7 @@ The CLI can run control cells, such as no-stealth against a protected target, bu
 
 The baseline set contains real unprotected pages with varied page weight and rendering behavior. It measures session and navigation performance without treating a one-kilobyte placeholder page as representative of browser work.
 
-The protected set contains real pages behind seven bot-defense families. Coverage is deliberately spread across multiple defenses so a provider cannot score well by handling only one vendor. Coverage is not uniform, so per-defense figures always need their target counts; a category backed by only a few targets is supporting evidence, not a universal rate.
+The protected set contains real pages behind seven bot-defense families. Coverage is deliberately spread across multiple defenses so a provider cannot score well by handling only one vendor. Coverage is not uniform, so per-defense figures always need their target counts; a category backed by only a few targets is supporting evidence, not a universal rate. A published monthly run evaluates the committed snapshot for that month, which currently takes 5 targets from each of the 7 categories (35 pages). The curated `protected-targets.json` list of 39 pages remains the fallback protected set when `--snapshot` is omitted. The October 2026 published results used the 35-target October snapshot, not the full 39-page curated list.
 
 ### One iteration
 
@@ -141,7 +142,7 @@ Regional runs are never averaged into one latency number. A regional site view m
 
 ### Task set and execution
 
-Track 2 keeps a 50-task versioned inventory, but its schema-version 18 default core contains 15 tasks that can be
+Track 2 keeps a 50-task versioned inventory, but its schema-version 19 default core contains 15 tasks that can be
 scored independently under every provider's current API and fit the tightest configured monthly allocation. The core
 currently covers:
 

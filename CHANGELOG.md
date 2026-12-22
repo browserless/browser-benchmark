@@ -10,6 +10,8 @@ source for ordinary implementation changes that do not affect how results are pr
   assertion. Pages in other encodings, such as Shift_JIS, had produced assertions made of replacement characters,
   which no rendered page can match, so every provider is blocked on them: `crawlora-f8cc23b40898f230` (in the
   2026-11 snapshot) and `crawlora-f44e9ba1f0ebe8d2`. Both entries keep that assertion until they are validated again.
+- Documentation and site copy: Track 2 scope, protected-target counts, Node version, and the published run date
+  now match the harness, October snapshot, run metadata, and current Node requirement.
 - Track 1 baseline targets: `loc-gov-home` is removed, and four heavy pages are replaced with lighter ones:
   `nasa-history` with `nasa-about`, `gnu-bash-manual` with `gnu-bash-home`, `wikipedia-renewable-energy` with
   `wikipedia-solar-panel`, and `wikipedia-machine-learning` with `wikipedia-gradient-descent`. Baseline latency and
