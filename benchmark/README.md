@@ -223,7 +223,13 @@ npm run benchmark:infrastructure -- --provider browserless --stealth none --conc
 npm run benchmark:infrastructure -- --provider browserless
 # Only the simultaneous-session condition
 npm run benchmark:infrastructure -- --concurrency 5
+# Multi-page baseline sessions at the same concurrency levels
+npm run benchmark:infrastructure -- --scenario multi-page --stealth none --targets baseline
+# Keep the historical single-page matrix and add multi-page rows
+npm run benchmark:infrastructure -- --scenario both
 ```
+
+`--scenario` defaults to `single-page`, which opens a fresh session for every target. `--scenario multi-page` visits 3 to 5 baseline pages inside one connected session, so startup is amortized across a multi-step workflow without raising concurrency above 5. `--pages-per-session` accepts 3, 4, or 5 and defaults to 4. Multi-page rows are stored beside single-page rows and are not mixed into the current public rankings.
 
 Add `--target-health-preflight` to check selected targets before provider sessions start. This optional,
 provider-neutral check makes one direct HTTP fetch per distinct target (10-second timeout, including the

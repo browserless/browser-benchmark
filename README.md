@@ -92,6 +92,8 @@ npm run benchmark:infrastructure -- \
   --target wikipedia-web-browser --n 1
 ```
 
+The default Track 1 run still opens one session per page. `--scenario multi-page` measures 3 to 5 baseline pages inside one session at the same concurrency levels. See [`benchmark/METHODOLOGY.md`](benchmark/METHODOLOGY.md).
+
 ## Results and corrections
 
 Published Track 1 results use one canonical JSONL file per month and runner region, selected by
