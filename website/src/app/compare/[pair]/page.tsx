@@ -89,6 +89,10 @@ function planSummary(plans: ProviderPlan[]) {
   };
 }
 
+/** A link button in the More comparisons list. */
+const MORE_LINK =
+  'inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-ink-2 transition-colors hover:border-accent/40 hover:bg-accent/8 hover:text-ink';
+
 function ProviderBadge({
   provider,
   className = '',
@@ -661,33 +665,26 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
 
       <section className="pt-14">
         <h2 className="font-display text-xl text-ink">More comparisons</h2>
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          <li>
-            <a
-              href={`/providers/${a}/`}
-              className="inline-flex items-center gap-1.5 text-[var(--accent)] hover:underline"
-            >
-              <ProviderBadge provider={a} /> full benchmark
-            </a>
-          </li>
-          <li>
-            <a
-              href={`/providers/${b}/`}
-              className="inline-flex items-center gap-1.5 text-[var(--accent)] hover:underline"
-            >
-              <ProviderBadge provider={b} /> full benchmark
-            </a>
-          </li>
+        <ul className="mt-4 flex flex-wrap gap-2 text-sm">
+          {[a, b].map((provider) => (
+            <li key={provider}>
+              <a href={`/providers/${provider}/`} className={MORE_LINK}>
+                <ProviderBadge provider={provider} /> full benchmark
+              </a>
+            </li>
+          ))}
           {related.map(([x, y]) => (
             <li key={pairSlug(x, y)}>
-              <a href={compareHref(x, y)} className="text-[var(--accent)] hover:underline">
-                {pairTitle(x, y)}
+              <a href={compareHref(x, y)} className={MORE_LINK}>
+                <ProviderBadge provider={x} />
+                <span className="text-xs text-ink-3">vs</span>
+                <ProviderBadge provider={y} />
               </a>
             </li>
           ))}
           <li>
-            <a href="/compare/" className="text-[var(--accent)] hover:underline">
-              All comparisons
+            <a href="/compare/" className={MORE_LINK}>
+              All comparisons →
             </a>
           </li>
         </ul>
