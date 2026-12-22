@@ -47,6 +47,13 @@ export function isIndexedPair(a: string, b: string): boolean {
   return firstWaveIndex(a, b) !== -1;
 }
 
+/** First indexed pair whose providers are both present. Homepage head-to-head default. */
+export function defaultIndexedPair(providers: readonly string[]): Pair | null {
+  const present = new Set(providers);
+  const pair = FIRST_WAVE_PAIRS.find(([a, b]) => present.has(a) && present.has(b));
+  return pair ? [pair[0], pair[1]] : null;
+}
+
 export function canonicalPair(a: string, b: string): Pair {
   const index = firstWaveIndex(a, b);
   if (index !== -1) return [FIRST_WAVE_PAIRS[index][0], FIRST_WAVE_PAIRS[index][1]];

@@ -16,12 +16,13 @@ import {
   parsePairSlug,
   relatedPairs,
 } from '@/lib/compare';
-import { pairFaq, pairMetrics, pickGuidance } from '@/lib/compare-copy';
+import { pairFaq, pairMetrics, pairPageDescription, pairPageTitle, pickGuidance } from '@/lib/compare-copy';
 import { buildPairMarkdown } from '@/lib/compare-markdown';
 import { loadFeatures, providerProducts } from '@/lib/features';
 import { antibotName, fmtDate, fmtPct, fmtUsd, providerName } from '@/lib/format';
 import { compareHeadToHead, HEAD_TO_HEAD_ROWS } from '@/lib/head-to-head';
 import { loadPricing, loadTrack1Releases, preferredTrack1Run, type ProviderPlan } from '@/lib/loader';
+import { SITE_NAME, pageSocial } from '@/lib/metadata';
 import { providersAcrossRuns } from '@/lib/provider-profile';
 import { githubResultFile } from '@/lib/run-history';
 import { SITE_URL } from '@/lib/site';
@@ -51,17 +52,23 @@ export async function generateMetadata({ params }: { params: Promise<{ pair: str
   const { pair: slug } = await params;
   const runs = loadTrack1Releases();
   const pair = resolvePair(slug, providersAcrossRuns(runs));
-  if (!pair) return { title: 'Comparison not found | Browser Benchmark', robots: { index: false, follow: false } };
+  if (!pair) {
+    return { title: 'Comparison not found | Cloud Browser Benchmark', robots: { index: false, follow: false } };
+  }
   const [a, b] = pair;
-  const title = pairTitle(a, b);
-  const measuredTogether = pairRuns(runs, a, b).length > 0;
+  const shared = pairRuns(runs, a, b);
+  const selected = preferredTrack1Run(shared);
+  const summary = selected ? buildSummary([selected], loadPricing()) : null;
+  const title = pairPageTitle(a, b);
+  const description = pairPageDescription(summary, a, b);
+  const path = `/compare/${pairSlug(a, b)}/`;
   return {
-    title: `${title}: Browser Benchmark (Speed, Reliability, Cost)`,
-    description: `${title} compared on protected-site bypass, speed, infrastructure failures and price from published benchmark runs, plus a feature-by-feature and plan comparison.`,
-    alternates: { canonical: `/compare/${pairSlug(a, b)}/` },
+    title,
+    description,
+    alternates: { canonical: path },
     // Long-tail pairs are built and linked but stay out of the index until the first wave proves out.
-    robots: isIndexedPair(a, b) && measuredTogether ? undefined : { index: false, follow: true },
-    openGraph: { title, description: `Independent ${title} benchmark and feature comparison.`, type: 'website' },
+    robots: isIndexedPair(a, b) && shared.length > 0 ? undefined : { index: false, follow: true },
+    ...pageSocial({ title, description, path }),
   };
 }
 
@@ -233,11 +240,13 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
   const planA = planSummary(plansA);
   const planB = planSummary(plansB);
 
+  const pageUrl = `${SITE_URL}/compare/${pairSlug(a, b)}/`;
+  const description = pairPageDescription(summary, a, b);
   const markdown = buildPairMarkdown({
     a,
     b,
     title,
-    url: `${SITE_URL}/compare/${pairSlug(a, b)}/`,
+    url: pageUrl,
     summary,
     metrics,
     guidance,
@@ -250,13 +259,33 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
 
   const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    url: `${SITE_URL}/compare/${pairSlug(a, b)}/`,
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-    })),
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        name: pairPageTitle(a, b),
+        description,
+        url: pageUrl,
+        isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` },
+        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE_URL}/compare/` },
+          { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
+      },
+    ],
   };
 
   return (
@@ -268,8 +297,14 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
 
       <header className="pt-12 pb-8 sm:pt-16">
         <nav aria-label="Breadcrumb" className="text-sm text-ink-3">
+          <a href="/" className="hover:text-ink">
+            Home
+          </a>
+          <span aria-hidden className="mx-2">
+            /
+          </span>
           <a href="/compare/" className="hover:text-ink">
-            Compare providers
+            Compare
           </a>
           <span aria-hidden className="mx-2">
             /
@@ -369,6 +404,9 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
               <h3 className="mt-10 font-display text-xl text-ink">Bypass rate by antibot vendor</h3>
               <div className="mt-4 overflow-x-auto rounded-lg border border-line">
                 <table className="w-full text-xs sm:text-sm">
+                  <caption className="bg-sunken px-3 py-2 text-left text-xs text-ink-3">
+                    Bypass rate by antibot vendor, protected sites, 1 session
+                  </caption>
                   <thead className="bg-sunken text-left text-xs text-ink-3">
                     <tr>
                       <th scope="col" className="w-1/3 p-2 sm:p-3 font-normal">
@@ -416,6 +454,9 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
               </p>
               <div className="mt-4 overflow-x-auto rounded-lg border border-line">
                 <table className="w-full min-w-[48rem] text-sm">
+                  <caption className="bg-sunken px-3 py-2 text-left text-xs text-ink-3">
+                    Published runs that measured both providers
+                  </caption>
                   <thead className="bg-sunken text-left text-xs text-ink-3">
                     <tr>
                       <th scope="col" className="p-3 font-normal">
@@ -501,6 +542,9 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
         </p>
         <div className="mt-5 overflow-x-auto rounded-lg border border-line">
           <table className="w-full table-fixed text-sm break-words">
+            <caption className="bg-sunken px-3 py-2 text-left text-xs text-ink-3">
+              Plans and pricing from the benchmark snapshot
+            </caption>
             <thead className="bg-sunken text-left text-xs text-ink-3">
               <tr>
                 <th scope="col" className="w-1/3 p-3 font-normal">

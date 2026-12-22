@@ -1,7 +1,43 @@
 import type { Summary } from './aggregate';
+import { pairTitle } from './compare';
 import { featureCell, featureStatusLabel, type FeatureStatus, type FeaturesFile } from './features';
 import { fmtDate, providerName } from './format';
 import { providerMetrics, type ProviderMetric, type ProviderMetricId } from './provider-profile';
+
+export const COMPARE_INDEX_TITLE = 'Compare Cloud Browser Providers | Cloud Browser Benchmark';
+
+export const COMPARE_INDEX_DESCRIPTION =
+  'Head-to-head comparisons of cloud browser providers on protected-site bypass, speed, reliability and price, plus a feature matrix across every provider.';
+
+/** Document title for a pair page. Short enough that the brand is not cut off. */
+export function pairPageTitle(a: string, b: string): string {
+  return `${pairTitle(a, b)} | Cloud Browser Benchmark`;
+}
+
+const DESCRIPTION_FIGURES: { id: ProviderMetricId; label: string }[] = [
+  { id: 'bypass', label: 'bypass' },
+  { id: 'speed', label: 'round trip' },
+  { id: 'failure', label: 'failure rate' },
+  { id: 'price', label: 'price' },
+];
+
+/**
+ * Meta description for a pair page. One measured figure keeps each snippet distinct.
+ * Both values are stated; the sentence does not pick a winner.
+ */
+export function pairPageDescription(summary: Summary | null, a: string, b: string): string {
+  const lead = `${providerName(a)} vs ${providerName(b)}`;
+  const runDate = summary ? fmtDate(summary.meta.timestamp) : null;
+  const metrics = summary ? pairMetrics(summary, a, b) : [];
+  for (const figure of DESCRIPTION_FIGURES) {
+    const metric = metrics.find((candidate) => candidate.id === figure.id);
+    if (!metric || metric.a.value == null || metric.b.value == null || !runDate) continue;
+    return `${lead}: ${figure.label} ${metric.a.formatted} vs ${metric.b.formatted} (${runDate}). Open benchmark with features and plans.`;
+  }
+  return runDate
+    ? `${lead}: open benchmark of bypass, speed, reliability, price, features, and plans (${runDate}).`
+    : `${lead}: open benchmark of bypass, speed, reliability, price, features, and plans.`;
+}
 
 /**
  * Copy for the /compare/<a>-vs-<b>/ pages, generated from published results and features.json.

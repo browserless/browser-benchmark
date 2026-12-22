@@ -4,6 +4,7 @@ import {
   allPairs,
   canonicalPair,
   compareHref,
+  defaultIndexedPair,
   FIRST_WAVE_PAIRS,
   isIndexedPair,
   pairRedirects,
@@ -38,6 +39,15 @@ describe('pair slugs', () => {
     assert.equal(compareHref('kernel', 'browserbase', '#features'), '/compare/browserbase-vs-kernel/#features');
     assert.equal(isIndexedPair('kernel', 'driver'), true);
     assert.equal(isIndexedPair('notte', 'steel'), false);
+  });
+
+  it('defaults the homepage head-to-head to the first indexed pair present', () => {
+    assert.deepEqual(defaultIndexedPair(['notte', 'steel', 'browserbase', 'browserusecloud']), [
+      'browserbase',
+      'browserusecloud',
+    ]);
+    assert.deepEqual(defaultIndexedPair(['notte', 'kernel', 'driver']), ['driver', 'kernel']);
+    assert.equal(defaultIndexedPair(['notte', 'steel']), null);
   });
 });
 

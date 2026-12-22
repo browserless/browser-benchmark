@@ -78,6 +78,13 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
         className={`${isVs ? '' : 'w-full '}table-fixed text-sm`}
         style={{ minWidth, width: isVs ? '100%' : undefined }}
       >
+        <caption className="bg-sunken px-3 py-2 text-left text-xs text-ink-3">
+          {providers.length === 1
+            ? `${providerName(providers[0])} features`
+            : providers.length === 2
+              ? `${providerName(providers[0])} and ${providerName(providers[1])} features`
+              : 'Features by provider'}
+        </caption>
         <colgroup>
           <col style={{ width: featureColWidth }} />
           {providers.map((p) => (
