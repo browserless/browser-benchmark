@@ -806,17 +806,28 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
         </div>
         <div className="mt-5 rounded-lg border border-line bg-surface p-4">
           <ComparePicker provider={provider} others={compareWith} />
-          <p className="mt-3 text-xs leading-relaxed text-ink-3">
-            Or go straight to a comparison:{' '}
-            {compareWith.map((other, index) => (
-              <span key={other}>
-                {index > 0 ? ' · ' : ''}
-                <a href={compareHref(provider, other, '#features')} className="text-[var(--accent)] hover:underline">
-                  {pairTitle(provider, other)}
+          <p className="mt-5 text-xs text-ink-3">Or go straight to a comparison</p>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {compareWith.map((other) => (
+              <li key={other}>
+                <a
+                  href={compareHref(provider, other, '#features')}
+                  aria-label={pairTitle(provider, other)}
+                  className="inline-flex items-center gap-2 rounded-md border border-line bg-sunken px-3 py-1.5 text-sm text-ink-2 transition-colors hover:border-accent/40 hover:bg-accent/8 hover:text-ink"
+                >
+                  <span className="text-xs text-ink-3">vs</span>
+                  <img
+                    src={`/logos/${other}.png`}
+                    alt=""
+                    width={16}
+                    height={16}
+                    className="logo-mono h-4 w-4 rounded-[3px]"
+                  />
+                  {providerName(other)}
                 </a>
-              </span>
+              </li>
             ))}
-          </p>
+          </ul>
         </div>
         <div className="mt-5">
           <FeatureTable data={features} providers={[provider]} />

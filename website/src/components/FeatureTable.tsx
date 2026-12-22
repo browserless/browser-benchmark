@@ -11,55 +11,53 @@ const STATUS_BADGE: Record<FeatureCell['status'], string> = {
   unknown: 'bg-white/5 text-ink-4',
 };
 
-function FeatureValue({ cell }: { cell: FeatureCell }) {
-  const hasExtra = !!(cell.detail || cell.source);
-  const label = featureStatusLabel(cell.status);
-
+function FeatureSource({ cell }: { cell: FeatureCell }) {
+  if (!cell.source) return null;
   return (
-    <div>
-      <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[cell.status]}`}>
-        {label}
-      </span>
-      {hasExtra ? (
-        <ExpandableDetail>
-          {cell.detail ? <p className="text-xs leading-relaxed text-ink-3">{cell.detail}</p> : null}
-          {cell.source ? (
-            <a
-              href={cell.source}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block text-xs text-[var(--accent)] hover:underline"
-            >
-              Source{cell.checked ? `, checked ${cell.checked}` : ''} ↗
-            </a>
-          ) : null}
-        </ExpandableDetail>
-      ) : null}
-    </div>
+    <a
+      href={cell.source}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-block text-xs text-[var(--accent)] hover:underline"
+    >
+      Source{cell.checked ? `, checked ${cell.checked}` : ''} ↗
+    </a>
   );
 }
 
-function SubFeatureValue({ cell }: { cell: FeatureCell }) {
-  const label = featureStatusLabel(cell.status);
+/**
+ * A provider's answer for one feature. With several providers side by side the detail sits behind a toggle to keep
+ * the columns narrow; with one provider (`inline`) there is room, so the detail shows next to the status.
+ */
+function FeatureValue({ cell, inline = false }: { cell: FeatureCell; inline?: boolean }) {
   const hasExtra = !!(cell.detail || cell.source);
+  const badge = (
+    <span className={`inline-block shrink-0 rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[cell.status]}`}>
+      {featureStatusLabel(cell.status)}
+    </span>
+  );
+
+  if (inline) {
+    return (
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:gap-3">
+        <div className="shrink-0 sm:w-16">{badge}</div>
+        {hasExtra ? (
+          <div className="min-w-0 space-y-0.5 sm:pt-0.5">
+            {cell.detail ? <p className="text-xs leading-relaxed text-ink-2">{cell.detail}</p> : null}
+            <FeatureSource cell={cell} />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div>
-      <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[cell.status]}`}>
-        {label}
-      </span>
+      {badge}
       {hasExtra ? (
         <ExpandableDetail>
           {cell.detail ? <p className="text-xs leading-relaxed text-ink-3">{cell.detail}</p> : null}
-          {cell.source ? (
-            <a
-              href={cell.source}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block text-xs text-[var(--accent)] hover:underline"
-            >
-              Source{cell.checked ? `, checked ${cell.checked}` : ''} ↗
-            </a>
-          ) : null}
+          <FeatureSource cell={cell} />
         </ExpandableDetail>
       ) : null}
     </div>
@@ -67,9 +65,10 @@ function SubFeatureValue({ cell }: { cell: FeatureCell }) {
 }
 
 export function FeatureTable({ data, providers }: { data: FeaturesFile; providers: string[] }) {
+  const single = providers.length === 1;
   const isVs = providers.length <= 2;
-  const featureColWidth = isVs ? '40%' : providers.length > 4 ? '15%' : '20%';
-  const providerShare = isVs ? 60 : providers.length > 4 ? 85 : 80;
+  const featureColWidth = single ? '38%' : isVs ? '40%' : providers.length > 4 ? '15%' : '20%';
+  const providerShare = single ? 62 : isVs ? 60 : providers.length > 4 ? 85 : 80;
   const minWidth = isVs ? undefined : `${Math.max(64, 12 + providers.length * 8)}rem`;
 
   return (
@@ -78,7 +77,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
         className={`${isVs ? '' : 'w-full '}table-fixed text-sm`}
         style={{ minWidth, width: isVs ? '100%' : undefined }}
       >
-        <caption className="bg-sunken px-3 py-2 text-left text-xs text-ink-3">
+        <caption className="sr-only">
           {providers.length === 1
             ? `${providerName(providers[0])} features`
             : providers.length === 2
@@ -93,14 +92,14 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
         </colgroup>
         <thead className="bg-sunken text-left text-xs text-ink-3">
           <tr>
-            <th scope="col" className="p-3 font-normal">
+            <th scope="col" className="p-3 align-middle font-normal">
               Feature
             </th>
             {providers.map((provider) => (
-              <th key={provider} scope="col" className="p-3 font-normal">
+              <th key={provider} scope="col" className="p-3 align-middle font-normal">
                 <a
                   href={`/providers/${provider}/`}
-                  className="inline-flex items-center gap-1.5 hover:text-ink hover:underline"
+                  className="flex w-fit items-center gap-1.5 hover:text-ink hover:underline"
                 >
                   <img
                     src={`/logos/${provider}.png`}
@@ -140,12 +139,12 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                       id={`feature-${sub.id}`}
                       className="border-t border-line/50 bg-surface/80 align-top"
                     >
-                      <th scope="row" className="py-2 pr-3 pl-9 text-left font-normal">
+                      <th scope="row" className="py-2.5 pr-3 pl-5 text-left sm:pl-8 font-normal">
                         <span className="text-xs text-ink-2">{sub.label}</span>
                       </th>
                       {providers.map((provider) => (
-                        <td key={provider} className="p-2">
-                          <SubFeatureValue cell={featureCell(data, provider, sub.id)} />
+                        <td key={provider} className="px-3 py-2.5">
+                          <FeatureValue cell={featureCell(data, provider, sub.id)} inline={single} />
                         </td>
                       ))}
                     </FeatureRow>
@@ -168,7 +167,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                   </th>
                   {providers.map((provider) => (
                     <td key={provider} className="p-3">
-                      <FeatureValue cell={featureCell(data, provider, feature.id)} />
+                      <FeatureValue cell={featureCell(data, provider, feature.id)} inline={single} />
                     </td>
                   ))}
                 </FeatureRow>
