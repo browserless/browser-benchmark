@@ -225,6 +225,19 @@ npm run benchmark:infrastructure -- --provider browserless
 npm run benchmark:infrastructure -- --concurrency 5
 ```
 
+The default Track 1 command does not pass Chromium launch flags. To check whether a provider accepts raw
+launch arguments and actually applies them, run the separate capability probe:
+
+```bash
+npm run benchmark:custom-launch
+npm run benchmark:custom-launch -- --provider browserless
+```
+
+That command tests `--window-size=1366,768` and `--force-device-scale-factor=2` on adapters whose session API
+exposes a raw launch-args parameter. It classifies each provider as `verified_supported`,
+`accepted_not_applied`, `restricted`, or `unsupported`, records default and custom-launch `sessionReadyMs`,
+and writes a JSON report under `results/`. It does not write Track 1 ranking rows.
+
 Add `--target-health-preflight` to check selected targets before provider sessions start. This optional,
 provider-neutral check makes one direct HTTP fetch per distinct target (10-second timeout, including the
 body; reads at most 2 MiB of decompressed body data). It uses the existing case-insensitive content assertion

@@ -5,6 +5,11 @@ source for ordinary implementation changes that do not affect how results are pr
 
 ## Unreleased
 
+- Track 1: added an opt-in custom launch arguments capability check (`npm run benchmark:custom-launch`). It
+  tests `--window-size=1366,768` and `--force-device-scale-factor=2` on providers whose adapters expose a raw
+  Chromium launch-args parameter, verifies the flags in-page, and classifies each provider as
+  `verified_supported`, `accepted_not_applied`, `restricted`, or `unsupported`. Default Speed runs, published
+  snapshots, and website rankings are unchanged.
 - Corpus validation: a fetched page is decoded with the charset it declares (the `Content-Type` header, then a
   `<meta>` tag) and no longer always as UTF-8, and a title or heading that contains U+FFFD is not taken as a content
   assertion. Pages in other encodings, such as Shift_JIS, had produced assertions made of replacement characters,

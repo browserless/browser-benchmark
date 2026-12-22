@@ -156,10 +156,19 @@ export const bandwidthProbe = {
 export const browserless: Provider = {
   name: 'browserless',
   envKeys: ['BROWSERLESS_API_KEY'],
-  setup: async ({ stealth }) => ({
-    browserWSEndpoint: browserlessWsUrl(`/?token=${API_KEY}`),
-    stealthTier: stealth,
-  }),
+  launchArgsParameter: 'launch.args',
+  setup: async ({ stealth, launchArgs }) => {
+    // Default Track 1 connections stay on the historical token-only URL. The capability probe is the only
+    // caller that passes launchArgs, encoded as Browserless's documented `launch` query parameter.
+    const launchQuery =
+      launchArgs && launchArgs.length > 0
+        ? `&launch=${encodeURIComponent(JSON.stringify({ args: [...launchArgs] }))}`
+        : '';
+    return {
+      browserWSEndpoint: browserlessWsUrl(`/?token=${API_KEY}${launchQuery}`),
+      stealthTier: stealth,
+    };
+  },
   runIteration: async ({ stealth, target }) => {
     // No real stealth flow for `none` — reuse the shared CDP path via the plain WSS session above.
     if (stealth !== 'full') return runSingleIteration(browserless, { stealth, target });

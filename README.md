@@ -92,6 +92,10 @@ npm run benchmark:infrastructure -- \
   --target wikipedia-web-browser --n 1
 ```
 
+The default Track 1 run does not pass Chromium launch flags. `npm run benchmark:custom-launch` is a separate,
+opt-in capability check for raw launch-arg support. It does not change published Speed rankings. See
+[`benchmark/METHODOLOGY.md`](benchmark/METHODOLOGY.md).
+
 ## Results and corrections
 
 Published Track 1 results use one canonical JSONL file per month and runner region, selected by
