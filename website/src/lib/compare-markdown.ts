@@ -12,8 +12,9 @@ import { compareHeadToHead, HEAD_TO_HEAD_ROWS } from './head-to-head';
 
 const QUALIFIERS = 'Qualifiers: -- not measured, * provisional sample, † not benchmarked, est. estimated cost.';
 
+/** Escapes backslashes before pipes, so text ending in a backslash cannot break out of its table cell. */
 function cell(text: string): string {
-  return text.replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+  return text.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 }
 
 function table(header: string[], rows: string[][]): string {

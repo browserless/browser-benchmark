@@ -14,7 +14,8 @@ export function ComparePicker({ provider, others }: { provider: string; others: 
       className="flex flex-wrap items-end gap-3"
       onSubmit={(event) => {
         event.preventDefault();
-        if (other) window.location.assign(compareHref(provider, other, '#features'));
+        // Only navigate to a provider from the list, never to whatever text the select holds.
+        if (others.includes(other)) window.location.assign(compareHref(provider, other, '#features'));
       }}
     >
       <div>

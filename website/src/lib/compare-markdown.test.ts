@@ -40,7 +40,7 @@ describe('compare markdown', () => {
   });
 
   it('builds a pair page without a shared run and escapes table pipes', () => {
-    const plan = { free: 'Yes (Free)', entry: '$25 / month | annual', concurrency: 'Up to 100' };
+    const plan = { free: 'Yes (Free)', entry: '$25 / month | annual', concurrency: 'Up to 100 \\' };
     const md = buildPairMarkdown({
       a: 'browserless',
       b: 'steel',
@@ -61,6 +61,8 @@ describe('compare markdown', () => {
     assert.match(md, /\*\*BaaS:\*\* Hosted browsers \| over CDP\./);
     assert.match(md, /Product lineup not added yet\./);
     assert.match(md, /\$25 \/ month \\\| annual/);
+    // A trailing backslash is escaped, so it cannot escape the cell's closing pipe.
+    assert.match(md, /\| Up to 100 \\\\ \|/);
     assert.match(md, /\*\*Which is faster\?\*\*/);
     assert.match(
       md,
