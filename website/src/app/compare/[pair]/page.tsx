@@ -16,7 +16,7 @@ import {
   parsePairSlug,
   relatedPairs,
 } from '@/lib/compare';
-import { pairFaq, pairMetrics, pairPageDescription, pairPageTitle, pickGuidance } from '@/lib/compare-copy';
+import { pairFaq, pairMetrics, pairPageDescription, pairPageTitle, pairTldr, pickGuidance } from '@/lib/compare-copy';
 import { buildPairMarkdown } from '@/lib/compare-markdown';
 import { loadFeatures, providerProducts } from '@/lib/features';
 import { antibotName, fmtDate, fmtPct, fmtUsd, providerName } from '@/lib/format';
@@ -239,6 +239,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
   const plansB = pricing?.plans[b] ?? [];
   const planA = planSummary(plansA);
   const planB = planSummary(plansB);
+  const tldr = pairTldr({ summary, metrics, features, a, b, planA, planB });
 
   const pageUrl = `${SITE_URL}/compare/${pairSlug(a, b)}/`;
   const description = pairPageDescription(summary, a, b);
@@ -251,6 +252,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
     metrics,
     guidance,
     faqs,
+    tldr,
     features,
     planA,
     planB,
@@ -362,8 +364,36 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
         </div>
       </nav>
 
+      <section aria-labelledby="tldr-heading" className="pt-8">
+        <div className="rounded-lg border border-accent/30 bg-accent/5 p-5 sm:p-6">
+          <h2 id="tldr-heading" className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">
+            TL;DR
+          </h2>
+          <dl className="mt-3 grid gap-3 text-sm leading-relaxed sm:grid-cols-[7rem_1fr] sm:gap-x-4">
+            {tldr.map((item) => (
+              <div key={item.label} className="contents">
+                <dt className="font-medium text-ink">{item.label}</dt>
+                <dd className="-mt-2 text-ink-2 sm:mt-0">{item.text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-ink-3">
+            No overall winner is declared: which fits depends on your workload.
+            {guidance.length > 0 ? (
+              <>
+                {' '}
+                <a href="#which" className="text-[var(--accent)] hover:underline">
+                  See which to pick
+                </a>
+                .
+              </>
+            ) : null}
+          </p>
+        </div>
+      </section>
+
       {summary ? (
-        <section id="benchmark" className="scroll-mt-28 pt-10">
+        <section id="benchmark" className="scroll-mt-28 pt-14">
           <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Part 1: benchmark</p>
           <h2 className="mt-1 font-display text-2xl text-ink">How {title} measured</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

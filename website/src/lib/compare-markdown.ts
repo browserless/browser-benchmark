@@ -1,5 +1,5 @@
 import { findCell, type Concurrency, type Summary, type TargetSet } from './aggregate';
-import type { PairFaqItem, PairMetric } from './compare-copy';
+import type { PairFaqItem, PairMetric, PairTldrItem } from './compare-copy';
 import { featureCell, featureStatusLabel, providerProducts, type FeaturesFile } from './features';
 import { fmtDate, providerName } from './format';
 import { compareHeadToHead, HEAD_TO_HEAD_ROWS } from './head-to-head';
@@ -119,6 +119,8 @@ export interface PairMarkdownInput {
   metrics: PairMetric[];
   guidance: string[];
   faqs: PairFaqItem[];
+  /** The summary box at the top of the page. */
+  tldr: PairTldrItem[];
   features: FeaturesFile;
   planA: PairPlanSummary;
   planB: PairPlanSummary;
@@ -126,13 +128,14 @@ export interface PairMarkdownInput {
 }
 
 export function buildPairMarkdown(input: PairMarkdownInput): string {
-  const { a, b, title, url, summary, metrics, guidance, faqs, features, planA, planB } = input;
+  const { a, b, title, url, summary, metrics, guidance, faqs, tldr, features, planA, planB } = input;
   const nameA = providerName(a);
   const nameB = providerName(b);
   const parts: string[] = [
     `# ${title}: benchmark results, features and pricing`,
     `Source: ${url}\n\nBrowserless maintains this benchmark. Every provider runs through the same open-source harness, and no overall winner is declared: each metric marks the side that measured better.`,
   ];
+  if (tldr.length) parts.push(`## TL;DR\n\n${tldr.map((item) => `- **${item.label}:** ${item.text}`).join('\n')}`);
 
   if (summary) {
     parts.push(

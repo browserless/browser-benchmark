@@ -50,6 +50,7 @@ describe('compare markdown', () => {
       metrics: [],
       guidance: [],
       faqs: [{ question: 'Which is faster?', answer: 'Not measured yet.' }],
+      tldr: [{ label: 'Plans', text: 'Both have a free tier.' }],
       features,
       planA: plan,
       planB: plan,
@@ -64,6 +65,7 @@ describe('compare markdown', () => {
     // A trailing backslash is escaped, so it cannot escape the cell's closing pipe.
     assert.match(md, /\| Up to 100 \\\\ \|/);
     assert.match(md, /\*\*Which is faster\?\*\*/);
+    assert.match(md, /## TL;DR\n\n- \*\*Plans:\*\* Both have a free tier\./);
     assert.match(
       md,
       /- Stealth mode: Fingerprint spoofing, Browserless: Limited\. Source: https:\/\/example\.com\/stealth, checked 2026-12-20\./,
