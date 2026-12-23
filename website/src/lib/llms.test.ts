@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { allPairs, isIndexedPair, pairRuns, pairSlug } from './compare';
 import { fmtDate, formatRunnerRegion } from './format';
 import { buildLlmsTxt } from './llms';
 import { loadTrack1Releases } from './loader';
+import { providersAcrossRuns } from './provider-profile';
+import { SITE_URL } from './site';
 import { buildBenchmarkVersions, defaultView } from './versions';
 
 describe('buildLlmsTxt', () => {
@@ -17,6 +20,17 @@ describe('buildLlmsTxt', () => {
     assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/about\//);
     assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/other-benchmarks\//);
     assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/providers\/browserbase\//);
+    assert.match(text, /## Compare/);
+    assert.match(text, /feature matrix from each provider's public docs/);
+    const indexed = allPairs(providersAcrossRuns(releases)).filter(
+      ([a, b]) => isIndexedPair(a, b) && pairRuns(releases, a, b).length > 0,
+    );
+    assert.equal(indexed.length, 9);
+    for (const [a, b] of indexed) {
+      assert.match(text, new RegExp(`${SITE_URL}/compare/${pairSlug(a, b)}/`.replaceAll('/', '\\/')));
+    }
+    assert.equal(text.includes(`${SITE_URL}/compare/notte-vs-steel/`), false);
+    assert.ok(text.includes(`- [Compare providers](${SITE_URL}/compare/):`));
     assert.match(text, /https:\/\/github.com\/browserless\/browser-benchmark\/blob\/main\/official_results\//);
     assert.equal(text.includes('\u2014'), false);
     assert.match(

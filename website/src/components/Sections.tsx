@@ -206,19 +206,24 @@ const LLM_TARGETS: { label: string; url: (prompt: string) => string }[] = [
   },
 ];
 
+const LEADERBOARD_LLM_INTRO =
+  'Here is the current view of the Cloud Browser Benchmark leaderboard (an open comparison of browser automation tools). Help me interpret it, and keep the stated caveats; sample sizes, provisional figures, and not-benchmarked providers; intact in any comparison.';
+
 export function CopyPageButton({
   getMarkdown,
   disabled = false,
+  llmIntro = LEADERBOARD_LLM_INTRO,
 }: {
   getMarkdown: () => string;
+  /** The sentence that introduces the markdown when it is handed to an assistant. */
+  llmIntro?: string;
   /** Set while the page shows another view's data, so the copy can't pair it with the selected view's URL. */
   disabled?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
 
-  const llmPrompt = () =>
-    `Here is the current view of the Cloud Browser Benchmark leaderboard (an open comparison of browser automation tools). Help me interpret it, and keep the stated caveats; sample sizes, provisional figures, and not-benchmarked providers; intact in any comparison.\n\n${getMarkdown()}`;
+  const llmPrompt = () => `${llmIntro}\n\n${getMarkdown()}`;
 
   return (
     <div className="relative inline-flex text-sm">

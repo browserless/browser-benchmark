@@ -11,6 +11,8 @@ import {
 } from '../src/lib/loader';
 import { buildRegionalSummary, historyEntry, findCell, type Summary, type TargetSet } from '../src/lib/aggregate';
 import { COST_MIN_SESSION_S } from '../src/config';
+import { pairRedirects } from '../src/lib/compare';
+import { providersAcrossRuns } from '../src/lib/provider-profile';
 import { fmtDate } from '../src/lib/format';
 import { rowsDataPath, summaryDataPath, withoutRows } from '../src/lib/summary-data';
 import { buildBenchmarkVersions } from '../src/lib/versions';
@@ -27,6 +29,8 @@ import { buildBenchmarkVersions } from '../src/lib/versions';
  *  - public/api/rows/<month>-<region>.json
  *                              that view's per-target rows, fetched only when
  *                              the row detail or failure explorer needs them
+ *  - public/_redirects         Netlify 301s from each /compare/<b>-vs-<a>/ to
+ *                              the pair's canonical /compare/<a>-vs-<b>/
  *
  * Runs as the first step of `npm run website:build`.
  */
@@ -127,6 +131,15 @@ fs.writeFileSync(
       fileName: run.fileName,
     })),
   ),
+);
+
+// Compare pages are generated in one order per pair; the reverse order redirects to it.
+fs.writeFileSync(
+  path.join(OUT, '..', '_redirects'),
+  pairRedirects(providersAcrossRuns(loadTrack1Releases()))
+    .flatMap(({ from, to }) => [`${from} ${to} 301`, `${from.replace(/\/$/, '')} ${to} 301`])
+    .map((line) => `${line}\n`)
+    .join(''),
 );
 
 if (runs.length === 0) {

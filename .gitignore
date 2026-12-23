@@ -25,6 +25,7 @@ results/
 website/.next/
 website/out/
 website/public/api/
+website/public/_redirects
 website/next-env.d.ts
 *.tsbuildinfo
 .netlify/
