@@ -4,11 +4,13 @@ import { isatty } from 'node:tty';
 import {
   computeCost,
   proxyCostUnknown,
+  runMultiPageSession,
   runSingleIteration,
   summarize,
   type IterationResult,
   type PricingEntry,
 } from './providers/runner.js';
+import { summarizeMultiPage, type MultiPageSessionResult } from './providers/multi-page.js';
 import { TARGET_SET_SCHEMA_VERSIONS, targetCatalogFromSnapshot, type TargetSetName } from './providers/targets.js';
 import { providers } from './providers/index.js';
 import { BROWSERLESS_RECOVERY_POLICY } from './providers/browserless.js';
@@ -34,6 +36,10 @@ import { readMonthlySnapshot } from './corpus/snapshot.js';
 // --target <known id>  (repeatable) narrows to specific targets within the applicable selected set(s).
 // --snapshot <path>    immutable monthly snapshot replacing the protected target set. The same file must be
 //                      supplied to every region and retry in a published run.
+// --scenario <single-page|multi-page|both>
+//                      single-page is the historical default: one session per target. multi-page opens one
+//                      session and visits 3 to 5 baseline pages in order. both writes both row types.
+// --pages-per-session <3|4|5>  multi-page session length. Default 4.
 const args = parseArgs({
   options: {
     provider: { type: 'string', multiple: true },
@@ -43,6 +49,8 @@ const args = parseArgs({
     targets: { type: 'string' },
     target: { type: 'string', multiple: true },
     snapshot: { type: 'string' },
+    scenario: { type: 'string' },
+    'pages-per-session': { type: 'string' },
     'target-health-preflight': { type: 'boolean', default: false },
   },
 });
@@ -50,7 +58,7 @@ const args = parseArgs({
 const monthlySnapshot = args.values.snapshot ? await readMonthlySnapshot(args.values.snapshot) : undefined;
 const targetCatalog = monthlySnapshot ? targetCatalogFromSnapshot(monthlySnapshot) : undefined;
 const plan = buildInfrastructureRunPlan(args.values, providers, process.env, targetCatalog);
-const { selectedProviders, sampleSize, explicitTargetSet } = plan;
+const { selectedProviders, sampleSize, explicitTargetSet, scenarios, pagesPerSession } = plan;
 const region = resolveRegion();
 // Resolve before opening any paid session so an invalid provider-region value fails the whole run up front.
 const providerRegions = new Map(selectedProviders.map((provider) => [provider.name, provider.providerRegion?.()]));
@@ -90,6 +98,8 @@ const resultsWriter = createResultsWriter<Track1Row>('track1', {
   pricingSchemaVersion: (pricing as unknown as { schema_version: number }).schema_version,
   pricingLastUpdated: (pricing as unknown as { last_updated: string }).last_updated,
   sampleSize,
+  scenario: scenarios.length === 2 ? 'both' : scenarios[0],
+  ...(scenarios.includes('multi-page') ? { pagesPerSession } : {}),
   ...(monthlySnapshot
     ? {
         targetSnapshot: {
@@ -126,7 +136,7 @@ function reportRow(row: Track1Row) {
 function reportPlannedMatrix(cells: number, setsUsed: Set<TargetSetName>): void {
   console.error(
     `Planned matrix: ${cells} cells x ${sampleSize} iterations = ${cells * sampleSize} sessions ` +
-      `(target sets: ${[...setsUsed].join(', ')}, region: ${region}).`,
+      `(target sets: ${[...setsUsed].join(', ')}, scenario: ${scenarios.join('+')}, region: ${region}).`,
   );
   if (region === UNKNOWN_REGION) {
     console.error(
@@ -164,15 +174,77 @@ async function runProvider(
   let skippedCells = planningSkips.reduce((sum, skip) => sum + skip.cellCount, 0);
   const withSkipCount = (label: string) => (skippedCells > 0 ? `${label} — ${skippedCells} skipped` : label);
 
-  for (const { stealth, setName, target, concurrency } of cells) {
-    const cellLabel = `stealth=${stealth} target=${target.id} concurrency=${concurrency}`;
-    progress.update(withSkipCount(`${cellLabel} — iteration 0/${sampleSize}`));
+  for (const { stealth, setName, target, targets, concurrency, scenario } of cells) {
+    const cellLabel = `scenario=${scenario} stealth=${stealth} target=${target.id} concurrency=${concurrency}`;
+    progress.update(withSkipCount(`${cellLabel}: iteration 0/${sampleSize}`));
     const batches = Math.ceil(sampleSize / concurrency);
+    let landed = 0;
+    const markLanded = () => {
+      landed += 1;
+      progress.update(withSkipCount(`${cellLabel}: iteration ${landed}/${sampleSize}`));
+    };
+
+    if (scenario === 'multi-page') {
+      const results: MultiPageSessionResult[] = [];
+      for (let i = 0; i < batches; i++) {
+        const batchSize = Math.min(concurrency, sampleSize - results.length);
+        const batch = await Promise.allSettled(
+          Array.from({ length: batchSize }, () =>
+            runMultiPageSession(provider, { stealth, targets }).then((result) => {
+              markLanded();
+              return result;
+            }),
+          ),
+        );
+        const rejected = batch.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+        if (rejected) throw rejected.reason;
+        results.push(...batch.map((r) => (r as PromiseFulfilledResult<MultiPageSessionResult>).value));
+      }
+
+      const summary = summarizeMultiPage(results, concurrency);
+      if (summary.allFailed) {
+        skippedCells += 1;
+        skips.note(
+          'no iteration reached content, no timing data',
+          `SKIP: ${provider.name} @ stealth=${stealth} target=${target.id} concurrency=${concurrency}: ` +
+            `0/${summary.sampleSize} sessions reached content, no timing data. ` +
+            `First error: ${summary.sampleErrorMessage}`,
+        );
+      }
+
+      const entry = (pricing as unknown as { providers: Record<string, PricingEntry> }).providers[provider.name];
+      const measuredProxyGb = summary.proxyBytesTransferred !== null ? summary.proxyBytesTransferred / 1e9 : 0;
+      const cost =
+        entry && summary.fullRoundTrip && !proxyCostUnknown(entry, stealth, summary.proxyBytesTransferred)
+          ? computeCost(provider.name, entry, stealth, summary.fullRoundTrip.meanMs, measuredProxyGb, 0)
+          : null;
+
+      reportRow({
+        provider: provider.name,
+        stealthTier: stealth,
+        region,
+        providerRegion: providerRegions.get(provider.name),
+        browserlessWsEndpoint: provider.name === 'browserless' ? browserlessWsEndpoint : undefined,
+        targetSet: setName,
+        target: target.id,
+        url: targets[0].url,
+        concurrency,
+        scenario: 'multi-page',
+        pagesPerSession: targets.length,
+        pageTargets: targets.map((item) => item.id),
+        ...summary,
+        cost,
+        proxyGbMeasured: summary.proxyBytesTransferred !== null,
+        captchaSolvesMeasured: false,
+      });
+      progress.complete();
+      continue;
+    }
+
     const results: IterationResult[] = [];
     // Ticks per iteration, not per batch: at concurrency 5, a batch is 5 iterations landing at once,
     // so waiting for the whole batch to update the label would freeze it for as long as the slowest of
     // the 5 takes, even though the other 4 already finished.
-    let landed = 0;
     for (let i = 0; i < batches; i++) {
       const batchSize = Math.min(concurrency, sampleSize - results.length);
       const runIteration = provider.runIteration ?? ((opts) => runSingleIteration(provider, opts));
@@ -183,8 +255,7 @@ async function runProvider(
       const batch = await Promise.allSettled(
         Array.from({ length: batchSize }, () =>
           runIteration({ stealth, target }).then((result) => {
-            landed += 1;
-            progress.update(withSkipCount(`${cellLabel} — iteration ${landed}/${sampleSize}`));
+            markLanded();
             return result;
           }),
         ),

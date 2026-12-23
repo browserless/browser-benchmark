@@ -71,6 +71,17 @@ export const taskResultSchema = z.object({
 export const statsSchema = z
   .object({ meanMs: finite, medianMs: finite, stdDevMs: finite, minMs: finite, maxMs: finite })
   .strict();
+export const pageVisitSchema = z
+  .object({
+    target: z.string().min(1),
+    url: z.string().min(1),
+    navigationMs: nullablePersistedNumber,
+    pageMs: nullablePersistedNumber,
+    failed: z.boolean(),
+    blocked: z.boolean(),
+    errorMessage: z.string().nullish(),
+  })
+  .strict();
 export const iterationSchema = z
   .object({
     sessionReadyMs: nullablePersistedNumber,
@@ -79,6 +90,19 @@ export const iterationSchema = z
     failed: z.boolean(),
     blocked: z.boolean(),
     errorMessage: z.string().nullish(),
+    pages: z.array(pageVisitSchema).min(1).optional(),
+  })
+  .strict();
+export const pageSummarySchema = z
+  .object({
+    target: z.string().min(1),
+    url: z.string().min(1),
+    navigation: statsSchema.nullable(),
+    page: statsSchema.nullable(),
+    failureRate: finite,
+    blockedRate: finite,
+    bypassRate: finite,
+    sampleSize: z.number().int().nonnegative(),
   })
   .strict();
 export const costSchema = z
@@ -101,6 +125,11 @@ export const track1RowSchema = z
     sessionReady: statsSchema.nullable(),
     navigation: statsSchema.nullable(),
     fullRoundTrip: statsSchema.nullable(),
+    amortizedRoundTrip: statsSchema.nullable().optional(),
+    scenario: z.enum(['single-page', 'multi-page']).optional(),
+    pagesPerSession: z.number().int().min(3).max(5).optional(),
+    pageTargets: z.array(z.string().min(1)).min(3).max(5).optional(),
+    pages: z.array(pageSummarySchema).min(3).max(5).optional(),
     navigationModel: z.enum(['client', 'provider']),
     failureRate: finite,
     blockedRate: finite,
@@ -226,6 +255,8 @@ export const track1MetadataSchema = commonMetadata
     pricingSchemaVersion: z.number().int(),
     pricingLastUpdated: z.string(),
     sampleSize: z.number().int().positive(),
+    scenario: z.enum(['single-page', 'multi-page', 'both']).optional(),
+    pagesPerSession: z.number().int().min(3).max(5).optional(),
     targetSnapshot: targetSnapshotMetadataSchema.optional(),
     anchorRerunReview: z
       .object({
