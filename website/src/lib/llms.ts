@@ -89,6 +89,15 @@ export function buildLlmsTxt(): string {
       'low',
     ),
     '',
+    'Median in-session navigation, baseline targets, concurrency 1, lower is better:',
+    ...rankedLines(
+      summary,
+      'baseline',
+      (cell) => cell.navigationMs.value,
+      (value) => fmtDurationMs(value),
+      'low',
+    ),
+    '',
   );
 
   if (hasFullStealthCoverage(summary)) {

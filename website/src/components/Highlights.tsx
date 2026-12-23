@@ -2,7 +2,7 @@
 
 import { hasFullStealthCoverage, type Summary } from '@/lib/aggregate';
 import { COST_MIN_SESSION_S } from '@/config';
-import { fmtMs, fmtPct, fmtUsd } from '@/lib/format';
+import { fmtDurationMs, fmtPct, fmtUsd } from '@/lib/format';
 import { METRICS, selectChart, type MetricAccessor } from '@/lib/select';
 import { ProviderLabel, ProviderListRow } from './ui';
 
@@ -23,6 +23,13 @@ interface HighlightSpec {
   metric: MetricAccessor;
   format: (v: number) => string;
   scopeNote: string;
+  /** Optional companion metric shown beside the ranked figure, without changing rank order. */
+  companion?: {
+    metric: MetricAccessor;
+    label: string;
+    format: (v: number) => string;
+    note: string;
+  };
 }
 
 const SPECS: HighlightSpec[] = [
@@ -30,12 +37,18 @@ const SPECS: HighlightSpec[] = [
     id: 'speed',
     anchor: '#speed',
     title: 'Speed per browser',
-    metricLabel: 'Median full round trip · Lower is better',
+    metricLabel: 'Median full round trip, with in-session navigation · Lower is better',
     direction: 'lower',
     targetSet: 'baseline',
     metric: METRICS.fullRoundTrip,
-    format: (v) => `${fmtMs(v)} ms`,
+    format: (v) => fmtDurationMs(v),
     scopeNote: 'baseline targets · concurrency 1',
+    companion: {
+      metric: METRICS.navigation,
+      label: 'nav',
+      format: (v) => fmtDurationMs(v),
+      note: 'Full round trip includes session startup and teardown. Navigation is page load after the session is ready.',
+    },
   },
   {
     id: 'reliability',
@@ -89,6 +102,10 @@ export function Highlights({ summary }: { summary: Summary }) {
           // comparableOnly off so every provider with a value appears; provisional
           // (single-sample) figures are shown muted and marked, never dropped.
           const sel = selectChart(summary, spec.targetSet, '1', null, false, spec.metric);
+          const companionSel = spec.companion
+            ? selectChart(summary, spec.targetSet, '1', null, false, spec.companion.metric)
+            : null;
+          const companionByProvider = new Map((companionSel?.data ?? []).map((d) => [d.provider, d.value] as const));
           const ranked = sel.data
             .filter((d) => d.value != null)
             .sort((a, b) => (spec.direction === 'lower' ? a.value! - b.value! : b.value! - a.value!));
@@ -107,30 +124,43 @@ export function Highlights({ summary }: { summary: Summary }) {
                 </a>
               </div>
               <p className="mt-0.5 text-xs text-ink-3">{spec.metricLabel}</p>
+              {spec.companion && <p className="mt-1 text-[11px] leading-relaxed text-ink-4">{spec.companion.note}</p>}
               <ol className="mt-3 space-y-1.5">
-                {ranked.map((d) => (
-                  <ProviderListRow
-                    key={d.provider}
-                    slug={d.provider}
-                    className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-2 rounded-sm"
-                  >
-                    <ProviderLabel
+                {ranked.map((d) => {
+                  const companionValue = spec.companion ? (companionByProvider.get(d.provider) ?? null) : null;
+                  return (
+                    <ProviderListRow
+                      key={d.provider}
                       slug={d.provider}
-                      href={`/providers/${d.provider}/`}
-                      className={`truncate text-xs !font-normal ${d.provisional ? '!text-ink-4' : '!text-ink-2'}`}
-                    />
-                    <span className="h-3 rounded-sm bg-sunken">
-                      <span
-                        className="block h-full rounded-sm bg-accent"
-                        style={{ width: `${Math.max(2, (d.value! / max) * 100)}%`, opacity: d.provisional ? 0.4 : 1 }}
+                      className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-2 rounded-sm"
+                    >
+                      <ProviderLabel
+                        slug={d.provider}
+                        href={`/providers/${d.provider}/`}
+                        className={`truncate text-xs !font-normal ${d.provisional ? '!text-ink-4' : '!text-ink-2'}`}
                       />
-                    </span>
-                    <span className={`num text-xs ${d.provisional ? 'text-ink-4' : 'text-ink'}`}>
-                      {spec.format(d.value!)}
-                      {d.provisional ? '*' : ''}
-                    </span>
-                  </ProviderListRow>
-                ))}
+                      <span className="h-3 rounded-sm bg-sunken">
+                        <span
+                          className="block h-full rounded-sm bg-accent"
+                          style={{ width: `${Math.max(2, (d.value! / max) * 100)}%`, opacity: d.provisional ? 0.4 : 1 }}
+                        />
+                      </span>
+                      <span className={`num text-right text-xs ${d.provisional ? 'text-ink-4' : 'text-ink'}`}>
+                        <span className="block">
+                          {spec.format(d.value!)}
+                          {d.provisional ? '*' : ''}
+                        </span>
+                        {spec.companion && (
+                          <span className={`block text-[11px] ${d.provisional ? 'text-ink-4' : 'text-ink-3'}`}>
+                            {spec.companion.label}{' '}
+                            {companionValue == null ? '--' : spec.companion.format(companionValue)}
+                            {d.provisional && companionValue != null ? '*' : ''}
+                          </span>
+                        )}
+                      </span>
+                    </ProviderListRow>
+                  );
+                })}
               </ol>
               {ranked.length === 0 && <p className="mt-3 text-xs text-ink-3">No measured values for this metric.</p>}
               <p className="mt-3 text-[11px] text-ink-4">

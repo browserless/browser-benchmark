@@ -25,6 +25,8 @@ describe('buildLlmsTxt', () => {
         `Default homepage view: ${fmtDate(summary.meta.timestamp)}, ${formatRunnerRegion(summary.meta.region)}`,
       ),
     );
+    assert.match(text, /Median full round trip, baseline targets, concurrency 1, lower is better:/);
+    assert.match(text, /Median in-session navigation, baseline targets, concurrency 1, lower is better:/);
     for (const run of releases) {
       assert.match(text, new RegExp(run.fileName.replaceAll('.', '\\.')));
     }

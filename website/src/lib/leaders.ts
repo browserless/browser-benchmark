@@ -66,12 +66,14 @@ export function leaderSummaries(summary: Summary, ctx: LeaderContext): string[] 
 
   const bypass = rank(cells, providers, targetSet, concurrency, antibot, (c) => c.bypassRate.value, 'high');
   const frt = rank(cells, providers, targetSet, concurrency, antibot, (c) => c.fullRoundTripMs.value, 'low');
+  const navigation = rank(cells, providers, targetSet, concurrency, antibot, (c) => c.navigationMs.value, 'low');
   const consistency = rank(cells, providers, targetSet, concurrency, antibot, (c) => c.consistencyMs.value, 'low');
   const cost = rank(cells, providers, targetSet, concurrency, antibot, (c) => c.costAt10MinUsd, 'low');
 
   const lines = [
     leaderLine('Highest bypass rate', bypass, (v) => fmtPct(v), scope),
     leaderLine('Fastest full round trip', frt, (v) => `${fmtMs(v)} ms median`, scope),
+    leaderLine('Fastest in-session navigation', navigation, (v) => `${fmtMs(v)} ms median`, scope),
     leaderLine('Most consistent round trip', consistency, (v) => `σ ${fmtMs(v)} ms`, scope),
     leaderLine(
       'Lowest list price per standard browser hour',
@@ -121,6 +123,7 @@ function headlineFaq(summary: Summary): FaqItem[] {
     : run;
 
   const speed = rank(cells, providers, 'baseline', 1, null, (c) => c.fullRoundTripMs.value, 'low');
+  const navigation = rank(cells, providers, 'baseline', 1, null, (c) => c.navigationMs.value, 'low');
   const cost = rank(cells, providers, 'baseline', 1, null, (c) => c.costPer1000Usd.value, 'low');
   const hasStealth = hasFullStealthCoverage(summary);
   const bypass = hasStealth ? rank(cells, providers, 'protected', 1, null, (c) => c.bypassRate.value, 'high') : [];
@@ -137,12 +140,20 @@ function headlineFaq(summary: Summary): FaqItem[] {
   const faq: FaqItem[] = [
     {
       question: 'What is the fastest cloud browser for web automation?',
-      answer: rankedAnswer(
-        `${run}, the fastest providers by median full round trip (request a session, load the page, verify its content) on open targets, one session at a time, were`,
-        speed,
-        msFmt,
-        'Latency depends on where you measure from, so these figures apply to this region.',
-      ),
+      answer: [
+        rankedAnswer(
+          `${run}, the fastest providers by median full round trip (request a session, load the page, verify its content) on open targets, one session at a time, were`,
+          speed,
+          msFmt,
+          'Full round trip includes session startup and teardown.',
+        ),
+        rankedAnswer(
+          'By median in-session navigation (page load after a session is ready) on the same targets, the fastest were',
+          navigation,
+          msFmt,
+          'Latency depends on where you measure from, so these figures apply to this region.',
+        ),
+      ].join(' '),
     },
     {
       question: 'Which cloud browser is most reliable on protected sites?',
