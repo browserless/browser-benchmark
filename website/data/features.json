@@ -1063,10 +1063,8 @@
           "checked": "2026-12-20"
         },
         "recording_har": {
-          "status": "limited",
-          "detail": "No built-in HAR export; docs show recording HAR locally with Playwright",
-          "source": "https://docs.browserbase.com/platform/browser/observability/observability",
-          "checked": "2026-12-20"
+          "status": "unknown",
+          "todo": "Observability docs show recording a HAR with Playwright on the client. That is not a Browserbase HAR export, and the docs do not say Browserbase lacks HAR export. Rechecked 2026-12-23. A provider statement or a hands-on test would settle it."
         },
         "recording_replay": {
           "status": "yes",
@@ -1882,9 +1880,9 @@
         },
         "recording_har": {
           "status": "no",
-          "detail": "Steel does not store HAR files. Playwright 1.60+ can record one client-side over its connection to the session.",
+          "detail": "Steel does not save HAR files itself. Playwright records one on the machine that runs your code.",
           "source": "https://steel.dev/docs/observability/record-a-har-file",
-          "checked": "2026-12-20"
+          "checked": "2026-12-23"
         },
         "recording_replay": {
           "status": "yes",
@@ -2013,9 +2011,9 @@
         },
         "dedicated_infra": {
           "status": "limited",
-          "detail": "Enterprise: Steel can reserve browser pools. Open-source Steel Browser can be self-hosted. No single-tenant cloud option is described in the docs.",
-          "source": "https://steel.dev/docs/platform/limits",
-          "checked": "2026-12-20"
+          "detail": "Residency outside the US: dedicated deployments or reserved compute. Enterprise reserves browser pools. Steel Browser can be self-hosted.",
+          "source": "https://steel.dev/blog/ai-agent-security",
+          "checked": "2026-12-23"
         },
         "dashboard": {
           "status": "yes",
@@ -2987,10 +2985,8 @@
           "checked": "2026-12-20"
         },
         "regions": {
-          "status": "limited",
-          "detail": "Migration guide says Notte does not offer region selection. Hosting location is not published.",
-          "source": "https://docs.notte.cc/docs/get-started/migrate",
-          "checked": "2026-12-23"
+          "status": "unknown",
+          "todo": "The migration guide says Notte does not offer region selection. That does not say where sessions run, and no hosting location is published. Rechecked 2026-12-23. A provider statement of where sessions run would settle it."
         },
         "self_hosting": {
           "status": "limited",
