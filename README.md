@@ -92,9 +92,10 @@ npm run benchmark:infrastructure -- \
   --target wikipedia-web-browser --n 1
 ```
 
-The default Track 1 run does not pass Chromium launch flags. `npm run benchmark:custom-launch` is a separate,
-opt-in capability check for raw launch-arg support. It does not change published Speed rankings. See
-[`benchmark/METHODOLOGY.md`](benchmark/METHODOLOGY.md).
+The default Track 1 run still opens one session per page and does not pass Chromium launch flags.
+`--scenario multi-page` measures 3 to 5 baseline pages inside one session at the same concurrency levels.
+`npm run benchmark:custom-launch` is a separate, opt-in capability check for raw launch-arg support. Neither
+optional path changes published Speed rankings. See [`benchmark/METHODOLOGY.md`](benchmark/METHODOLOGY.md).
 
 ## Results and corrections
 

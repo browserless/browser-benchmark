@@ -161,6 +161,31 @@ test('buildInfrastructureRunPlan rejects a selection with no runnable cells', ()
   );
 });
 
+test('buildInfrastructureRunPlan keeps the default matrix single-page and can add multi-page baseline sessions', () => {
+  const available = [provider('first')];
+  const env = configured(available);
+  const defaults = buildInfrastructureRunPlan({ provider: ['first'], stealth: 'none', n: '5' }, available, env);
+  assert.ok(defaults.cells.every((cell) => cell.scenario === 'single-page' && cell.targets.length === 1));
+
+  const multi = buildInfrastructureRunPlan(
+    { provider: ['first'], stealth: 'none', scenario: 'multi-page', n: '5' },
+    available,
+    env,
+  );
+  assert.ok(multi.cells.length > 0);
+  assert.ok(multi.cells.every((cell) => cell.scenario === 'multi-page' && cell.setName === 'baseline'));
+  assert.ok(multi.cells.every((cell) => cell.targets.length >= 3 && cell.targets.length <= 5));
+  assert.equal(multi.pagesPerSession, 4);
+
+  const both = buildInfrastructureRunPlan(
+    { provider: ['first'], stealth: 'none', scenario: 'both', n: '5' },
+    available,
+    env,
+  );
+  assert.ok(both.cells.some((cell) => cell.scenario === 'single-page'));
+  assert.ok(both.cells.some((cell) => cell.scenario === 'multi-page'));
+});
+
 test('buildInfrastructureRunPlan uses one supplied monthly catalog for full stealth and protected controls', () => {
   const available = [provider('first')];
   const monthlyTarget = {

@@ -42,6 +42,52 @@ test('Track 1 accepts only the concurrency levels supported by the runner and we
     assert.equal(track1RowSchema.safeParse({ ...row, concurrency }).success, false);
 });
 
+test('Track 1 accepts optional multi-page session fields without breaking historical rows', () => {
+  const row = track1RowFixture();
+  assert.ok(track1RowSchema.safeParse(row).success);
+  assert.ok(
+    track1RowSchema.safeParse({
+      ...row,
+      scenario: 'multi-page',
+      pagesPerSession: 3,
+      pageTargets: ['a', 'b', 'c'],
+      amortizedRoundTrip: { meanMs: 400, medianMs: 400, stdDevMs: 10, minMs: 390, maxMs: 410 },
+      pages: [
+        {
+          target: 'a',
+          url: 'https://example.com/a',
+          navigation: { meanMs: 100, medianMs: 100, stdDevMs: 5, minMs: 90, maxMs: 110 },
+          page: { meanMs: 140, medianMs: 140, stdDevMs: 5, minMs: 130, maxMs: 150 },
+          failureRate: 0,
+          blockedRate: 0,
+          bypassRate: 1,
+          sampleSize: 9,
+        },
+        {
+          target: 'b',
+          url: 'https://example.com/b',
+          navigation: null,
+          page: null,
+          failureRate: 1,
+          blockedRate: 0,
+          bypassRate: 0,
+          sampleSize: 9,
+        },
+        {
+          target: 'c',
+          url: 'https://example.com/c',
+          navigation: { meanMs: 120, medianMs: 120, stdDevMs: 5, minMs: 110, maxMs: 130 },
+          page: { meanMs: 160, medianMs: 160, stdDevMs: 5, minMs: 150, maxMs: 170 },
+          failureRate: 0,
+          blockedRate: 0,
+          bypassRate: 1,
+          sampleSize: 9,
+        },
+      ],
+    }).success,
+  );
+});
+
 test('Track 1 accepts optional provider-region provenance without breaking historical rows', () => {
   const row = track1RowFixture();
   assert.ok(track1RowSchema.safeParse(row).success);

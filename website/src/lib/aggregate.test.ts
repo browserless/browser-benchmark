@@ -510,6 +510,31 @@ describe('buildSummary', () => {
     assert.equal(localFull.protectedMeasuredFrom, undefined);
   });
 
+  it('ignores multi-page session rows when computing published single-page rankings', () => {
+    const single = sampledRow({ provider: 'p1', target: 'target-a' });
+    const multi = sampledRow({
+      provider: 'p1',
+      target: 'multi-page:target-a+target-b+target-c',
+      scenario: 'multi-page',
+      pagesPerSession: 3,
+      pageTargets: ['target-a', 'target-b', 'target-c'],
+      fullRoundTrip: stats(9000, 250),
+      bypassRate: 0,
+    });
+    const summary = buildSummary([
+      {
+        fileName: 'mixed.jsonl',
+        meta: { region: 'us-west', timestamp: '2026-10-01T00:00:00.000Z' } as RunFile['meta'],
+        rows: [single, multi],
+      },
+    ]);
+    assert.deepEqual(
+      summary.rows.map((row) => row.target),
+      ['target-a'],
+    );
+    assert.equal(findCell(summary.cells, 'p1', 'baseline', 1, null)?.fullRoundTripMs.value, 3000);
+  });
+
   it('derives providers, antibot target counts, and pricing coverage from data', () => {
     const rows: ResultRow[] = [
       sampledRow({

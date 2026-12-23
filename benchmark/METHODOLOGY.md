@@ -92,6 +92,23 @@ The first batch is stored separately as `firstBatch`. With the default 10 iterat
 
 Each row preserves mean, median, standard deviation, minimum, and maximum latency for successful steady-state iterations. The public site primarily compares per-target medians and shows the number of iterations and targets behind each aggregate.
 
+### Multi-page sessions
+
+The default Track 1 scenario remains one page per session. That keeps historical snapshots comparable, but it also weights `fullRoundTripMs` toward session startup: every measured page pays `sessionReadyMs` again.
+
+A second, provider-neutral scenario measures a realistic multi-step workflow without raising the concurrency burst. `--scenario multi-page` opens one session, then visits 3 to 5 baseline pages in catalog order on the same tab. `--pages-per-session` defaults to 4. The same concurrency levels, `1` and `5`, still apply: concurrency 5 opens five of these sessions at once, not five times as many pages in parallel.
+
+Each multi-page session records:
+
+- `sessionReadyMs` once, when the connected page is usable
+- per-page `navigationMs` and page time, plus the same reached-content, blocked, and failed outcomes as the single-page path
+- session-level `fullRoundTripMs` from session request through teardown
+- `amortizedRoundTripMs`, the session wall clock divided by the number of pages that reached content
+
+The runner continues through the remaining pages after a blocked or failed visit, so one bad page does not hide the rest of the session. Multi-page cells run only on the baseline set with stealth `none`. Protected and full-stealth work stays on the single-page path, including providers whose full-stealth transport is not CDP.
+
+`--scenario both` writes single-page and multi-page rows into the same file. Rows without a `scenario` field, and rows marked `single-page`, remain the published ranking inputs. The website currently ignores `scenario: "multi-page"` rows so older snapshots and the public leaderboard stay unchanged until a dedicated multi-page release is published.
+
 ### Custom launch arguments capability check
 
 The default Track 1 Speed baseline does not pass Chromium launch flags. Providers keep the window size and device scale they chose, so the published comparison stays provider-neutral and apples-to-apples.
@@ -128,6 +145,7 @@ A live result can depend on plan allowlists. Documented support is not treated a
 - `sessionReadyMs`: session request through a usable new page
 - `navigationMs`: navigation start through `domcontentloaded`, excluding any challenge solving afterward
 - `fullRoundTripMs`: the complete wall clock from session request through teardown
+- `amortizedRoundTripMs`: multi-page sessions only; session wall clock divided by pages that reached content
 - consistency: standard deviation of successful full-round-trip measurements
 
 All current providers report client-observed navigation timing. Historical rows may carry `navigationModel: "provider"`; those navigation values exclude part of the client network path and are not combined with client-observed navigation rankings. Full round trip remains client wall-clock time in either model.
@@ -252,6 +270,7 @@ Start with the workload, not the overall rank:
 - Browserless maintains this benchmark and is one of the measured providers. Public code, raw result files, explicit caveats, and correction history are the controls for that conflict—not a claim of neutrality.
 - Browserless's Track 1 full-stealth sessions also enable `blockAds`, `blockConsentModals` and `humanlike` (see `providers/browserless.ts`). Ad and cookie-consent blocking can stop a banner from hiding the text a target's `containsText` check looks for, which can raise Browserless's full-tier success rate on such pages. No other provider's adapter currently enables ad or consent-banner blocking; they use only their stealth, proxy and CAPTCHA settings. Aligning these settings across providers needs a new full-stealth run, so until then compare full-tier results on pages with consent banners with this difference in mind.
 - The Browserless Track 2 harness reaches Browserless's hosted agent through its documented Agent Run API (`POST /agent/run`), which Browserless marks as beta and offers on its Cloud plans, with a normal API key on the public production endpoint and default run settings. Its response shape may change while it is in beta.
+- Published Track 1 rankings still use the single-page scenario. Multi-page session rows can be collected with `--scenario multi-page` or `--scenario both`, but they are not mixed into the current public leaderboard.
 - Custom Chromium launch-arg support is measured only by the separate `benchmark:custom-launch` probe. Default Speed results do not pass launch flags, and capability-check output is not mixed into published rankings.
 - No benchmark replaces testing against your own sites, tasks, account limits, and deployment regions.
 
@@ -267,6 +286,7 @@ cp .env.example .env
 export BENCHMARK_REGION=us-west
 
 npm run benchmark:infrastructure  # Track 1; billable provider calls
+npm run benchmark:infrastructure -- --scenario multi-page --stealth none --targets baseline
 npm run benchmark:custom-launch   # optional launch-args capability check; billable, not a ranking input
 npm run benchmark:agentic         # Track 2; billable provider calls
 ```
