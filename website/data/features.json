@@ -642,7 +642,7 @@
         },
         "recording_har": {
           "status": "unknown",
-          "todo": "No mention of HAR capture or export anywhere in docs.browserless.io (searched llms-full.txt)"
+          "todo": "No mention of HAR capture or export anywhere in docs.browserless.io (searched llms-full.txt). Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "recording_replay": {
           "status": "yes",
@@ -1018,23 +1018,25 @@
         },
         "stealth_headless_detection": {
           "status": "unknown",
-          "todo": "Docs do not mention headless-signal patching specifically; only 'real browser fingerprints' on Verified. Ask Browserbase or find an explicit statement."
+          "todo": "Docs do not mention headless-signal patching specifically; only 'real browser fingerprints' on Verified. Ask Browserbase or find an explicit statement. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "stealth_tls_fingerprint": {
           "status": "unknown",
-          "todo": "No statement about the session's TLS fingerprint in the provider docs or site"
+          "todo": "No statement about the session's TLS fingerprint in the provider docs or site. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "captcha_recaptcha": {
-          "status": "unknown",
-          "todo": "Docs say 'supported CAPTCHA challenges' without listing types; a reCAPTCHA demo URL appears only in sample code."
+          "status": "limited",
+          "detail": "CAPTCHA guide example opens the Google reCAPTCHA v2 demo and waits for solve events. v3 is not named.",
+          "source": "https://docs.browserbase.com/platform/identity/captcha-solving",
+          "checked": "2026-12-23"
         },
         "captcha_hcaptcha": {
           "status": "unknown",
-          "todo": "Docs say 'supported CAPTCHA challenges' without listing types; hCaptcha is not named anywhere."
+          "todo": "Docs say 'supported CAPTCHA challenges' without listing types; hCaptcha is not named anywhere. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "captcha_turnstile": {
           "status": "unknown",
-          "todo": "Docs say 'supported CAPTCHA challenges' without listing types; Turnstile is not named anywhere."
+          "todo": "Docs say 'supported CAPTCHA challenges' without listing types; Turnstile is not named anywhere. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "proxy_residential_pool": {
           "status": "yes",
@@ -1086,7 +1088,7 @@
         },
         "debug_devtools": {
           "status": "unknown",
-          "todo": "Live View and Session Inspector are documented, but no page states that a remote Chrome DevTools UI is exposed."
+          "todo": "Live View and Session Inspector are documented, but no page states that a remote Chrome DevTools UI is exposed. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "agent_natural_language": {
           "status": "yes",
@@ -1144,11 +1146,11 @@
         },
         "api_screenshots": {
           "status": "unknown",
-          "todo": "No REST screenshot endpoint found in the API reference; screenshots are documented only via CDP inside a session."
+          "todo": "No REST screenshot endpoint found in the API reference; screenshots are documented only via CDP inside a session. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "api_pdf": {
           "status": "unknown",
-          "todo": "No REST PDF endpoint found in the API reference; PDFs are documented only via Playwright inside a session."
+          "todo": "No REST PDF endpoint found in the API reference; PDFs are documented only via Playwright inside a session. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "api_scrape": {
           "status": "yes",
@@ -1176,11 +1178,11 @@
         },
         "multi_browser": {
           "status": "unknown",
-          "todo": "Docs describe Chromium/Chrome sessions only but never state that Firefox, WebKit or Edge are unsupported."
+          "todo": "Docs describe Chromium/Chrome sessions only but never state that Firefox, WebKit or Edge are unsupported. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "custom_chrome_flags": {
           "status": "unknown",
-          "todo": "Session create schema has no launch-argument field and no doc page mentions custom Chrome flags; no explicit statement either way."
+          "todo": "Session create schema has no launch-argument field and no doc page mentions custom Chrome flags; no explicit statement either way. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "request_queuing": {
           "status": "no",
@@ -1346,7 +1348,7 @@
         },
         "self_hosting": {
           "status": "unknown",
-          "todo": "Docs mention self-hosted Hyperbrowser instances in passing (downloads page) but no public self-hosting offering page was found; confirm"
+          "todo": "Docs mention self-hosted Hyperbrowser instances in passing (downloads page) but no public self-hosting offering page was found; confirm. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "soc2": {
           "status": "yes",
@@ -1386,7 +1388,7 @@
         },
         "pdf_generation": {
           "status": "unknown",
-          "todo": "No PDF generation endpoint or output format in the docs or OpenAPI spec"
+          "todo": "No PDF generation endpoint or output format in the docs or OpenAPI spec. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "rest_apis": {
           "status": "yes",
@@ -1426,11 +1428,11 @@
         },
         "stealth_headless_detection": {
           "status": "unknown",
-          "todo": "Stealth docs describe generic anti-detection techniques only; no page mentions headless detection specifically"
+          "todo": "Stealth docs describe generic anti-detection techniques only; no page mentions headless detection specifically. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "stealth_tls_fingerprint": {
           "status": "unknown",
-          "todo": "No statement about the session's TLS fingerprint in the provider docs or site"
+          "todo": "No statement about the session's TLS fingerprint in the provider docs or site. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "captcha_recaptcha": {
           "status": "yes",
@@ -1440,7 +1442,7 @@
         },
         "captcha_hcaptcha": {
           "status": "unknown",
-          "todo": "hCaptcha is not mentioned anywhere in the docs corpus, OpenAPI spec or pricing page"
+          "todo": "hCaptcha is not mentioned anywhere in the docs corpus, OpenAPI spec or pricing page. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "captcha_turnstile": {
           "status": "yes",
@@ -1462,7 +1464,7 @@
         },
         "proxy_datacenter": {
           "status": "unknown",
-          "todo": "Docs describe managed residential proxies and dedicated static IPs but never mention datacenter proxies"
+          "todo": "Docs describe managed residential proxies and dedicated static IPs but never mention datacenter proxies. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "recording_video": {
           "status": "yes",
@@ -1472,7 +1474,7 @@
         },
         "recording_har": {
           "status": "unknown",
-          "todo": "No HAR export is documented; recordings are rrweb JSON or MP4"
+          "todo": "No HAR export is documented; recordings are rrweb JSON or MP4. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "recording_replay": {
           "status": "yes",
@@ -1494,7 +1496,7 @@
         },
         "debug_devtools": {
           "status": "unknown",
-          "todo": "Docs offer Live View (a streamed browser view) but no remote Chrome DevTools inspector"
+          "todo": "Docs offer Live View (a streamed browser view) but no remote Chrome DevTools inspector. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "sdk_typescript": {
           "status": "yes",
@@ -1510,7 +1512,7 @@
         },
         "sdk_go": {
           "status": "unknown",
-          "todo": "Docs list only Node.js and Python SDKs plus the hx CLI; no Go SDK in docs or the GitHub org, but no explicit statement"
+          "todo": "Docs list only Node.js and Python SDKs plus the hx CLI; no Go SDK in docs or the GitHub org, but no explicit statement. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "api_screenshots": {
           "status": "yes",
@@ -1520,7 +1522,7 @@
         },
         "api_pdf": {
           "status": "unknown",
-          "todo": "No PDF endpoint or PDF output format in the docs or OpenAPI spec"
+          "todo": "No PDF endpoint or PDF output format in the docs or OpenAPI spec. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "api_scrape": {
           "status": "yes",
@@ -1566,7 +1568,7 @@
         },
         "geolocation_emulation": {
           "status": "unknown",
-          "todo": "Docs cover proxy location targeting and auto-granting geolocation prompts, but no GPS coordinate or timezone override"
+          "todo": "Docs cover proxy location targeting and auto-granting geolocation prompts, but no GPS coordinate or timezone override. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "ad_blocking": {
           "status": "yes",
@@ -1582,7 +1584,7 @@
         },
         "multi_browser": {
           "status": "unknown",
-          "todo": "Docs only describe Chrome/Chromium sessions; no statement for or against Firefox, WebKit or Edge"
+          "todo": "Docs only describe Chrome/Chromium sessions; no statement for or against Firefox, WebKit or Edge. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "custom_chrome_flags": {
           "status": "limited",
@@ -1754,8 +1756,10 @@
           "checked": "2026-12-20"
         },
         "soc2": {
-          "status": "unknown",
-          "todo": "No SOC 2 mention in the docs, pricing or homepage; the trust center is behind a request-access form"
+          "status": "limited",
+          "detail": "Steel says it is in a SOC 2 Type II audit and does not yet have a completed report.",
+          "source": "https://steel.dev/blog/ai-agent-security",
+          "checked": "2026-12-23"
         },
         "browser_extensions": {
           "status": "limited",
@@ -1813,7 +1817,7 @@
         },
         "webhooks": {
           "status": "unknown",
-          "todo": "No webhook documentation found in the docs sitemap, API reference or pricing page."
+          "todo": "No webhook documentation found in the docs sitemap, API reference or pricing page. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "open_source": {
           "status": "yes",
@@ -1829,11 +1833,11 @@
         },
         "stealth_headless_detection": {
           "status": "unknown",
-          "todo": "Stealth docs cover fingerprint, human-like input, proxies and CAPTCHAs but never name headless-detection bypass; sessions are headful by default."
+          "todo": "Stealth docs cover fingerprint, human-like input, proxies and CAPTCHAs but never name headless-detection bypass; sessions are headful by default. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "stealth_tls_fingerprint": {
           "status": "unknown",
-          "todo": "No statement about the session's TLS fingerprint in the provider docs or site"
+          "todo": "No statement about the session's TLS fingerprint in the provider docs or site. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "captcha_recaptcha": {
           "status": "yes",
@@ -1901,7 +1905,7 @@
         },
         "debug_devtools": {
           "status": "unknown",
-          "todo": "Docs describe a live view (WebRTC video at debugUrl) and raw CDP access, but no hosted Chrome DevTools inspector."
+          "todo": "Docs describe a live view (WebRTC video at debugUrl) and raw CDP access, but no hosted Chrome DevTools inspector. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "sdk_typescript": {
           "status": "yes",
@@ -1940,16 +1944,20 @@
           "checked": "2026-12-20"
         },
         "agent_natural_language": {
-          "status": "unknown",
-          "todo": "No Steel-hosted agent that takes a natural-language goal is documented; docs cover control interfaces (CDP, Commands, MCP, CLI) for external agents and models."
+          "status": "no",
+          "detail": "FAQ says Steel is infrastructure, not an agent. Your own agent connects to the browser.",
+          "source": "https://steel.dev/faq",
+          "checked": "2026-12-23"
         },
         "agent_code_actions": {
-          "status": "unknown",
-          "todo": "No hosted agent documented. Sessions are driven by your own Playwright/Puppeteer code over CDP (steel.dev/docs/control/cdp); decide whether that counts for this row."
+          "status": "yes",
+          "detail": "Playwright or Puppeteer drives the session over CDP, the same bar used for other providers.",
+          "source": "https://steel.dev/docs/integrations/playwright",
+          "checked": "2026-12-23"
         },
         "agent_extraction": {
           "status": "unknown",
-          "todo": "No schema-based extraction endpoint documented; /v1/scrape returns markdown/HTML/readability, and Stagehand extract is a third-party integration."
+          "todo": "No schema-based extraction endpoint documented; /v1/scrape returns markdown/HTML/readability, and Stagehand extract is a third-party integration. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "cv_screenshots": {
           "status": "yes",
@@ -1989,7 +1997,7 @@
         },
         "multi_browser": {
           "status": "unknown",
-          "todo": "Docs only describe Chrome/Chromium (Stealth Browser is a Chromium fork); no explicit statement that Firefox or WebKit are unsupported."
+          "todo": "Docs only describe Chrome/Chromium (Stealth Browser is a Chromium fork); no explicit statement that Firefox or WebKit are unsupported. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "custom_chrome_flags": {
           "status": "limited",
@@ -2125,7 +2133,7 @@
         },
         "selenium": {
           "status": "unknown",
-          "todo": "No Selenium or WebDriver page found in the docs; confirm whether it is supported"
+          "todo": "No Selenium or WebDriver page found in the docs; confirm whether it is supported. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "sdk_languages": {
           "status": "yes",
@@ -2243,11 +2251,11 @@
         },
         "stealth_headless_detection": {
           "status": "unknown",
-          "todo": "Docs describe a patched Chromium build made to avoid bot detection and headful sessions by default, but never mention headless detection specifically."
+          "todo": "Docs describe a patched Chromium build made to avoid bot detection and headful sessions by default, but never mention headless detection specifically. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "stealth_tls_fingerprint": {
           "status": "unknown",
-          "todo": "No statement about the session's TLS fingerprint in the provider docs or site"
+          "todo": "No statement about the session's TLS fingerprint in the provider docs or site. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "captcha_recaptcha": {
           "status": "yes",
@@ -2263,7 +2271,7 @@
         },
         "captcha_turnstile": {
           "status": "unknown",
-          "todo": "Docs say the captcha solver handles Cloudflare challenges (captchaType cloudflare) but the word Turnstile appears nowhere; confirm with Anchor whether Turnstile widgets are covered."
+          "todo": "Docs say the captcha solver handles Cloudflare challenges (captchaType cloudflare) but the word Turnstile appears nowhere; confirm with Anchor whether Turnstile widgets are covered. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "proxy_residential_pool": {
           "status": "yes",
@@ -2279,7 +2287,7 @@
         },
         "proxy_datacenter": {
           "status": "unknown",
-          "todo": "Docs never name a datacenter proxy product. The bot-detection page implies the default anchor_proxy is not residential (\"when a site scores datacenter addresses badly\") but does not say so outright."
+          "todo": "Docs never name a datacenter proxy product. The bot-detection page implies the default anchor_proxy is not residential (\"when a site scores datacenter addresses badly\") but does not say so outright. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "recording_video": {
           "status": "yes",
@@ -2391,7 +2399,7 @@
         },
         "geolocation_emulation": {
           "status": "unknown",
-          "todo": "Only proxy-based location (country, region, city) is documented. No GPS coordinate or timezone override found in the docs or session schema."
+          "todo": "Only proxy-based location (country, region, city) is documented. No GPS coordinate or timezone override found in the docs or session schema. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "ad_blocking": {
           "status": "yes",
@@ -2407,15 +2415,15 @@
         },
         "multi_browser": {
           "status": "unknown",
-          "todo": "Docs describe only Chromium sessions (cloud) and Chrome on Mac hardware; no statement for or against Firefox, WebKit or Edge."
+          "todo": "Docs describe only Chromium sessions (cloud) and Chrome on Mac hardware; no statement for or against Firefox, WebKit or Edge. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "custom_chrome_flags": {
           "status": "unknown",
-          "todo": "The stealth page lists \"extra browser flags\" among options a Mac session refuses, but no flags or launch-args parameter is documented in the session schema."
+          "todo": "The stealth page lists \"extra browser flags\" among options a Mac session refuses, but no flags or launch-args parameter is documented in the session schema. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "request_queuing": {
           "status": "unknown",
-          "todo": "No queue is documented. Docs say a 429 with no Retry-After is a concurrency cap, which suggests rejection rather than queuing; async session creation has a \"queued: Waiting for capacity\" phase. Confirm with Anchor."
+          "todo": "No queue is documented. Docs say a 429 with no Retry-After is a concurrency cap, which suggests rejection rather than queuing; async session creation has a \"queued: Waiting for capacity\" phase. Confirm with Anchor. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "dedicated_infra": {
           "status": "yes",
@@ -2552,7 +2560,7 @@
         },
         "hosted_agent": {
           "status": "unknown",
-          "todo": "No first-party natural-language agent API found; Apps runs the customer's own agent code. Confirm none exists"
+          "todo": "No first-party natural-language agent API found; Apps runs the customer's own agent code. Confirm none exists. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "framework_integrations": {
           "status": "yes",
@@ -2634,7 +2642,7 @@
         },
         "webhooks": {
           "status": "unknown",
-          "todo": "No webhook documentation found. Docs cover SSE event streams, OTLP telemetry export and audit log export to S3 instead."
+          "todo": "No webhook documentation found. Docs cover SSE event streams, OTLP telemetry export and audit log export to S3 instead. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "open_source": {
           "status": "yes",
@@ -2704,7 +2712,7 @@
         },
         "recording_har": {
           "status": "unknown",
-          "todo": "No HAR export found in docs. Network events are available through telemetry, but no HAR format is mentioned."
+          "todo": "No HAR export found in docs. Network events are available through telemetry, but no HAR format is mentioned. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "recording_replay": {
           "status": "yes",
@@ -2756,7 +2764,7 @@
         },
         "api_pdf": {
           "status": "unknown",
-          "todo": "No PDF REST endpoint found in the API reference. PDFs are only documented via CDP Page.printToPDF or Playwright page.pdf()."
+          "todo": "No PDF REST endpoint found in the API reference. PDFs are only documented via CDP Page.printToPDF or Playwright page.pdf(). Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "api_scrape": {
           "status": "limited",
@@ -2766,7 +2774,7 @@
         },
         "agent_natural_language": {
           "status": "unknown",
-          "todo": "No Kernel-hosted natural-language agent found. Docs position Kernel as browser infrastructure under a customer-chosen agent framework, but never state it outright as not offered."
+          "todo": "No Kernel-hosted natural-language agent found. Docs position Kernel as browser infrastructure under a customer-chosen agent framework, but never state it outright as not offered. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "agent_code_actions": {
           "status": "yes",
@@ -2776,7 +2784,7 @@
         },
         "agent_extraction": {
           "status": "unknown",
-          "todo": "No structured data extraction feature found in Kernel docs; extraction is left to Playwright code or third-party frameworks such as Stagehand."
+          "todo": "No structured data extraction feature found in Kernel docs; extraction is left to Playwright code or third-party frameworks such as Stagehand. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "cv_screenshots": {
           "status": "yes",
@@ -2816,7 +2824,7 @@
         },
         "multi_browser": {
           "status": "unknown",
-          "todo": "Docs describe only Chromium browsers (Linux, plus macOS in closed beta). No statement found for or against Firefox, WebKit or Edge."
+          "todo": "Docs describe only Chromium browsers (Linux, plus macOS in closed beta). No statement found for or against Firefox, WebKit or Edge. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "custom_chrome_flags": {
           "status": "limited",
@@ -2832,7 +2840,7 @@
         },
         "dedicated_infra": {
           "status": "unknown",
-          "todo": "No dedicated or single-tenant deployment option found. Docs describe each browser as its own microVM, and Enterprise lists custom limits, not dedicated infrastructure."
+          "todo": "No dedicated or single-tenant deployment option found. Docs describe each browser as its own microVM, and Enterprise lists custom limits, not dedicated infrastructure. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "dashboard": {
           "status": "yes",
@@ -2979,8 +2987,10 @@
           "checked": "2026-12-20"
         },
         "regions": {
-          "status": "unknown",
-          "todo": "The migration guide says Notte does not offer region selection; where sessions are hosted is not documented"
+          "status": "limited",
+          "detail": "Migration guide says Notte does not offer region selection. Hosting location is not published.",
+          "source": "https://docs.notte.cc/docs/get-started/migrate",
+          "checked": "2026-12-23"
         },
         "self_hosting": {
           "status": "limited",
@@ -3068,11 +3078,11 @@
         },
         "stealth_headless_detection": {
           "status": "unknown",
-          "todo": "Stealth page suggests testing on headless detectors but makes no explicit headless-bypass claim"
+          "todo": "Stealth page suggests testing on headless detectors but makes no explicit headless-bypass claim. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "stealth_tls_fingerprint": {
           "status": "unknown",
-          "todo": "Docs say in-session fetch carries the browser's network fingerprint but do not name TLS"
+          "todo": "Docs say in-session fetch carries the browser's network fingerprint but do not name TLS. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "captcha_recaptcha": {
           "status": "limited",
@@ -3106,7 +3116,7 @@
         },
         "proxy_datacenter": {
           "status": "unknown",
-          "todo": "Docs only describe residential proxies and BYO proxy; no datacenter proxy option found"
+          "todo": "Docs only describe residential proxies and BYO proxy; no datacenter proxy option found. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "recording_video": {
           "status": "yes",
@@ -3116,7 +3126,7 @@
         },
         "recording_har": {
           "status": "unknown",
-          "todo": "No HAR export documented; network logs are returned as JSON batch files"
+          "todo": "No HAR export documented; network logs are returned as JSON batch files. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "recording_replay": {
           "status": "yes",
@@ -3156,7 +3166,7 @@
         },
         "sdk_go": {
           "status": "unknown",
-          "todo": "No Go SDK documented; nottelabs/notte-cli is written in Go but is a CLI, not an SDK"
+          "todo": "No Go SDK documented; nottelabs/notte-cli is written in Go but is a CLI, not an SDK. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "api_screenshots": {
           "status": "yes",
@@ -3166,7 +3176,7 @@
         },
         "api_pdf": {
           "status": "unknown",
-          "todo": "No REST PDF endpoint found in the API reference; PDFs only via page.pdf() over CDP"
+          "todo": "No REST PDF endpoint found in the API reference; PDFs only via page.pdf() over CDP. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "api_scrape": {
           "status": "yes",
@@ -3230,7 +3240,7 @@
         },
         "multi_browser": {
           "status": "unknown",
-          "todo": "Configuration lists chromium, chrome and chrome-nitro; Python SDK and session response types also list firefox. Contradictory, confirm with Notte"
+          "todo": "Configuration lists chromium, chrome and chrome-nitro; Python SDK and session response types also list firefox. Contradictory, confirm with Notte. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "custom_chrome_flags": {
           "status": "yes",
@@ -3246,7 +3256,7 @@
         },
         "dedicated_infra": {
           "status": "unknown",
-          "todo": "Pricing lists Enterprise deployment as 'Separately scoped'; no explicit dedicated or private infrastructure offer found"
+          "todo": "Pricing lists Enterprise deployment as 'Separately scoped'; no explicit dedicated or private infrastructure offer found. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "dashboard": {
           "status": "yes",
@@ -3444,7 +3454,7 @@
         },
         "computer_use": {
           "status": "unknown",
-          "todo": "Docs describe the agent as writing Python against CDP with screenshots kept in context; no statement of a screenshot-driven computer-use mode"
+          "todo": "Docs describe the agent as writing Python against CDP with screenshots kept in context; no statement of a screenshot-driven computer-use mode. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "concurrency": {
           "status": "yes",
@@ -3478,7 +3488,7 @@
         },
         "stealth_tls_fingerprint": {
           "status": "unknown",
-          "todo": "No statement about the session's TLS fingerprint in the provider docs or site"
+          "todo": "No statement about the session's TLS fingerprint in the provider docs or site. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "captcha_recaptcha": {
           "status": "yes",
@@ -3494,7 +3504,7 @@
         },
         "captcha_turnstile": {
           "status": "unknown",
-          "todo": "Turnstile is not named. EU page lists Cloudflare among solver types, but CAPTCHA page says Cloudflare walls are handled by stealth and proxies, not the solver"
+          "todo": "Turnstile is not named. EU page lists Cloudflare among solver types, but CAPTCHA page says Cloudflare walls are handled by stealth and proxies, not the solver. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "proxy_residential_pool": {
           "status": "yes",
@@ -3510,7 +3520,7 @@
         },
         "proxy_datacenter": {
           "status": "unknown",
-          "todo": "Docs list only residential, no proxy (direct) or custom proxy; no datacenter proxy option is documented"
+          "todo": "Docs list only residential, no proxy (direct) or custom proxy; no datacenter proxy option is documented. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "recording_video": {
           "status": "yes",
@@ -3520,7 +3530,7 @@
         },
         "recording_har": {
           "status": "unknown",
-          "todo": "No HAR export documented; network capture guide shows a self-built JSONL log over CDP and notes it is not a HAR"
+          "todo": "No HAR export documented; network capture guide shows a self-built JSONL log over CDP and notes it is not a HAR. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "recording_replay": {
           "status": "limited",
@@ -3536,7 +3546,7 @@
         },
         "debug_console_logs": {
           "status": "unknown",
-          "todo": "No console log capture feature found in the Cloud docs"
+          "todo": "No console log capture feature found in the Cloud docs. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "debug_devtools": {
           "status": "limited",
@@ -3558,7 +3568,7 @@
         },
         "sdk_go": {
           "status": "unknown",
-          "todo": "SDK repo lists only Python and TypeScript packages; no statement about Go either way"
+          "todo": "SDK repo lists only Python and TypeScript packages; no statement about Go either way. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "api_screenshots": {
           "status": "no",
@@ -3622,7 +3632,7 @@
         },
         "ad_blocking": {
           "status": "unknown",
-          "todo": "No built-in ad or tracker blocking documented; only domain block lists (network policies) and user-uploaded extensions"
+          "todo": "No built-in ad or tracker blocking documented; only domain block lists (network policies) and user-uploaded extensions. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "device_emulation": {
           "status": "limited",
@@ -3638,7 +3648,7 @@
         },
         "custom_chrome_flags": {
           "status": "unknown",
-          "todo": "No option for custom Chrome flags or launch arguments in the create-browser settings"
+          "todo": "No option for custom Chrome flags or launch arguments in the create-browser settings. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "request_queuing": {
           "status": "limited",
@@ -3751,7 +3761,7 @@
         },
         "file_downloads": {
           "status": "unknown",
-          "todo": "No download-retrieval docs found for hosted desktop sessions; check for a files API"
+          "todo": "No download-retrieval docs found for hosted desktop sessions; check for a files API. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "playwright": {
           "status": "yes",
@@ -3773,7 +3783,7 @@
         },
         "mcp_server": {
           "status": "unknown",
-          "todo": "Marketing mentions 'One CDP URL or MCP server' but the docs have no MCP page or package; confirm whether an official server exists"
+          "todo": "Marketing mentions 'One CDP URL or MCP server' but the docs have no MCP page or package; confirm whether an official server exists. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "hosted_agent": {
           "status": "no",
@@ -3795,11 +3805,11 @@
         },
         "self_hosting": {
           "status": "unknown",
-          "todo": "About page FAQ 'Is Driver open source?' answers 'Driver is a hosted service'; it does not address on-prem. Confirm before marking No"
+          "todo": "About page FAQ 'Is Driver open source?' answers 'Driver is a hosted service'; it does not address on-prem. Confirm before marking No. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "soc2": {
           "status": "unknown",
-          "todo": "No SOC 2 mention found on the home, pricing, product, about or privacy pages"
+          "todo": "No SOC 2 mention found on the home, pricing, product, about or privacy pages. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "browser_extensions": {
           "status": "limited",
@@ -3827,11 +3837,11 @@
         },
         "screenshots_api": {
           "status": "unknown",
-          "todo": "No screenshot endpoint in the API reference or OpenAPI spec; screenshots only through the CDP client"
+          "todo": "No screenshot endpoint in the API reference or OpenAPI spec; screenshots only through the CDP client. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "pdf_generation": {
           "status": "unknown",
-          "todo": "No PDF mention in docs or site; Web Data API page describes rendered HTML only"
+          "todo": "No PDF mention in docs or site; Web Data API page describes rendered HTML only. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "rest_apis": {
           "status": "yes",
@@ -3877,19 +3887,19 @@
         },
         "stealth_tls_fingerprint": {
           "status": "unknown",
-          "todo": "No statement about the session's TLS fingerprint in the provider docs or site"
+          "todo": "No statement about the session's TLS fingerprint in the provider docs or site. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "captcha_recaptcha": {
           "status": "unknown",
-          "todo": "Docs and site do not name which CAPTCHA types the solver handles"
+          "todo": "Docs and site do not name which CAPTCHA types the solver handles. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "captcha_hcaptcha": {
           "status": "unknown",
-          "todo": "Docs and site do not name which CAPTCHA types the solver handles"
+          "todo": "Docs and site do not name which CAPTCHA types the solver handles. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "captcha_turnstile": {
           "status": "unknown",
-          "todo": "Docs and site do not name which CAPTCHA types the solver handles"
+          "todo": "Docs and site do not name which CAPTCHA types the solver handles. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "proxy_residential_pool": {
           "status": "limited",
@@ -3905,11 +3915,11 @@
         },
         "proxy_datacenter": {
           "status": "unknown",
-          "todo": "No datacenter proxy option documented. Dedicated IPs ($5 per address per month, US and Canada) do not state a network type"
+          "todo": "No datacenter proxy option documented. Dedicated IPs ($5 per address per month, US and Canada) do not state a network type. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "recording_video": {
           "status": "unknown",
-          "todo": "Site says 'Every session recorded' and lists 'Session recordings' on plans but never says video; docs describe only a metadata record and HAR"
+          "todo": "Site says 'Every session recorded' and lists 'Session recordings' on plans but never says video; docs describe only a metadata record and HAR. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "recording_har": {
           "status": "yes",
@@ -3931,11 +3941,11 @@
         },
         "debug_console_logs": {
           "status": "unknown",
-          "todo": "No console log capture documented"
+          "todo": "No console log capture documented. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "debug_devtools": {
           "status": "unknown",
-          "todo": "Live view (dashboard or viewer.driver.dev URL) lets a person watch and control; no DevTools UI documented"
+          "todo": "Live view (dashboard or viewer.driver.dev URL) lets a person watch and control; no DevTools UI documented. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "sdk_typescript": {
           "status": "no",
@@ -3957,11 +3967,11 @@
         },
         "api_screenshots": {
           "status": "unknown",
-          "todo": "No screenshot endpoint documented"
+          "todo": "No screenshot endpoint documented. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "api_pdf": {
           "status": "unknown",
-          "todo": "No PDF endpoint documented"
+          "todo": "No PDF endpoint documented. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "api_scrape": {
           "status": "yes",
@@ -3970,16 +3980,20 @@
           "checked": "2026-12-20"
         },
         "agent_natural_language": {
-          "status": "unknown",
-          "todo": "No hosted agent documented. Docs say 'You write the automation; we run the browser'; Browser Use and Stagehand connect over CDP"
+          "status": "no",
+          "detail": "Docs say you write the automation and Driver runs the browser.",
+          "source": "https://docs.driver.dev/docs/start/index",
+          "checked": "2026-12-23"
         },
         "agent_code_actions": {
-          "status": "unknown",
-          "todo": "No hosted agent documented; customers run their own Patchright/Playwright/Puppeteer code over CDP"
+          "status": "yes",
+          "detail": "Patchright or Playwright drives the session over CDP with selectors and page actions.",
+          "source": "https://docs.driver.dev/docs/frameworks/patchright",
+          "checked": "2026-12-23"
         },
         "agent_extraction": {
           "status": "unknown",
-          "todo": "No hosted agent documented. Marketing mentions 'Markdown, clean HTML or JSON, shaped to your schema' without saying which product"
+          "todo": "No hosted agent documented. Marketing mentions 'Markdown, clean HTML or JSON, shaped to your schema' without saying which product. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "cv_screenshots": {
           "status": "limited",
@@ -3988,8 +4002,10 @@
           "checked": "2026-12-20"
         },
         "cv_dom_actions": {
-          "status": "unknown",
-          "todo": "No Driver agent; DOM actions come from the customer's own framework (Patchright, Playwright, Puppeteer) over CDP"
+          "status": "yes",
+          "detail": "Patchright keeps the Playwright API and selectors against the session Chrome over CDP.",
+          "source": "https://docs.driver.dev/docs/frameworks/patchright",
+          "checked": "2026-12-23"
         },
         "cv_model_agnostic": {
           "status": "yes",
@@ -4017,11 +4033,11 @@
         },
         "multi_browser": {
           "status": "unknown",
-          "todo": "Only desktop Chrome and Chromium for Android are documented; no statement on Firefox, WebKit or Edge"
+          "todo": "Only desktop Chrome and Chromium for Android are documented; no statement on Firefox, WebKit or Edge. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "custom_chrome_flags": {
           "status": "unknown",
-          "todo": "No launch-argument field on session create (unknown fields return 400); best practices say to keep default flags. Not stated outright"
+          "todo": "No launch-argument field on session create (unknown fields return 400); best practices say to keep default flags. Not stated outright. Rechecked 2026-12-23 against the official docs, API reference or llms corpus. Still unsettled. A provider statement or a hands-on test would settle it."
         },
         "request_queuing": {
           "status": "limited",
