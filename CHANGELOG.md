@@ -5,6 +5,11 @@ source for ordinary implementation changes that do not affect how results are pr
 
 ## Unreleased
 
+- Track 1: added an opt-in custom launch arguments capability check (`npm run benchmark:custom-launch`). It
+  tests `--window-size=1366,768` and `--force-device-scale-factor=2` on providers whose adapters expose a raw
+  Chromium launch-args parameter, verifies the flags in-page, and classifies each provider as
+  `verified_supported`, `accepted_not_applied`, `restricted`, or `unsupported`. Default Speed runs, published
+  snapshots, and website rankings are unchanged.
 - Track 1: added an optional multi-page session scenario. `--scenario multi-page` opens one baseline session and visits 3 to 5 pages in order at the existing concurrency levels 1 and 5. The default remains the historical single-page matrix. Multi-page rows record per-page and session-level timings, including amortized round trip, and the website continues to rank only single-page rows so published snapshots stay comparable.
 - Corpus validation: a fetched page is decoded with the charset it declares (the `Content-Type` header, then a
   `<meta>` tag) and no longer always as UTF-8, and a title or heading that contains U+FFFD is not taken as a content

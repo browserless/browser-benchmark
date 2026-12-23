@@ -11,6 +11,7 @@
   "type": "module",
   "scripts": {
     "benchmark:infrastructure": "node --env-file-if-exists=.env --import=tsx benchmark/run-infrastructure.ts",
+    "benchmark:custom-launch": "node --env-file-if-exists=.env --import=tsx benchmark/run-custom-launch.ts",
     "benchmark:agentic": "node --env-file-if-exists=.env --import=tsx benchmark/run-agentic.ts",
     "benchmark:analyze": "tsx benchmark/analyze.ts",
     "benchmark:publish": "tsx benchmark/publish-results.ts",

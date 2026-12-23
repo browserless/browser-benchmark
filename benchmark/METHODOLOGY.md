@@ -109,6 +109,28 @@ The runner continues through the remaining pages after a blocked or failed visit
 
 `--scenario both` writes single-page and multi-page rows into the same file. Rows without a `scenario` field, and rows marked `single-page`, remain the published ranking inputs. The website currently ignores `scenario: "multi-page"` rows so older snapshots and the public leaderboard stay unchanged until a dedicated multi-page release is published.
 
+### Custom launch arguments capability check
+
+The default Track 1 Speed baseline does not pass Chromium launch flags. Providers keep the window size and device scale they chose, so the published comparison stays provider-neutral and apples-to-apples.
+
+A separate, opt-in capability check asks a different question: can this provider accept raw Chromium launch arguments, and does Chromium actually apply them? It is not part of the Speed leaderboard, monthly snapshots, or website rankings. Run it with `npm run benchmark:custom-launch`. The default `benchmark:infrastructure` command is unchanged.
+
+The probe uses two standard flags whose effects are visible in the page:
+
+- `--window-size=1366,768`, verified in-page with `window.outerWidth` and `window.outerHeight`
+- `--force-device-scale-factor=2`, verified in-page with `window.devicePixelRatio`
+
+Adapters declare support only when the provider session API documents a raw Chromium argument list. Viewport, screen, or window-size product settings are not treated as raw launch-arg support. For an adapter that exposes that parameter, the probe opens one default `none` session and one session with the two flags, both with Puppeteer viewport emulation disabled. It records `sessionReadyMs` and `fullRoundTripMs` for each session so startup with custom flags can be compared with default startup.
+
+Each provider is classified as one of:
+
+- `verified_supported`: the API accepts the flags and Chromium applies both, as verified in-page
+- `accepted_not_applied`: the API accepts the launch-args parameter without error, but Chromium does not apply both flags
+- `restricted`: the API rejects the flags, for example with an allowlist or unsupported-argument error
+- `unsupported`: the provider session API does not expose raw Chrome launch arguments
+
+A live result can depend on plan allowlists. Documented support is not treated as verified until the in-page checks pass. Probe failures that are not flag rejections, such as authentication or network errors, stay unclassified rather than being forced into one of the four outcomes. The command writes a JSON report under `results/` and prints a summary. Those files are not Track 1 JSONL rows and are not publication inputs.
+
 ### Track 1 metrics
 
 **Reliability**
@@ -249,6 +271,7 @@ Start with the workload, not the overall rank:
 - Browserless's Track 1 full-stealth sessions also enable `blockAds`, `blockConsentModals` and `humanlike` (see `providers/browserless.ts`). Ad and cookie-consent blocking can stop a banner from hiding the text a target's `containsText` check looks for, which can raise Browserless's full-tier success rate on such pages. No other provider's adapter currently enables ad or consent-banner blocking; they use only their stealth, proxy and CAPTCHA settings. Aligning these settings across providers needs a new full-stealth run, so until then compare full-tier results on pages with consent banners with this difference in mind.
 - The Browserless Track 2 harness reaches Browserless's hosted agent through its documented Agent Run API (`POST /agent/run`), which Browserless marks as beta and offers on its Cloud plans, with a normal API key on the public production endpoint and default run settings. Its response shape may change while it is in beta.
 - Published Track 1 rankings still use the single-page scenario. Multi-page session rows can be collected with `--scenario multi-page` or `--scenario both`, but they are not mixed into the current public leaderboard.
+- Custom Chromium launch-arg support is measured only by the separate `benchmark:custom-launch` probe. Default Speed results do not pass launch flags, and capability-check output is not mixed into published rankings.
 - No benchmark replaces testing against your own sites, tasks, account limits, and deployment regions.
 
 ## Reproducing a run
@@ -264,6 +287,7 @@ export BENCHMARK_REGION=us-west
 
 npm run benchmark:infrastructure  # Track 1; billable provider calls
 npm run benchmark:infrastructure -- --scenario multi-page --stealth none --targets baseline
+npm run benchmark:custom-launch   # optional launch-args capability check; billable, not a ranking input
 npm run benchmark:agentic         # Track 2; billable provider calls
 ```
 

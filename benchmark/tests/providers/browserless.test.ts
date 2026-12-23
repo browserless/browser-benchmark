@@ -41,6 +41,49 @@ test('browserless setup uses BROWSERLESS_WS_ENDPOINT as its base URL', async () 
   }
 });
 
+test('browserless setup keeps the default token-only URL when launch args are omitted', async () => {
+  const originalEndpoint = process.env.BROWSERLESS_WS_ENDPOINT;
+  const originalApiKey = process.env.BROWSERLESS_API_KEY;
+  delete process.env.BROWSERLESS_WS_ENDPOINT;
+  process.env.BROWSERLESS_API_KEY = 'test-token';
+  try {
+    const { browserless } = await import('../../providers/browserless.js');
+    const session = await browserless.setup({ stealth: 'none', target: TARGET });
+    assert.equal(session.browserWSEndpoint, 'wss://production-sfo.browserless.io/?token=test-token');
+    assert.equal(session.browserWSEndpoint.includes('launch='), false);
+  } finally {
+    if (originalEndpoint === undefined) delete process.env.BROWSERLESS_WS_ENDPOINT;
+    else process.env.BROWSERLESS_WS_ENDPOINT = originalEndpoint;
+    if (originalApiKey === undefined) delete process.env.BROWSERLESS_API_KEY;
+    else process.env.BROWSERLESS_API_KEY = originalApiKey;
+  }
+});
+
+test('browserless setup encodes custom launch args only when the capability probe supplies them', async () => {
+  const originalEndpoint = process.env.BROWSERLESS_WS_ENDPOINT;
+  const originalApiKey = process.env.BROWSERLESS_API_KEY;
+  delete process.env.BROWSERLESS_WS_ENDPOINT;
+  process.env.BROWSERLESS_API_KEY = 'test-token';
+  try {
+    const { browserless } = await import('../../providers/browserless.js');
+    const session = await browserless.setup({
+      stealth: 'none',
+      target: TARGET,
+      launchArgs: ['--window-size=1366,768', '--force-device-scale-factor=2'],
+    });
+    const url = new URL(session.browserWSEndpoint);
+    assert.equal(url.searchParams.get('token'), 'test-token');
+    assert.deepEqual(JSON.parse(url.searchParams.get('launch') ?? ''), {
+      args: ['--window-size=1366,768', '--force-device-scale-factor=2'],
+    });
+  } finally {
+    if (originalEndpoint === undefined) delete process.env.BROWSERLESS_WS_ENDPOINT;
+    else process.env.BROWSERLESS_WS_ENDPOINT = originalEndpoint;
+    if (originalApiKey === undefined) delete process.env.BROWSERLESS_API_KEY;
+    else process.env.BROWSERLESS_API_KEY = originalApiKey;
+  }
+});
+
 test('browserless setup defaults to the existing SFO endpoint when no override is set', async () => {
   const originalEndpoint = process.env.BROWSERLESS_WS_ENDPOINT;
 

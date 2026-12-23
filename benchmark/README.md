@@ -231,6 +231,19 @@ npm run benchmark:infrastructure -- --scenario both
 
 `--scenario` defaults to `single-page`, which opens a fresh session for every target. `--scenario multi-page` visits 3 to 5 baseline pages inside one connected session, so startup is amortized across a multi-step workflow without raising concurrency above 5. `--pages-per-session` accepts 3, 4, or 5 and defaults to 4. Multi-page rows are stored beside single-page rows and are not mixed into the current public rankings.
 
+The default Track 1 command does not pass Chromium launch flags. To check whether a provider accepts raw
+launch arguments and actually applies them, run the separate capability probe:
+
+```bash
+npm run benchmark:custom-launch
+npm run benchmark:custom-launch -- --provider browserless
+```
+
+That command tests `--window-size=1366,768` and `--force-device-scale-factor=2` on adapters whose session API
+exposes a raw launch-args parameter. It classifies each provider as `verified_supported`,
+`accepted_not_applied`, `restricted`, or `unsupported`, records default and custom-launch `sessionReadyMs`,
+and writes a JSON report under `results/`. It does not write Track 1 ranking rows.
+
 Add `--target-health-preflight` to check selected targets before provider sessions start. This optional,
 provider-neutral check makes one direct HTTP fetch per distinct target (10-second timeout, including the
 body; reads at most 2 MiB of decompressed body data). It uses the existing case-insensitive content assertion

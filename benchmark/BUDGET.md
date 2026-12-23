@@ -21,7 +21,10 @@ Treat every live command and workflow dispatch as a spending action.
 Track 1's default matrix spans providers, target sets, stealth tiers, and concurrency levels. `--n` is the
 number of iterations per cell, not the concurrency setting, so total sessions grow linearly with target and
 provider count. `--scenario multi-page` uses fewer sessions than the single-page baseline matrix because each
-session visits 3 to 5 pages, but each session stays open longer. Concurrency is still 1 or 5. Protected targets can add proxy-bandwidth and CAPTCHA charges that some APIs do not report.
+session visits 3 to 5 pages, but each session stays open longer. Concurrency is still 1 or 5. The separate
+`benchmark:custom-launch` probe opens at most two short `none` sessions per provider whose adapter exposes
+raw launch args, plus no session for providers classified `unsupported`. Protected targets can add
+proxy-bandwidth and CAPTCHA charges that some APIs do not report.
 The CLI warns about this exposure but does not enforce an account-specific budget. A blocked full-stealth
 iteration keeps its session open for the whole 60-second navigation deadline and 120-second content window
 before giving up, so a heavily blocked provider can bill up to about three minutes of session time and proxy
