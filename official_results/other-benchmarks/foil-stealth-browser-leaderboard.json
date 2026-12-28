@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "slug": "foil-stealth-browser-leaderboard",
+  "display_order": 4,
+  "name": "Stealth Browser Leaderboard",
+  "short_name": "Foil Stealth Browser Leaderboard",
+  "publisher": "Foil",
+  "published_url": "https://usefoil.com/research/stealth-browser-leaderboard",
+  "harness_url": null,
+  "harness_commit": null,
+  "rerun_url": null,
+  "summary": "Foil's leaderboard of anti-detect, automation, and agent services on a Foil-protected signup flow.",
+  "measures": "Foil sells device intelligence that detects bots, AI agents, and fraud, and also sells an agent browser. This leaderboard scores commercial anti-detect, automation, and agent browsing services while each creates an account on a site protected by Foil. Sessions are graded by Foil's production API. The overall score is a 0-100 composite weighted mostly toward device integrity, with network reputation and transport consistency as smaller parts. Higher means fewer detection signals. Foil reported that no run passed as human.",
+  "method": [
+    "Results are Foil's, copied from its published leaderboard updated October 3, 2026. Browserless was not rerun because Foil does not publish a harness or raw run data.",
+    "Each service created a new account on the same Foil-protected signup flow. Cohorts contain 6 to 20 runs collected from May 25, 2026 to October 3, 2026. Displayed overall scores are whole numbers; Foil ranks on the unrounded composite."
+  ],
+  "runs": [
+    {
+      "label": "Foil's published results",
+      "date": "2026-10-03",
+      "region": null,
+      "detail": "34 services, 6 to 20 runs each, run by Foil from May 25, 2026 to October 3, 2026"
+    }
+  ],
+  "columns": [
+    { "key": "score", "label": "Overall score", "format": "integer" },
+    { "key": "network", "label": "Network", "format": "integer" },
+    { "key": "transport", "label": "Transport consistency", "format": "integer" },
+    { "key": "cost", "label": "Cost / 100 runs", "format": "text" }
+  ],
+  "sort": [{ "key": "score", "direction": "desc" }],
+  "rows": [
+    {
+      "label": "String",
+      "measured_by": "Foil",
+      "values": { "score": 87, "network": 93, "transport": 100, "cost": "$0.82" }
+    },
+    {
+      "label": "Browser Use",
+      "measured_by": "Foil",
+      "values": { "score": 85, "network": 93, "transport": 100, "cost": "$0.60" }
+    },
+    {
+      "label": "Bright Data",
+      "measured_by": "Foil",
+      "values": { "score": 84, "network": 93, "transport": 100, "cost": "$0.40" }
+    },
+    {
+      "label": "Browser Cash",
+      "measured_by": "Foil",
+      "values": { "score": 84, "network": 86, "transport": 95, "cost": "$0.15" }
+    },
+    {
+      "label": "Zyte",
+      "measured_by": "Foil",
+      "values": { "score": 84, "network": 30, "transport": 94, "cost": "$0.55" }
+    },
+    {
+      "label": "Driver.dev",
+      "measured_by": "Foil",
+      "values": { "score": 84, "network": 86, "transport": 95, "cost": "$0.25" }
+    },
+    {
+      "label": "Scrapeless",
+      "measured_by": "Foil",
+      "values": { "score": 83, "network": 93, "transport": 100, "cost": "$0.24" }
+    },
+    {
+      "label": "Apify",
+      "measured_by": "Foil",
+      "values": { "score": 81, "network": 93, "transport": 88, "cost": "$2.98" }
+    },
+    {
+      "label": "Boat",
+      "measured_by": "Foil",
+      "values": { "score": 77, "network": 30, "transport": 100, "cost": "$0.06" }
+    },
+    {
+      "label": "TrueCrawl",
+      "measured_by": "Foil",
+      "values": { "score": 77, "network": 92, "transport": 95, "cost": "$8.57" }
+    },
+    {
+      "label": "BotCloud",
+      "measured_by": "Foil",
+      "values": { "score": 75, "network": 30, "transport": 100, "cost": "$1.11" }
+    },
+    {
+      "label": "ScrapFly",
+      "measured_by": "Foil",
+      "values": { "score": 75, "network": 93, "transport": 100, "cost": "$0.18" }
+    },
+    {
+      "label": "ZenRows",
+      "measured_by": "Foil",
+      "values": { "score": 74, "network": 93, "transport": 89, "cost": "$0.43" }
+    },
+    {
+      "label": "Anchor",
+      "measured_by": "Foil",
+      "values": { "score": 74, "network": 93, "transport": 100, "cost": "$1.48" }
+    },
+    {
+      "label": "Notte",
+      "measured_by": "Foil",
+      "values": { "score": 72, "network": 93, "transport": 100, "cost": "$0.58" }
+    },
+    {
+      "label": "Scrape.do",
+      "measured_by": "Foil",
+      "values": { "score": 71, "network": 93, "transport": 89, "cost": "$0.29" }
+    },
+    {
+      "label": "TinyFish",
+      "measured_by": "Foil",
+      "values": { "score": 69, "network": 93, "transport": 100, "cost": "$0.20" }
+    },
+    {
+      "label": "Skyvern",
+      "measured_by": "Foil",
+      "values": { "score": 66, "network": 93, "transport": 95, "cost": "$18.45" }
+    },
+    {
+      "label": "NSTbrowser",
+      "measured_by": "Foil",
+      "values": { "score": 66, "network": 86, "transport": 100, "cost": "$0.40" }
+    },
+    {
+      "label": "Parallel",
+      "measured_by": "Foil",
+      "values": { "score": 62, "network": 30, "transport": 95, "cost": null }
+    },
+    {
+      "label": "Kernel",
+      "measured_by": "Foil",
+      "values": { "score": 62, "network": 86, "transport": 100, "cost": "$0.80" }
+    },
+    {
+      "label": "ThorData",
+      "measured_by": "Foil",
+      "values": { "score": 61, "network": 93, "transport": 70, "cost": "$0.13" }
+    },
+    {
+      "label": "Browserbase",
+      "measured_by": "Foil",
+      "values": { "score": 61, "network": 30, "transport": 100, "cost": "$0.20" }
+    },
+    {
+      "label": "Rebrowser",
+      "measured_by": "Foil",
+      "values": { "score": 60, "network": 55, "transport": 95, "cost": "$0.33" }
+    },
+    {
+      "label": "Context.dev",
+      "measured_by": "Foil",
+      "values": { "score": 57, "network": 93, "transport": 100, "cost": "$0.15" }
+    },
+    {
+      "label": "Hyperbrowser",
+      "measured_by": "Foil",
+      "values": { "score": 51, "network": 30, "transport": 88, "cost": "$0.17" }
+    },
+    {
+      "label": "Steel",
+      "measured_by": "Foil",
+      "values": { "score": 50, "network": 30, "transport": 100, "cost": "$0.17" }
+    },
+    {
+      "label": "Firecrawl",
+      "measured_by": "Foil",
+      "values": { "score": 47, "network": 86, "transport": 100, "cost": "$0.64" }
+    },
+    {
+      "label": "GoLogin",
+      "measured_by": "Foil",
+      "values": { "score": 44, "network": 86, "transport": 100, "cost": "$0.15" }
+    },
+    {
+      "label": "Oxylabs",
+      "measured_by": "Foil",
+      "values": { "score": 43, "network": 30, "transport": 62, "cost": "$0.14" }
+    },
+    {
+      "label": "ScrapingBee",
+      "measured_by": "Foil",
+      "values": { "score": 39, "network": 30, "transport": 100, "cost": "$0.13" }
+    },
+    {
+      "label": "Cloudflare",
+      "measured_by": "Foil",
+      "values": { "score": 38, "network": 55, "transport": 82, "cost": "$0.15" }
+    },
+    {
+      "label": "Browserless",
+      "measured_by": "Foil",
+      "values": { "score": 35, "network": 30, "transport": 82, "cost": "$0.40" }
+    },
+    {
+      "label": "Geonode",
+      "measured_by": "Foil",
+      "values": { "score": 13, "network": 86, "transport": 100, "cost": "$0.20" }
+    }
+  ],
+  "caveats": [
+    "Foil publishes neither a harness nor raw run data, so the scores cannot be reproduced or checked outside Foil.",
+    "Foil ran the benchmark, wrote the post, and sells the detection product that scored every run. Foil also sells an agent browser.",
+    "No run passed as human. The leaderboard compares relative scores among services that Foil detected on every run.",
+    "Displayed overall scores are rounded. Foil ranks on the unrounded composite, so rows with the same displayed score keep Foil's published order.",
+    "Cohorts contain 6 to 20 runs and span May 25, 2026 to October 3, 2026. Some services were tested on default settings, and some stealth tiers were unavailable to the benchmark account.",
+    "Browserless was not rerun. Foil does not publish a harness, and the task is Foil's own protected signup flow."
+  ]
+}
