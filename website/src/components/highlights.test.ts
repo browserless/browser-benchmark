@@ -25,7 +25,7 @@ function renderHighlights(summary: ReturnType<typeof buildSummary>) {
 
 function row(
   provider: string,
-  timings: { fullRoundTripMs: number; navigationMs: number | null },
+  timings: { fullRoundTripMs: number; navigationMs: number | null; sessionReadyMs?: number | null },
   extra: Parameters<typeof track1RowFixture>[0] = {},
 ) {
   return track1RowFixture({
@@ -34,7 +34,7 @@ function row(
       isIsolatedColdStart: true,
       iterations: [
         {
-          sessionReadyMs: 100,
+          sessionReadyMs: timings.sessionReadyMs === undefined ? 100 : timings.sessionReadyMs,
           navigationMs: timings.navigationMs,
           fullRoundTripMs: timings.fullRoundTripMs,
           failed: false,
@@ -54,7 +54,7 @@ test('speed highlight draws one compact row per provider and keeps navigation in
       fileName: 'fixture.jsonl',
       rows: [
         row('steel', { fullRoundTripMs: 1452, navigationMs: 641 }),
-        row('browserless', { fullRoundTripMs: 2000, navigationMs: null }),
+        row('browserless', { fullRoundTripMs: 2000, navigationMs: null, sessionReadyMs: 400 }),
         row(
           'steel',
           { fullRoundTripMs: 1452, navigationMs: 641 },
@@ -68,13 +68,15 @@ test('speed highlight draws one compact row per provider and keeps navigation in
   assert.match(html, /id="highlights"/);
   assert.match(html, /Median full round trip · Lower is better/);
   assert.match(html, /grid-cols-\[8\.5rem_minmax\(0,1fr\)_3\.5rem\]/);
+  assert.match(html, /Startup/);
   assert.match(html, /Navigation/);
-  assert.match(html, /Startup and teardown/);
+  assert.match(html, /Teardown/);
+  assert.doesNotMatch(html, /Startup and teardown/);
   assert.doesNotMatch(html, /Full round trip includes session startup and teardown/);
   assert.doesNotMatch(html, />nav /);
-  assert.match(html, /aria-label="Navigation 641 ms · Full round trip 1,452 ms"/);
-  assert.match(html, /aria-label="Full round trip 2,000 ms"/);
-  assert.doesNotMatch(html, /aria-label="Navigation [^"]*Full round trip 2,000 ms"/);
+  assert.match(html, /aria-label="Startup 100 ms · Navigation 641 ms · Teardown 711 ms · Full round trip 1,452 ms"/);
+  assert.match(html, /aria-label="Startup 400 ms · Full round trip 2,000 ms"/);
+  assert.doesNotMatch(html, /aria-label="[^"]*Teardown [^"]*Full round trip 2,000 ms"/);
   assert.match(html, /width:44\.146/);
   assert.match(html, /baseline targets · concurrency 1/);
   assert.match(html, /href="#speed"/);

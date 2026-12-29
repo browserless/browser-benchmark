@@ -1,39 +1,81 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { navSegmentPercent, speedHighlightDetail } from './speed-highlight';
+import { fmtDurationMs } from './format';
+import { speedHighlightDetail, speedHighlightParts, speedSegmentWidths, teardownFromMedians } from './speed-highlight';
 
-describe('navSegmentPercent', () => {
-  it('sizes the navigation segment as nav divided by full round trip', () => {
-    assert.equal(navSegmentPercent(641, 1452), (641 / 1452) * 100);
-    assert.equal(navSegmentPercent(500, 1000), 50);
+describe('teardownFromMedians', () => {
+  it('is the remainder of the full round trip after startup and navigation', () => {
+    assert.equal(teardownFromMedians(1452, 554, 641), 257);
   });
 
-  it('returns null when navigation is missing so the bar has no segment', () => {
-    assert.equal(navSegmentPercent(null, 1452), null);
-    assert.equal(navSegmentPercent(undefined, 1452), null);
+  it('floors a negative remainder at 0', () => {
+    assert.equal(teardownFromMedians(1000, 600, 500), 0);
   });
 
-  it('clamps a navigation value that exceeds the full round trip', () => {
-    assert.equal(navSegmentPercent(2000, 1452), 100);
+  it('returns null when startup or navigation is missing', () => {
+    assert.equal(teardownFromMedians(1452, null, 641), null);
+    assert.equal(teardownFromMedians(1452, 554, null), null);
+  });
+});
+
+describe('speedSegmentWidths', () => {
+  it('scales the three parts so they fill the bar when the medians do not sum to the total', () => {
+    const parts = speedHighlightParts(1000, 400, 400);
+    const widths = speedSegmentWidths(parts);
+    assert.equal(parts.teardownMs, 200);
+    assert.equal(widths.startupPct + widths.navPct + widths.teardownPct, 100);
+    assert.equal(widths.startupPct, 40);
+    assert.equal(widths.navPct, 40);
+    assert.equal(widths.teardownPct, 20);
   });
 
-  it('returns null when the full round trip cannot scale a segment', () => {
-    assert.equal(navSegmentPercent(100, 0), null);
-    assert.equal(navSegmentPercent(100, Number.NaN), null);
+  it('scales startup and navigation when they exceed the full round trip', () => {
+    const widths = speedSegmentWidths(speedHighlightParts(1000, 600, 500));
+    assert.equal(widths.teardownPct, 0);
+    assert.equal(widths.startupPct, (600 / 1100) * 100);
+    assert.equal(widths.navPct, (500 / 1100) * 100);
+    assert.equal(widths.startupPct + widths.navPct + widths.teardownPct, 100);
   });
 
-  it('treats a zero navigation time as a present value with no width', () => {
-    assert.equal(navSegmentPercent(0, 1452), 0);
+  it('clamps negative inputs to 0 before scaling', () => {
+    const parts = speedHighlightParts(1000, -20, 250);
+    assert.equal(parts.startupMs, 0);
+    const widths = speedSegmentWidths(parts);
+    assert.equal(widths.startupPct, 0);
+    assert.equal(widths.navPct, 25);
+    assert.equal(widths.teardownPct, 75);
+  });
+
+  it('falls back to known parts and an unlabeled remainder when a part is missing', () => {
+    const missingNav = speedSegmentWidths(speedHighlightParts(1000, 250, null));
+    assert.equal(missingNav.startupPct, 25);
+    assert.equal(missingNav.navPct, 0);
+    assert.equal(missingNav.teardownPct, 0);
+    assert.equal(missingNav.restPct, 75);
+
+    const missingBoth = speedSegmentWidths(speedHighlightParts(1000, null, null));
+    assert.equal(missingBoth.restPct, 100);
+    assert.equal(missingBoth.startupPct, 0);
   });
 });
 
 describe('speedHighlightDetail', () => {
-  it('includes both values when navigation is present', () => {
-    assert.equal(speedHighlightDetail('1,452 ms', '641 ms'), 'Navigation 641 ms · Full round trip 1,452 ms');
+  it('includes startup, navigation, teardown, and the full round trip', () => {
+    const parts = speedHighlightParts(1452, 554, 641);
+    assert.equal(
+      speedHighlightDetail(parts, fmtDurationMs),
+      'Startup 554 ms · Navigation 641 ms · Teardown 257 ms · Full round trip 1,452 ms',
+    );
   });
 
-  it('omits navigation when that value is missing', () => {
-    assert.equal(speedHighlightDetail('1,452 ms', null), 'Full round trip 1,452 ms');
-    assert.doesNotMatch(speedHighlightDetail('1,452 ms', null), /Navigation/);
+  it('omits missing parts and teardown when it is not meaningful', () => {
+    assert.equal(
+      speedHighlightDetail(speedHighlightParts(1452, 554, null), fmtDurationMs),
+      'Startup 554 ms · Full round trip 1,452 ms',
+    );
+    assert.equal(
+      speedHighlightDetail(speedHighlightParts(1452, null, null), fmtDurationMs),
+      'Full round trip 1,452 ms',
+    );
   });
 });

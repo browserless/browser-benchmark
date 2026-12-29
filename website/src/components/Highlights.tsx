@@ -5,7 +5,7 @@ import { hasFullStealthCoverage, type Summary } from '@/lib/aggregate';
 import { COST_MIN_SESSION_S } from '@/config';
 import { fmtDurationMs, fmtPct, fmtUsd } from '@/lib/format';
 import { METRICS, selectChart, type MetricAccessor } from '@/lib/select';
-import { navSegmentPercent, speedHighlightDetail } from '@/lib/speed-highlight';
+import { speedHighlightDetail, speedHighlightParts, speedSegmentWidths } from '@/lib/speed-highlight';
 import { ProviderLabel, ProviderListRow } from './ui';
 
 /**
@@ -25,8 +25,8 @@ interface HighlightSpec {
   metric: MetricAccessor;
   format: (v: number) => string;
   scopeNote: string;
-  /** Speed card: draw in-session navigation as a segment of the full round-trip bar. */
-  navSegment?: boolean;
+  /** Speed card: draw startup, navigation, and teardown as segments of the full round-trip bar. */
+  speedParts?: boolean;
 }
 
 const SPECS: HighlightSpec[] = [
@@ -40,7 +40,7 @@ const SPECS: HighlightSpec[] = [
     metric: METRICS.fullRoundTrip,
     format: (v) => fmtDurationMs(v),
     scopeNote: 'baseline targets · concurrency 1',
-    navSegment: true,
+    speedParts: true,
   },
   {
     id: 'reliability',
@@ -66,7 +66,9 @@ const SPECS: HighlightSpec[] = [
   },
 ];
 
+const STARTUP_FILL = 'color-mix(in srgb, var(--accent) 46%, white)';
 const NAV_FILL = 'color-mix(in srgb, var(--accent) 72%, white)';
+const TEARDOWN_FILL = 'var(--accent)';
 const REST_FILL = 'color-mix(in srgb, var(--accent) 42%, var(--surface))';
 /** Shared by all three highlight cards so names, bars, and values line up. */
 const HIGHLIGHT_ROW = 'grid grid-cols-[8.5rem_minmax(0,1fr)_3.5rem] items-center gap-2 rounded-sm';
@@ -75,14 +77,18 @@ const HIGHLIGHT_CARD =
 
 function SpeedLegend() {
   return (
-    <span className="inline-flex items-center gap-x-2">
+    <span className="inline-flex items-center gap-x-2 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1">
+        <span aria-hidden className="h-2 w-3 rounded-sm" style={{ background: STARTUP_FILL }} />
+        Startup
+      </span>
       <span className="inline-flex items-center gap-1">
         <span aria-hidden className="h-2 w-3 rounded-sm" style={{ background: NAV_FILL }} />
         Navigation
       </span>
       <span className="inline-flex items-center gap-1">
-        <span aria-hidden className="h-2 w-3 rounded-sm" style={{ background: REST_FILL }} />
-        Startup and teardown
+        <span aria-hidden className="h-2 w-3 rounded-sm" style={{ background: TEARDOWN_FILL }} />
+        Teardown
       </span>
     </span>
   );
@@ -90,11 +96,13 @@ function SpeedLegend() {
 
 function SpeedBar({
   fullMs,
+  startupMs,
   navMs,
   max,
   provisional,
 }: {
   fullMs: number;
+  startupMs: number | null;
   navMs: number | null;
   max: number;
   provisional: boolean;
@@ -104,24 +112,28 @@ function SpeedBar({
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [pinned, setPinned] = useState(false);
-  const [navHot, setNavHot] = useState(false);
-  const [tipAlign, setTipAlign] = useState<'start' | 'end'>('start');
-  const share = navSegmentPercent(navMs, fullMs);
-  const fullLabel = fmtDurationMs(fullMs);
-  const navLabel = share == null ? null : fmtDurationMs(navMs);
-  const detail = speedHighlightDetail(fullLabel, navLabel);
+  const [hot, setHot] = useState<'startup' | 'nav' | 'teardown' | null>(null);
+  const [tipShift, setTipShift] = useState(0);
+  const parts = speedHighlightParts(fullMs, startupMs, navMs);
+  const widths = speedSegmentWidths(parts);
+  const detail = speedHighlightDetail(parts, fmtDurationMs);
   const open = hovered || focused || pinned;
   const barPct = Math.max(2, (fullMs / max) * 100);
+  const segmented = parts.startupMs != null || parts.navMs != null;
 
   useLayoutEffect(() => {
     if (!open) {
-      setTipAlign('start');
+      setTipShift(0);
       return;
     }
     const tip = tipRef.current;
     if (!tip) return;
+    tip.style.transform = 'none';
     const rect = tip.getBoundingClientRect();
-    setTipAlign(rect.right > window.innerWidth - 8 ? 'end' : 'start');
+    let shift = 0;
+    if (rect.right > window.innerWidth - 8) shift = window.innerWidth - 8 - rect.right;
+    if (rect.left + shift < 8) shift += 8 - (rect.left + shift);
+    setTipShift(shift);
   }, [open, detail]);
 
   return (
@@ -134,7 +146,7 @@ function SpeedBar({
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => {
           setHovered(false);
-          setNavHot(false);
+          setHot(null);
         }}
         onFocus={() => setFocused(true)}
         onBlur={() => {
@@ -150,19 +162,45 @@ function SpeedBar({
           className="flex h-full overflow-hidden rounded-sm"
           style={{ width: `${barPct}%`, opacity: provisional ? 0.4 : 1 }}
         >
-          {share != null && share > 0 ? (
+          {widths.startupPct > 0 ? (
             <span
               className="h-full shrink-0"
               style={{
-                width: `${share}%`,
-                background: NAV_FILL,
-                filter: navHot ? 'brightness(1.18)' : undefined,
+                width: `${widths.startupPct}%`,
+                background: STARTUP_FILL,
+                filter: hot === 'startup' ? 'brightness(1.18)' : undefined,
               }}
-              onMouseEnter={() => setNavHot(true)}
-              onMouseLeave={() => setNavHot(false)}
+              onMouseEnter={() => setHot('startup')}
+              onMouseLeave={() => setHot(null)}
             />
           ) : null}
-          <span className="h-full min-w-0 flex-1" style={{ background: share == null ? 'var(--accent)' : REST_FILL }} />
+          {widths.navPct > 0 ? (
+            <span
+              className="h-full shrink-0"
+              style={{
+                width: `${widths.navPct}%`,
+                background: NAV_FILL,
+                filter: hot === 'nav' ? 'brightness(1.18)' : undefined,
+              }}
+              onMouseEnter={() => setHot('nav')}
+              onMouseLeave={() => setHot(null)}
+            />
+          ) : null}
+          {widths.teardownPct > 0 ? (
+            <span
+              className="h-full shrink-0"
+              style={{
+                width: `${widths.teardownPct}%`,
+                background: TEARDOWN_FILL,
+                filter: hot === 'teardown' ? 'brightness(1.18)' : undefined,
+              }}
+              onMouseEnter={() => setHot('teardown')}
+              onMouseLeave={() => setHot(null)}
+            />
+          ) : null}
+          {widths.restPct > 0 || !segmented ? (
+            <span className="h-full min-w-0 flex-1" style={{ background: segmented ? REST_FILL : 'var(--accent)' }} />
+          ) : null}
         </span>
       </button>
       {open ? (
@@ -170,9 +208,8 @@ function SpeedBar({
           ref={tipRef}
           id={tipId}
           role="tooltip"
-          className={`pointer-events-none absolute bottom-full z-20 mb-1.5 w-max max-w-[min(18rem,calc(100vw-2rem))] whitespace-normal rounded-md border border-line-strong bg-ground px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ink shadow-lg ${
-            tipAlign === 'end' ? 'right-0' : 'left-0'
-          }`}
+          className="pointer-events-none absolute bottom-full left-0 z-20 mb-1.5 w-max max-w-[min(22rem,calc(100vw-1rem))] whitespace-normal rounded-md border border-line-strong bg-ground px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ink shadow-lg"
+          style={{ transform: tipShift ? `translateX(${tipShift}px)` : undefined }}
         >
           {detail}
         </span>
@@ -209,10 +246,14 @@ export function Highlights({ summary }: { summary: Summary }) {
           // comparableOnly off so every provider with a value appears; provisional
           // (single-sample) figures are shown muted and marked, never dropped.
           const sel = selectChart(summary, spec.targetSet, '1', null, false, spec.metric);
-          const navSel = spec.navSegment
+          const navSel = spec.speedParts
             ? selectChart(summary, spec.targetSet, '1', null, false, METRICS.navigation)
             : null;
+          const startupSel = spec.speedParts
+            ? selectChart(summary, spec.targetSet, '1', null, false, METRICS.sessionReady)
+            : null;
           const navByProvider = new Map((navSel?.data ?? []).map((d) => [d.provider, d.value] as const));
+          const startupByProvider = new Map((startupSel?.data ?? []).map((d) => [d.provider, d.value] as const));
           const ranked = sel.data
             .filter((d) => d.value != null)
             .sort((a, b) => (spec.direction === 'lower' ? a.value! - b.value! : b.value! - a.value!));
@@ -230,7 +271,8 @@ export function Highlights({ summary }: { summary: Summary }) {
               <p className="mt-0.5 text-xs text-ink-3">{spec.metricLabel}</p>
               <ol className="mt-3 space-y-1.5">
                 {ranked.map((d) => {
-                  const navValue = spec.navSegment ? (navByProvider.get(d.provider) ?? null) : null;
+                  const navValue = spec.speedParts ? (navByProvider.get(d.provider) ?? null) : null;
+                  const startupValue = spec.speedParts ? (startupByProvider.get(d.provider) ?? null) : null;
                   return (
                     <ProviderListRow key={d.provider} slug={d.provider} className={HIGHLIGHT_ROW}>
                       <ProviderLabel
@@ -238,8 +280,14 @@ export function Highlights({ summary }: { summary: Summary }) {
                         href={`/providers/${d.provider}/`}
                         className={`truncate text-xs !font-normal ${d.provisional ? '!text-ink-4' : '!text-ink-2'}`}
                       />
-                      {spec.navSegment ? (
-                        <SpeedBar fullMs={d.value!} navMs={navValue} max={max} provisional={d.provisional} />
+                      {spec.speedParts ? (
+                        <SpeedBar
+                          fullMs={d.value!}
+                          startupMs={startupValue}
+                          navMs={navValue}
+                          max={max}
+                          provisional={d.provisional}
+                        />
                       ) : (
                         <span className="h-3 rounded-sm bg-sunken">
                           <span
@@ -263,9 +311,9 @@ export function Highlights({ summary }: { summary: Summary }) {
               </ol>
               {ranked.length === 0 && <p className="mt-3 text-xs text-ink-3">No measured values for this metric.</p>}
               <p className="mt-auto flex h-[3.25rem] flex-wrap items-end gap-x-2 gap-y-1 pt-3 text-[11px] leading-4 text-ink-4">
-                {spec.navSegment ? <SpeedLegend /> : null}
+                {spec.speedParts ? <SpeedLegend /> : null}
                 <span>
-                  {spec.navSegment ? '· ' : ''}
+                  {spec.speedParts ? '· ' : ''}
                   {spec.scopeNote}
                   {ranked.some((d) => d.provisional) ? ' · * single-sample, provisional' : ''}
                   {notBenchmarked > 0 ? ` · ${notBenchmarked} not benchmarked` : ''}
