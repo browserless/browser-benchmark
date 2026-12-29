@@ -53,12 +53,12 @@ export default function OtherBenchmarksPage() {
         </p>
 
         {benchmarks.length > 0 && (
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {benchmarks.map((b) => (
               <a
                 key={b.slug}
                 href={`#${b.slug}`}
-                className="rounded-lg border border-line bg-surface px-4 py-3 hover:border-line-strong"
+                className="flex h-full flex-col rounded-lg border border-line bg-surface px-4 py-3 hover:border-line-strong"
               >
                 <span className="block font-medium text-ink">{shortName(b)}</span>
                 <span className="mt-1 block text-sm text-ink-2">{b.summary}</span>

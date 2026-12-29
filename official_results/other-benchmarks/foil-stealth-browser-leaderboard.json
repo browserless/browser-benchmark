@@ -9,7 +9,7 @@
   "harness_url": null,
   "harness_commit": null,
   "rerun_url": null,
-  "summary": "Foil's leaderboard of anti-detect, automation, and agent services on a Foil-protected signup flow.",
+  "summary": "How anti-detect, automation, and agent services score on a Foil-protected signup flow.",
   "measures": "Foil sells device intelligence that detects bots, AI agents, and fraud, and also sells an agent browser. This leaderboard scores commercial anti-detect, automation, and agent browsing services while each creates an account on a site protected by Foil. Sessions are graded by Foil's production API. The overall score is a 0-100 composite weighted mostly toward device integrity, with network reputation and transport consistency as smaller parts. Higher means fewer detection signals. Foil reported that no run passed as human.",
   "method": [
     "Results are Foil's, copied from its published leaderboard updated October 3, 2026. Browserless was not rerun because Foil does not publish a harness or raw run data.",
