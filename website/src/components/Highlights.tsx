@@ -1,9 +1,11 @@
 'use client';
 
+import { useId, useState } from 'react';
 import { hasFullStealthCoverage, type Summary } from '@/lib/aggregate';
 import { COST_MIN_SESSION_S } from '@/config';
 import { fmtDurationMs, fmtPct, fmtUsd } from '@/lib/format';
 import { METRICS, selectChart, type MetricAccessor } from '@/lib/select';
+import { navSegmentPercent, speedHighlightDetail } from '@/lib/speed-highlight';
 import { ProviderLabel, ProviderListRow } from './ui';
 
 /**
@@ -23,13 +25,8 @@ interface HighlightSpec {
   metric: MetricAccessor;
   format: (v: number) => string;
   scopeNote: string;
-  /** Optional companion metric shown beside the ranked figure, without changing rank order. */
-  companion?: {
-    metric: MetricAccessor;
-    label: string;
-    format: (v: number) => string;
-    note: string;
-  };
+  /** Speed card: draw in-session navigation as a segment of the full round-trip bar. */
+  navSegment?: boolean;
 }
 
 const SPECS: HighlightSpec[] = [
@@ -43,12 +40,7 @@ const SPECS: HighlightSpec[] = [
     metric: METRICS.fullRoundTrip,
     format: (v) => fmtDurationMs(v),
     scopeNote: 'baseline targets · concurrency 1',
-    companion: {
-      metric: METRICS.navigation,
-      label: 'nav',
-      format: (v) => fmtDurationMs(v),
-      note: 'Full round trip includes session startup and teardown. Navigation is page load after the session is ready.',
-    },
+    navSegment: true,
   },
   {
     id: 'reliability',
@@ -74,10 +66,105 @@ const SPECS: HighlightSpec[] = [
   },
 ];
 
+const NAV_FILL = 'color-mix(in srgb, var(--accent) 72%, white)';
+const REST_FILL = 'color-mix(in srgb, var(--accent) 42%, var(--surface))';
+
+function SpeedLegend() {
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-ink-4">
+      <span className="inline-flex items-center gap-1">
+        <span aria-hidden className="h-2 w-3 rounded-sm" style={{ background: NAV_FILL }} />
+        Navigation
+      </span>
+      <span className="inline-flex items-center gap-1">
+        <span aria-hidden className="h-2 w-3 rounded-sm" style={{ background: REST_FILL }} />
+        Startup and teardown
+      </span>
+    </p>
+  );
+}
+
+function SpeedBar({
+  fullMs,
+  navMs,
+  max,
+  provisional,
+}: {
+  fullMs: number;
+  navMs: number | null;
+  max: number;
+  provisional: boolean;
+}) {
+  const tipId = useId();
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [navHot, setNavHot] = useState(false);
+  const share = navSegmentPercent(navMs, fullMs);
+  const fullLabel = fmtDurationMs(fullMs);
+  const navLabel = share == null ? null : fmtDurationMs(navMs);
+  const detail = speedHighlightDetail(fullLabel, navLabel);
+  const open = hovered || focused || pinned;
+  const barPct = Math.max(2, (fullMs / max) * 100);
+
+  return (
+    <span className="relative block min-w-0">
+      <button
+        type="button"
+        aria-label={detail}
+        aria-describedby={open ? tipId : undefined}
+        className="relative block h-3 w-full rounded-sm bg-sunken text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => {
+          setHovered(false);
+          setNavHot(false);
+        }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => {
+          setFocused(false);
+          setPinned(false);
+        }}
+        onClick={(event) => {
+          event.stopPropagation();
+          setPinned((value) => !value);
+        }}
+      >
+        <span
+          className="flex h-full overflow-hidden rounded-sm"
+          style={{ width: `${barPct}%`, opacity: provisional ? 0.4 : 1 }}
+        >
+          {share != null && share > 0 ? (
+            <span
+              className="h-full shrink-0"
+              style={{
+                width: `${share}%`,
+                background: NAV_FILL,
+                filter: navHot ? 'brightness(1.18)' : undefined,
+              }}
+              onMouseEnter={() => setNavHot(true)}
+              onMouseLeave={() => setNavHot(false)}
+            />
+          ) : null}
+          <span className="h-full min-w-0 flex-1" style={{ background: share == null ? 'var(--accent)' : REST_FILL }} />
+        </span>
+      </button>
+      {open ? (
+        <span
+          id={tipId}
+          role="tooltip"
+          className="pointer-events-none absolute bottom-full left-0 z-20 mb-1.5 w-max max-w-[calc(100vw-2rem)] rounded-md border border-line-strong bg-ground px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ink shadow-lg"
+        >
+          {detail}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 export function Highlights({ summary }: { summary: Summary }) {
   const hasFullStealth = hasFullStealthCoverage(summary);
   return (
-    <section aria-label="Highlights">
+    <section id="highlights" aria-label="Highlights">
       <h2 className="mb-6 font-display text-2xl text-ink">Highlights</h2>
       <div className="grid gap-5 md:grid-cols-3">
         {SPECS.map((spec) => {
@@ -102,10 +189,10 @@ export function Highlights({ summary }: { summary: Summary }) {
           // comparableOnly off so every provider with a value appears; provisional
           // (single-sample) figures are shown muted and marked, never dropped.
           const sel = selectChart(summary, spec.targetSet, '1', null, false, spec.metric);
-          const companionSel = spec.companion
-            ? selectChart(summary, spec.targetSet, '1', null, false, spec.companion.metric)
+          const navSel = spec.navSegment
+            ? selectChart(summary, spec.targetSet, '1', null, false, METRICS.navigation)
             : null;
-          const companionByProvider = new Map((companionSel?.data ?? []).map((d) => [d.provider, d.value] as const));
+          const navByProvider = new Map((navSel?.data ?? []).map((d) => [d.provider, d.value] as const));
           const ranked = sel.data
             .filter((d) => d.value != null)
             .sort((a, b) => (spec.direction === 'lower' ? a.value! - b.value! : b.value! - a.value!));
@@ -124,10 +211,10 @@ export function Highlights({ summary }: { summary: Summary }) {
                 </a>
               </div>
               <p className="mt-0.5 text-xs text-ink-3">{spec.metricLabel}</p>
-              {spec.companion && <p className="mt-1 text-[11px] leading-relaxed text-ink-4">{spec.companion.note}</p>}
+              {spec.navSegment ? <SpeedLegend /> : null}
               <ol className="mt-3 space-y-1.5">
                 {ranked.map((d) => {
-                  const companionValue = spec.companion ? (companionByProvider.get(d.provider) ?? null) : null;
+                  const navValue = spec.navSegment ? (navByProvider.get(d.provider) ?? null) : null;
                   return (
                     <ProviderListRow
                       key={d.provider}
@@ -139,24 +226,22 @@ export function Highlights({ summary }: { summary: Summary }) {
                         href={`/providers/${d.provider}/`}
                         className={`truncate text-xs !font-normal ${d.provisional ? '!text-ink-4' : '!text-ink-2'}`}
                       />
-                      <span className="h-3 rounded-sm bg-sunken">
-                        <span
-                          className="block h-full rounded-sm bg-accent"
-                          style={{ width: `${Math.max(2, (d.value! / max) * 100)}%`, opacity: d.provisional ? 0.4 : 1 }}
-                        />
-                      </span>
-                      <span className={`num text-right text-xs ${d.provisional ? 'text-ink-4' : 'text-ink'}`}>
-                        <span className="block">
-                          {spec.format(d.value!)}
-                          {d.provisional ? '*' : ''}
+                      {spec.navSegment ? (
+                        <SpeedBar fullMs={d.value!} navMs={navValue} max={max} provisional={d.provisional} />
+                      ) : (
+                        <span className="h-3 rounded-sm bg-sunken">
+                          <span
+                            className="block h-full rounded-sm bg-accent"
+                            style={{
+                              width: `${Math.max(2, (d.value! / max) * 100)}%`,
+                              opacity: d.provisional ? 0.4 : 1,
+                            }}
+                          />
                         </span>
-                        {spec.companion && (
-                          <span className={`block text-[11px] ${d.provisional ? 'text-ink-4' : 'text-ink-3'}`}>
-                            {spec.companion.label}{' '}
-                            {companionValue == null ? '--' : spec.companion.format(companionValue)}
-                            {d.provisional && companionValue != null ? '*' : ''}
-                          </span>
-                        )}
+                      )}
+                      <span className={`num text-right text-xs ${d.provisional ? 'text-ink-4' : 'text-ink'}`}>
+                        {spec.format(d.value!)}
+                        {d.provisional ? '*' : ''}
                       </span>
                     </ProviderListRow>
                   );

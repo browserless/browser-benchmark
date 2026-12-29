@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import { track1MetadataFixture, track1RowFixture } from '../../../shared/test-fixtures';
+import { buildSummary } from '../lib/aggregate';
+import { Highlights } from './Highlights';
+
+const router = {
+  back: () => {},
+  forward: () => {},
+  refresh: () => {},
+  push: () => {},
+  replace: () => {},
+  prefetch: () => {},
+  bfcacheId: 'fixture',
+};
+
+function renderHighlights(summary: ReturnType<typeof buildSummary>) {
+  return renderToStaticMarkup(
+    createElement(AppRouterContext.Provider, { value: router }, createElement(Highlights, { summary })),
+  );
+}
+
+function row(
+  provider: string,
+  timings: { fullRoundTripMs: number; navigationMs: number | null },
+  extra: Parameters<typeof track1RowFixture>[0] = {},
+) {
+  return track1RowFixture({
+    provider,
+    firstBatch: {
+      isIsolatedColdStart: true,
+      iterations: [
+        {
+          sessionReadyMs: 100,
+          navigationMs: timings.navigationMs,
+          fullRoundTripMs: timings.fullRoundTripMs,
+          failed: false,
+          blocked: false,
+          errorMessage: null,
+        },
+      ],
+    },
+    ...extra,
+  });
+}
+
+test('speed highlight draws one compact row per provider and keeps navigation in accessible text', () => {
+  const summary = buildSummary([
+    {
+      meta: track1MetadataFixture(),
+      fileName: 'fixture.jsonl',
+      rows: [
+        row('steel', { fullRoundTripMs: 1452, navigationMs: 641 }),
+        row('browserless', { fullRoundTripMs: 2000, navigationMs: null }),
+        row(
+          'steel',
+          { fullRoundTripMs: 1452, navigationMs: 641 },
+          { targetSet: 'protected', stealthTier: 'full', antibot: 'akamai', target: 'protected-target' },
+        ),
+      ],
+    },
+  ]);
+  const html = renderHighlights(summary);
+
+  assert.match(html, /id="highlights"/);
+  assert.match(html, /Median full round trip, with in-session navigation · Lower is better/);
+  assert.match(html, /Navigation/);
+  assert.match(html, /Startup and teardown/);
+  assert.doesNotMatch(html, /Full round trip includes session startup and teardown/);
+  assert.doesNotMatch(html, />nav /);
+  assert.match(html, /aria-label="Navigation 641 ms · Full round trip 1,452 ms"/);
+  assert.match(html, /aria-label="Full round trip 2,000 ms"/);
+  assert.doesNotMatch(html, /aria-label="Navigation [^"]*Full round trip 2,000 ms"/);
+  assert.match(html, /width:44\.146/);
+  assert.match(html, /baseline targets · concurrency 1/);
+  assert.match(html, /href="#speed"/);
+});
+
+test('copy-page markdown still includes navigation values', async () => {
+  const { buildMarkdownSummary } = await import('../lib/markdown');
+  const summary = buildSummary([
+    {
+      meta: track1MetadataFixture(),
+      fileName: 'fixture.jsonl',
+      rows: [row('steel', { fullRoundTripMs: 1452, navigationMs: 641 })],
+    },
+  ]);
+  const md = buildMarkdownSummary(
+    summary,
+    { targetSet: 'baseline', concurrency: 1, antibot: null, comparableOnly: false },
+    'defaults',
+    'https://example.test/',
+  );
+  assert.match(md, /### Navigation time \(ms\)/);
+  assert.match(md, /641/);
+});

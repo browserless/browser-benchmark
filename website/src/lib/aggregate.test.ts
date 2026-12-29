@@ -678,6 +678,7 @@ describe('buildMarkdownSummary', () => {
       'https://example.test/',
     );
     assert.match(md, /### Mean bypass rate \(protected targets\)/);
+    assert.match(md, /### Navigation time \(ms\)/);
     assert.ok(md.indexOf('## Speed (baseline') < md.indexOf('## Reliability'));
     assert.match(md, /\| Steel \|/); // present in the table
     assert.match(md, /## Antibot matrix/);
