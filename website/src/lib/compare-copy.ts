@@ -5,11 +5,13 @@ import {
   bypassFaqAnswer,
   captchaFaqAnswer,
   chooseFaqAnswer,
+  copyBlockText,
   hasFiveSessionData,
   priceFaqAnswer,
   reliabilityFaqAnswer,
   scaleFaqAnswer,
   speedFaqAnswer,
+  type CopyBlock,
   type PlanListItem,
 } from './compare-page-copy';
 import { featureCell, type FeatureStatus, type FeaturesFile } from './features';
@@ -87,7 +89,10 @@ function joinWords(words: string[]): string {
 
 export interface PairFaqItem {
   question: string;
+  /** Plain-text answer for FAQPage JSON-LD, matching the visible lead and bullets. */
   answer: string;
+  lead: string;
+  bullets: string[];
 }
 
 export function pairFaq(
@@ -101,40 +106,20 @@ export function pairFaq(
   const nameA = providerName(a);
   const nameB = providerName(b);
   const items: PairFaqItem[] = [];
+  const push = (question: string, block: CopyBlock) => {
+    items.push({ question, lead: block.lead, bullets: block.bullets, answer: copyBlockText(block) });
+  };
   if (summary) {
-    items.push(
-      {
-        question: `Which gets through protected sites more often, ${nameA} or ${nameB}?`,
-        answer: bypassFaqAnswer(summary, a, b),
-      },
-      {
-        question: `Is ${nameA} faster than ${nameB}?`,
-        answer: speedFaqAnswer(summary, a, b),
-      },
-      {
-        question: `Which is more reliable, ${nameA} or ${nameB}?`,
-        answer: reliabilityFaqAnswer(summary, a, b),
-      },
-      {
-        question: `Which is cheaper, ${nameA} or ${nameB}?`,
-        answer: priceFaqAnswer(summary, a, b, plansA, plansB),
-      },
-    );
+    push(`Which gets through protected sites more often, ${nameA} or ${nameB}?`, bypassFaqAnswer(summary, a, b));
+    push(`Is ${nameA} faster than ${nameB}?`, speedFaqAnswer(summary, a, b));
+    push(`Which is more reliable, ${nameA} or ${nameB}?`, reliabilityFaqAnswer(summary, a, b));
+    push(`Which is cheaper, ${nameA} or ${nameB}?`, priceFaqAnswer(summary, a, b, plansA, plansB));
   }
-  items.push({
-    question: `Do ${nameA} and ${nameB} solve CAPTCHAs?`,
-    answer: captchaFaqAnswer(features, a, b),
-  });
+  push(`Do ${nameA} and ${nameB} solve CAPTCHAs?`, captchaFaqAnswer(features, a, b));
   if (summary && hasFiveSessionData(summary, a, b)) {
-    items.push({
-      question: 'Which is better for large-scale browser automation workflows?',
-      answer: scaleFaqAnswer(summary, a, b),
-    });
+    push('Which is better for large-scale browser automation workflows?', scaleFaqAnswer(summary, a, b));
   }
-  items.push({
-    question: `How do I choose between ${nameA} and ${nameB}?`,
-    answer: chooseFaqAnswer(summary, a, b),
-  });
+  push(`How do I choose between ${nameA} and ${nameB}?`, chooseFaqAnswer(summary, a, b));
   return items;
 }
 

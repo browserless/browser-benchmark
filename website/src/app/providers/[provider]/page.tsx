@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ComparePicker } from '@/components/ComparePicker';
+import { PageHeading } from '@/components/PageHeading';
 import { FeatureTable, ProductLineup } from '@/components/FeatureTable';
 import { ProviderListRow, ProviderTableRow } from '@/components/ui';
 import { MIN_SAMPLES } from '@/config';
@@ -118,8 +119,7 @@ function MetricComparisonChart({
       />
       <figcaption className="pointer-events-none relative z-10 flex items-start justify-between gap-5 border-b border-line pb-4">
         <div>
-          <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">{metric.shortLabel}</p>
-          <h2 className="mt-1 text-base font-medium text-ink">{metric.label}</h2>
+          <PageHeading id={`overview-${metric.id}`} label={metric.label} className="text-base font-medium text-ink" />
           <p className="mt-1 text-xs leading-relaxed text-ink-3">
             {metric.description}.{' '}
             <span className="text-ink-2">{metric.direction === 'higher' ? 'Higher' : 'Lower'} is better.</span>
@@ -251,8 +251,12 @@ function MetricTrendChart({
       />
       <figcaption className="pointer-events-none relative z-10 flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">{metric.shortLabel}</p>
-          <h3 className="mt-1 text-sm font-medium text-ink">{metric.label}</h3>
+          <PageHeading
+            as="h3"
+            id={`history-${metric.id}`}
+            label={metric.label}
+            className="text-sm font-medium text-ink"
+          />
           <p className="mt-0.5 text-[10px] text-ink-3">
             {metric.direction === 'higher' ? 'Higher' : 'Lower'} is better
           </p>
@@ -353,10 +357,15 @@ function ScopeCard({
   const provisional = cell.sampleProvisional;
   return (
     <section className="rounded-lg border border-line bg-surface p-4">
-      <h3 className="text-sm font-medium text-ink">
+      <PageHeading
+        as="h3"
+        id={`${targetSet}-concurrency-${concurrency}`}
+        label={`${targetSet === 'baseline' ? 'Baseline' : 'Protected'} concurrency ${concurrency}`}
+        className="text-sm font-medium text-ink"
+      >
         {targetSet === 'baseline' ? 'Baseline' : 'Protected'} · concurrency {concurrency}{' '}
         <span className="text-xs font-normal text-ink-3">({concurrency === 1 ? 'isolated' : 'under load'})</span>
-      </h3>
+      </PageHeading>
       {cell.status === 'not_benchmarked' ? (
         <div className="mt-3 text-sm text-ink-2">
           <p>† Not benchmarked: configuration issue. Excluded from all scoring.</p>
@@ -402,8 +411,7 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
   if (provider === PENDING_PROVIDER_ROUTE && publishedProviderRuns.length === 0) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
-        <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Provider results</p>
-        <h1 className="mt-2 font-display text-3xl text-ink">October results are being prepared</h1>
+        <h1 className="font-display text-3xl text-ink">October results are being prepared</h1>
         <p className="mt-4 text-sm leading-relaxed text-ink-2">
           Provider pages will be generated after the complete regional benchmark passes validation, redaction, and
           provenance checks.
@@ -544,8 +552,7 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
             className="logo-mono h-14 w-14 rounded-xl border border-line bg-surface p-1.5"
           />
           <div>
-            <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Provider benchmark</p>
-            <h1 className="mt-1 font-display text-3xl text-ink sm:text-4xl">{name}</h1>
+            <h1 className="font-display text-3xl text-ink sm:text-4xl">{name}</h1>
           </div>
         </div>
         <p className="mt-5 max-w-4xl text-base leading-relaxed text-ink-2">{comparisonSummary}</p>
@@ -605,9 +612,8 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
         </div>
       </nav>
 
-      <section id="overview" className="scroll-mt-28 pt-10">
-        <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">At a glance</p>
-        <h2 className="mt-1 font-display text-2xl text-ink">How {name} compares</h2>
+      <section className="scroll-mt-28 pt-10">
+        <PageHeading id="overview" label={`How ${name} compares`} className="font-display text-2xl text-ink" />
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
           Each chart ranks the provider cohort from {name}&apos;s latest available run. Bar length represents the
           reported value; the selected provider is highlighted.
@@ -630,9 +636,12 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
       </section>
 
       {hasHistory ? (
-        <section id="history" className="scroll-mt-28 pt-14">
-          <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Run history</p>
-          <h2 className="mt-1 font-display text-2xl text-ink">{name} performance over time</h2>
+        <section className="scroll-mt-28 pt-14">
+          <PageHeading
+            id="history"
+            label={`${name} performance over time`}
+            className="font-display text-2xl text-ink"
+          />
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
             Trends use every published Track 1 run containing {name}, ordered from oldest to newest. Rankings are
             recalculated against the provider cohort present in each run.
@@ -645,9 +654,12 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
         </section>
       ) : null}
 
-      <section id="competitors" className="scroll-mt-28 pt-14">
-        <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Competitive view</p>
-        <h2 className="mt-1 font-display text-2xl text-ink">{name} vs. other browser providers</h2>
+      <section className="scroll-mt-28 pt-14">
+        <PageHeading
+          id="competitors"
+          label={`${name} vs. other browser providers`}
+          className="font-display text-2xl text-ink"
+        />
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
           The current provider stays at the top for orientation; each metric carries its independent rank. Lower is
           better for speed, failure rate, and price. Higher is better for bypass rate.
@@ -715,9 +727,12 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
         </div>
       </section>
 
-      <section id="antibot" className="scroll-mt-28 pt-14">
-        <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Stealth breakdown</p>
-        <h2 className="mt-1 font-display text-2xl text-ink">{name} bypass rate by antibot vendor</h2>
+      <section className="scroll-mt-28 pt-14">
+        <PageHeading
+          id="antibot"
+          label={`${name} bypass rate by antibot vendor`}
+          className="font-display text-2xl text-ink"
+        />
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
           Vendor-specific results reveal where a provider&apos;s stealth stack is strongest. Thin cells are shown as
           target counts rather than treated as broad conclusions.
@@ -726,7 +741,12 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
           {antibots.map((antibot) => (
             <section key={antibot.slug} className="rounded-lg border border-line bg-surface p-4">
               <div className="flex items-baseline justify-between gap-3">
-                <h3 className="text-sm font-medium text-ink">{antibotName(antibot.slug)}</h3>
+                <PageHeading
+                  as="h3"
+                  id={`antibot-${antibot.slug}`}
+                  label={antibotName(antibot.slug)}
+                  className="text-sm font-medium text-ink"
+                />
                 <span className="num text-xs text-ink-3">
                   {antibot.rank == null
                     ? 'Not ranked'
@@ -749,9 +769,8 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
       </section>
 
       {regionLatencies.length > 1 ? (
-        <section id="regions" className="scroll-mt-28 pt-14">
-          <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Latency by origin</p>
-          <h2 className="mt-1 font-display text-2xl text-ink">{name} latency by region</h2>
+        <section className="scroll-mt-28 pt-14">
+          <PageHeading id="regions" label={`${name} latency by region`} className="font-display text-2xl text-ink" />
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
             Baseline targets at concurrency 1, measured from each runner origin in this version. Latency is a
             client-to-provider round trip, so origins are shown side by side, never ranked or averaged together.
@@ -760,7 +779,12 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
             {regionLatencies.map((entry) => (
               <section key={entry.region} className="rounded-lg border border-line bg-surface p-4">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="text-sm font-medium text-ink">{formatRunnerRegion(entry.region)}</h3>
+                  <PageHeading
+                    as="h3"
+                    id={`region-${entry.region}`}
+                    label={formatRunnerRegion(entry.region)}
+                    className="text-sm font-medium text-ink"
+                  />
                   <span className="num text-xs text-ink-3">{fmtDate(entry.timestamp)}</span>
                 </div>
                 <dl className="mt-3 space-y-2">
@@ -788,10 +812,13 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
         </section>
       ) : null}
 
-      <section id="features" className="scroll-mt-28 pt-14">
-        <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Products and features</p>
+      <section className="scroll-mt-28 pt-14">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="mt-1 font-display text-2xl text-ink">{name} features and products</h2>
+          <PageHeading
+            id="features"
+            label={`${name} features and products`}
+            className="font-display text-2xl text-ink"
+          />
           <a href="/compare/#matrix" className="text-xs text-[var(--accent)] hover:underline">
             Compare all providers →
           </a>
@@ -834,10 +861,9 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
         </div>
       </section>
 
-      <section id="pricing" className="scroll-mt-28 pt-14">
-        <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Commercial context</p>
+      <section className="scroll-mt-28 pt-14">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="mt-1 font-display text-2xl text-ink">{name} pricing snapshot</h2>
+          <PageHeading id="pricing" label={`${name} pricing snapshot`} className="font-display text-2xl text-ink" />
           {pricingSource ? (
             <a
               href={pricingSource}
@@ -908,7 +934,7 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
       </section>
 
       <section className="pt-14">
-        <h2 className="font-display text-2xl text-ink">All benchmark scopes</h2>
+        <PageHeading label="All benchmark scopes" className="font-display text-2xl text-ink" />
         <p className="mt-2 max-w-3xl text-sm text-ink-2">
           Baseline and protected workloads, both isolated and under load. These are the aggregate cells behind the
           summary above.
@@ -925,8 +951,8 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
         </div>
       </section>
 
-      <section id="results" className="scroll-mt-28 pt-14">
-        <h2 className="font-display text-2xl text-ink">{name} per-target results</h2>
+      <section className="scroll-mt-28 pt-14">
+        <PageHeading id="results" label={`${name} per-target results`} className="font-display text-2xl text-ink" />
         <p className="mt-2 max-w-3xl text-sm text-ink-2">
           Every target behind the aggregate figures, including failures and blocks. Nothing is silently removed from
           this table.
@@ -1008,9 +1034,8 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
         </p>
       </section>
 
-      <section id="faq" className="scroll-mt-28 pt-14">
-        <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Frequently asked questions</p>
-        <h2 className="mt-1 font-display text-2xl text-ink">About {name}</h2>
+      <section className="scroll-mt-28 pt-14">
+        <PageHeading id="faq" label={`About ${name}`} className="font-display text-2xl text-ink" />
         <div className="mt-5 divide-y divide-line rounded-lg border border-line bg-surface">
           {faqs.map((faq) => (
             <details key={faq.question} className="group p-5">

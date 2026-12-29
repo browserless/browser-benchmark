@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CopyMarkdownButton } from '@/components/CopyMarkdownButton';
+import { PageHeading } from '@/components/PageHeading';
 import { FeatureTable } from '@/components/FeatureTable';
 import { StickyFeatureTableWrapper } from '@/components/StickyFeatureHeader';
 import { allPairs, compareHref, isIndexedPair, pairSlug, pairTitle } from '@/lib/compare';
@@ -52,8 +53,7 @@ export default function ComparePage() {
       <header className="pt-12 pb-8 sm:pt-16">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Compare</p>
-            <h1 className="mt-1 font-display text-3xl text-ink sm:text-4xl">Compare cloud browser providers</h1>
+            <h1 className="font-display text-3xl text-ink sm:text-4xl">Compare cloud browser providers</h1>
           </div>
           <CopyMarkdownButton
             markdown={markdown}
@@ -66,7 +66,7 @@ export default function ComparePage() {
       </header>
 
       <section>
-        <h2 className="font-display text-2xl text-ink">Popular comparisons</h2>
+        <PageHeading label="Popular comparisons" className="font-display text-2xl text-ink" />
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {popular.map(([a, b]) => (
             <li key={pairSlug(a, b)}>
@@ -91,12 +91,12 @@ export default function ComparePage() {
         </ul>
       </section>
 
-      <section id="matrix" className="scroll-mt-28 pt-12">
+      <section className="scroll-mt-28 pt-12">
         {/* Ten provider columns need more than the text column, so the whole section breaks out: centred under
             the column and capped at 90rem, with the heading aligned to the table it labels. */}
         <div className="relative left-1/2 -ml-[50vw] w-screen">
           <div className="mx-auto max-w-[90rem] px-3 sm:px-4 lg:px-6">
-            <h2 className="font-display text-2xl text-ink">Feature matrix</h2>
+            <PageHeading id="matrix" label="Feature matrix" className="font-display text-2xl text-ink" />
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
               Every provider&apos;s features, from its own docs and pricing pages. Each entry links to its source.
               Unknown means no statement was found.
@@ -113,7 +113,7 @@ export default function ComparePage() {
 
       {others.length > 0 ? (
         <section className="pt-12">
-          <h2 className="font-display text-2xl text-ink">All comparisons</h2>
+          <PageHeading label="All comparisons" className="font-display text-2xl text-ink" />
           <ul className="mt-4 columns-1 gap-6 text-sm sm:columns-2 lg:columns-3">
             {others.map(([a, b]) => (
               <li key={pairSlug(a, b)} className="py-1">

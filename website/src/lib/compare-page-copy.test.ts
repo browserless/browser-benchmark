@@ -5,9 +5,11 @@ import { allPairs, pairRuns, pairTitle } from './compare';
 import { pairFaq } from './compare-copy';
 import {
   captchaFaqAnswer,
+  copyBlockText,
   featureSourcingCaption,
   pairIntro,
   pairPickSection,
+  planListCompact,
   stealthIntro,
 } from './compare-page-copy';
 import { loadFeatures, parseFeatures } from './features';
@@ -26,8 +28,8 @@ function generatedStrings(a: string, b: string): string[] {
   const pick = pairPickSection({ summary, features, a, b, plansA, plansB });
   return [
     pairIntro(features, a, b),
-    featureSourcingCaption(a, b, plansA, plansB),
-    stealthIntro(features, a, b),
+    featureSourcingCaption(),
+    copyBlockText(stealthIntro(features, a, b)),
     ...pick.leads,
     ...pick.rows.flatMap((row) => [row.a, row.b]),
     ...pairFaq(summary, features, a, b, plansA, plansB).flatMap((faq) => [faq.question, faq.answer]),
@@ -79,9 +81,9 @@ describe('pair page generated copy', () => {
     assert.match(reliability, /baseline sites at 1 session/);
     assert.match(reliability, /antibot-protected sites at 1 session/);
     const captcha = faqs[4].answer;
-    assert.match(captcha, /Browserless: CAPTCHA solving: Yes/);
-    assert.match(captcha, /Browserbase: CAPTCHA solving: Yes[\s\S]*hCaptcha: Unknown/);
-    assert.match(captcha, /Browserbase: CAPTCHA solving: Yes[\s\S]*Cloudflare Turnstile: Unknown/);
+    assert.match(captcha, /Browserless: CAPTCHA solving Yes/);
+    assert.match(captcha, /Browserbase: CAPTCHA solving Yes[\s\S]*hCaptcha Unknown/);
+    assert.match(captcha, /Browserbase: CAPTCHA solving Yes[\s\S]*Turnstile Unknown/);
     assert.doesNotMatch(captcha, /not fully documented/);
   });
 
@@ -111,25 +113,32 @@ describe('pair page generated copy', () => {
         kernel: { products: [], features: {} },
       },
     });
-    const text = captchaFaqAnswer(features, 'steel', 'kernel');
-    assert.match(text, /Steel: CAPTCHA solving: Unknown/);
-    assert.match(text, /Kernel: CAPTCHA solving: Unknown[\s\S]*hCaptcha: Unknown/);
-    assert.doesNotMatch(text, /: No\./);
+    const text = copyBlockText(captchaFaqAnswer(features, 'steel', 'kernel'));
+    assert.match(text, /Steel: CAPTCHA solving Unknown/);
+    assert.match(text, /Kernel: CAPTCHA solving Unknown[\s\S]*hCaptcha Unknown/);
+    assert.doesNotMatch(text, / No/);
   });
 
   it('lists each provider plan from the pricing snapshot', () => {
     const pricing = loadPricing();
-    const caption = featureSourcingCaption(
-      'browserbase',
-      'browserless',
-      pricing?.plans.browserbase ?? [],
-      pricing?.plans.browserless ?? [],
+    assert.equal(
+      planListCompact(pricing?.plans.browserbase ?? []),
+      'Free, Developer, Startup and Scale (custom price)',
     );
-    assert.match(caption, /Browserbase plans: Free, Developer, Startup and Scale \(custom price\)/);
-    assert.match(
-      caption,
-      /Browserless plans: Free, Prototyping \(billed annually\), Starter \(billed annually\), Scale \(billed annually\) and Enterprise \(custom price\)/,
+    assert.equal(
+      planListCompact(pricing?.plans.browserless ?? []),
+      'Free, Prototyping (billed annually), Starter (billed annually), Scale (billed annually) and Enterprise (custom price)',
     );
+    assert.doesNotMatch(featureSourcingCaption(), /plans:/);
+  });
+
+  it('keeps the bot detection section to a lead and short status bullets', () => {
+    const block = stealthIntro(loadFeatures(), 'browserbase', 'browserless');
+    assert.equal(block.bullets.length, 4);
+    assert.match(block.lead, /Stealth mode, proxies and CAPTCHA solving/);
+    assert.match(block.bullets.join(' '), /Browserbase Yes/);
+    assert.match(block.bullets.join(' '), /Browserless Yes/);
+    assert.doesNotMatch(copyBlockText(block), /Stealth routes/);
   });
 });
 

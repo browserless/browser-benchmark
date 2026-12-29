@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { PageHeading } from '@/components/PageHeading';
 import { PageMenu, type PageMenuItem } from '@/components/PageMenu';
 import {
   formatValue,
@@ -85,13 +86,10 @@ export default function OtherBenchmarksPage() {
 
 function BenchmarkSection({ bench }: { bench: OtherBenchmark }) {
   const rows = sortRows(bench);
-  const titleId = `${bench.slug}-title`;
   return (
-    <section id={bench.slug} aria-labelledby={titleId} className="scroll-mt-16 rounded-xl border border-line">
+    <section aria-labelledby={bench.slug} className="scroll-mt-16 rounded-xl border border-line">
       <header className="border-b border-line px-5 py-5 sm:px-6">
-        <h2 id={titleId} className="font-display text-2xl text-ink">
-          {bench.name} results
-        </h2>
+        <PageHeading id={bench.slug} label={`${bench.name} results`} className="font-display text-2xl text-ink" />
         <p className="mt-2 text-sm text-ink-2">{bench.summary}</p>
       </header>
 
@@ -195,8 +193,8 @@ function ProviderCell({ label }: { label: string }) {
 
 function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <div id={id} className="scroll-mt-16">
-      <h3 className="mb-2 text-sm font-medium text-ink">{title}</h3>
+    <div className="scroll-mt-16">
+      <PageHeading as="h3" id={id} label={title} className="mb-2 text-sm font-medium text-ink" />
       {children}
     </div>
   );

@@ -57,11 +57,12 @@ describe('compare markdown', () => {
         leads: ['No shared run yet.'],
         rows: [{ label: 'Bottom line', a: 'Unknown.', b: 'Unknown.' }],
       },
-      faqs: [{ question: 'Which is faster?', answer: 'Not measured yet.' }],
+      faqs: [{ question: 'Which is faster?', answer: 'Not measured yet.', lead: 'Not measured yet.', bullets: [] }],
       tldr: [{ label: 'Plans', text: 'Both have a free tier.' }],
       features,
       planA: plan,
       planB: plan,
+      planLists: { a: 'Free', b: 'Free' },
       pricingUpdated: '2026-12-01',
     });
     assert.match(md, /^# Browserless vs Steel: benchmark results, features and pricing/);

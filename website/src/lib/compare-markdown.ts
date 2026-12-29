@@ -123,6 +123,7 @@ export interface PairMarkdownInput {
   historyCaption: string | null;
   featureCaption: string;
   stealthIntro: string;
+  planLists: { a: string; b: string };
   pick: PairPickSection;
   faqs: PairFaqItem[];
   /** The summary box at the top of the page. */
@@ -190,6 +191,7 @@ export function buildPairMarkdown(input: PairMarkdownInput): string {
     table(
       ['Plan detail', nameA, nameB],
       [
+        ['Plans', input.planLists.a, input.planLists.b],
         ['Free tier', planA.free, planB.free],
         ['Cheapest paid plan', planA.entry, planB.entry],
         ['Concurrency', planA.concurrency, planB.concurrency],
@@ -203,7 +205,16 @@ export function buildPairMarkdown(input: PairMarkdownInput): string {
       input.pick.rows.map((row) => [row.label, row.a, row.b]),
     )}`,
   );
-  if (faqs.length) parts.push(`## FAQ\n\n${faqs.map((faq) => `**${faq.question}**\n\n${faq.answer}`).join('\n\n')}`);
+  if (faqs.length) {
+    parts.push(
+      `## FAQ\n\n${faqs
+        .map((faq) => {
+          const bullets = faq.bullets?.length ? `\n\n${faq.bullets.map((bullet) => `- ${bullet}`).join('\n')}` : '';
+          return `**${faq.question}**\n\n${faq.lead ?? faq.answer}${bullets}`;
+        })
+        .join('\n\n')}`,
+    );
+  }
 
   return `${parts.join('\n\n')}\n`;
 }

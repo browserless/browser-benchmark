@@ -7,6 +7,7 @@ import { generateFaq, leaderSummaries, type LeaderContext } from '@/lib/leaders'
 import { githubResultFile, monthlyRunHistory } from '@/lib/run-history';
 import { Check, ChevronDown, Copy } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { PageHeading } from './PageHeading';
 import { LabeledSelect, SectionHeading } from './ui';
 
 /**
@@ -304,9 +305,13 @@ export function LeaderSummaries({ summary, ctx }: { summary: Summary; ctx: Leade
   const lines = useMemo(() => leaderSummaries(summary, ctx), [summary, ctx]);
   return (
     <div className="rounded-lg border border-line bg-surface px-4 py-3">
-      <h3 className="text-xs font-medium tracking-wide text-ink-3 uppercase">
+      <PageHeading
+        as="h3"
+        label="Current leaders; generated from this run's data"
+        className="text-xs font-medium tracking-wide text-ink-3 uppercase"
+      >
         Current leaders; generated from this run’s data
-      </h3>
+      </PageHeading>
       <ul className="mt-2 space-y-1.5">
         {lines.map((line, i) => (
           <li key={i} className="text-sm text-ink-2">
@@ -572,8 +577,8 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
         ))}
       </nav>
 
-      <div id="why" className="scroll-mt-24 space-y-3">
-        <h2 className="font-display text-xl text-ink">Why this benchmark exists</h2>
+      <div className="scroll-mt-24 space-y-3">
+        <PageHeading id="why" label="Why this benchmark exists" className="font-display text-xl text-ink" />
         <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-ink-2">
           <p>
             Browser providers are difficult to compare from feature lists alone. A fast session may struggle on a
@@ -588,9 +593,9 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
         </div>
       </div>
 
-      <div id="tracks" className="scroll-mt-24 space-y-4">
+      <div className="scroll-mt-24 space-y-4">
         <div>
-          <h2 className="font-display text-xl text-ink">The two tracks</h2>
+          <PageHeading id="tracks" label="The two tracks" className="font-display text-xl text-ink" />
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
             Both tracks use versioned inputs and preserve the raw results. They differ in what they run and what counts
             as success.
@@ -599,7 +604,11 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
         <div className="grid gap-4 md:grid-cols-2">
           <article className="rounded-lg border border-line bg-surface p-5 sm:p-6">
             <p className="text-xs font-medium tracking-wide text-[var(--accent)] uppercase">Track 1 · Infrastructure</p>
-            <h3 className="mt-2 font-display text-lg text-ink">Can the browser start, load, and get through?</h3>
+            <PageHeading
+              as="h3"
+              label="Can the browser start, load, and get through?"
+              className="mt-2 font-display text-lg text-ink"
+            />
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
               {summary.providers.length} managed browser providers are tested on {summary.targetCounts.baseline} open
               pages and {summary.targetCounts.protected} pages protected by real bot defenses. Each target is sampled{' '}
@@ -626,7 +635,11 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
 
           <article className="rounded-lg border border-line bg-surface p-5 sm:p-6">
             <p className="text-xs font-medium tracking-wide text-[var(--accent)] uppercase">Track 2 · Agents</p>
-            <h3 className="mt-2 font-display text-lg text-ink">Can the agent finish the job correctly?</h3>
+            <PageHeading
+              as="h3"
+              label="Can the agent finish the job correctly?"
+              className="mt-2 font-display text-lg text-ink"
+            />
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
               Seven hosted agent products run 50 real web tasks, normally three times each. The set covers reading,
               forms, search and filtering, cart-style interactions, and generated artifacts such as screenshots and
@@ -649,9 +662,9 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
         </div>
       </div>
 
-      <div id="run" className="scroll-mt-24 space-y-4">
+      <div className="scroll-mt-24 space-y-4">
         <div>
-          <h2 className="font-display text-xl text-ink">How a run works</h2>
+          <PageHeading id="run" label="How a run works" className="font-display text-xl text-ink" />
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
             Provider-specific code connects to each product. Shared code controls the inputs, timing, classification,
             and output format.
@@ -688,7 +701,7 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
                 {number}
               </span>
               <div className="min-w-0 pt-1">
-                <h3 className="text-sm font-medium text-ink">{title}</h3>
+                <PageHeading as="h3" label={title} className="text-sm font-medium text-ink" />
                 <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-3">{body}</p>
               </div>
             </li>
@@ -697,7 +710,7 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="rounded-lg border border-line bg-surface p-5">
-            <h3 className="text-sm font-medium text-ink">Inside a Track 1 test</h3>
+            <PageHeading as="h3" label="Inside a Track 1 test" className="text-sm font-medium text-ink" />
             <p className="mt-2 text-xs leading-relaxed text-ink-3">
               The runner requests a fresh browser, connects, loads a page, and checks for content that should be on the
               real page. That last check matters: a challenge page can still return HTTP 200. A protected visit only
@@ -709,7 +722,7 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
             </p>
           </div>
           <div className="rounded-lg border border-line bg-surface p-5">
-            <h3 className="text-sm font-medium text-ink">Inside a Track 2 test</h3>
+            <PageHeading as="h3" label="Inside a Track 2 test" className="text-sm font-medium text-ink" />
             <p className="mt-2 text-xs leading-relaxed text-ink-3">
               The vendor&apos;s hosted agent receives a starting URL and a plain-language task. It reasons with its own
               model and tools, then returns an output or artifact. A five-minute limit prevents a stuck task from
@@ -723,9 +736,9 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
         </div>
       </div>
 
-      <div id="scoring" className="scroll-mt-24 space-y-4">
+      <div className="scroll-mt-24 space-y-4">
         <div>
-          <h2 className="font-display text-xl text-ink">How results are scored</h2>
+          <PageHeading id="scoring" label="How results are scored" className="font-display text-xl text-ink" />
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
             There is no single “best browser” score. Reliability, speed, and cost remain separate, and the two tracks
             never share a ranking. Start with the workload that resembles yours, then compare the metrics that matter.
@@ -793,9 +806,9 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
         </p>
       </div>
 
-      <div id="trust" className="scroll-mt-24 space-y-4">
+      <div className="scroll-mt-24 space-y-4">
         <div>
-          <h2 className="font-display text-xl text-ink">Fairness and reproducibility</h2>
+          <PageHeading id="trust" label="Fairness and reproducibility" className="font-display text-xl text-ink" />
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
             A benchmark is useful only when its assumptions are visible. These rules are built into the runner and
             published result format.
@@ -848,7 +861,7 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
         </dl>
 
         <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">
-          <h3 className="text-sm font-medium text-ink">Reproduce a run</h3>
+          <PageHeading as="h3" label="Reproduce a run" className="text-sm font-medium text-ink" />
           <p className="mt-2 max-w-3xl text-xs leading-relaxed text-ink-3">
             Check out the commit recorded with a result, use the pinned Node and npm versions, add keys for the
             providers you want, and declare the same region. Live benchmark commands can create billable usage.
@@ -893,8 +906,12 @@ npm run benchmark:agentic          # Track 2 · billable`}
         </div>
       </div>
 
-      <div id="limits" className="scroll-mt-24 space-y-3">
-        <h2 className="font-display text-xl text-ink">What this benchmark cannot tell you</h2>
+      <div className="scroll-mt-24 space-y-3">
+        <PageHeading
+          id="limits"
+          label="What this benchmark cannot tell you"
+          className="font-display text-xl text-ink"
+        />
         <ul className="max-w-3xl space-y-2 rounded-lg border border-line bg-surface p-5 text-xs leading-relaxed text-ink-3">
           <li>Live websites change. A target, defense, or assertion can become stale even when the runner does not.</li>
           <li>

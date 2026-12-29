@@ -26,6 +26,20 @@ export interface PairPickSection {
   rows: PairPickRow[];
 }
 
+export interface CopyBlock {
+  lead: string;
+  bullets: string[];
+}
+
+export function copyBlockText(block: CopyBlock): string {
+  return [block.lead, ...block.bullets].join(' ');
+}
+
+export function copyBlockMarkdown(block: CopyBlock): string {
+  if (block.bullets.length === 0) return block.lead;
+  return `${block.lead}\n\n${block.bullets.map((bullet) => `- ${bullet}`).join('\n')}`;
+}
+
 const CONDITIONS: { targetSet: TargetSet; concurrency: Concurrency; label: string }[] = [
   { targetSet: 'baseline', concurrency: 1, label: 'baseline sites at 1 session' },
   { targetSet: 'protected', concurrency: 1, label: 'antibot-protected sites at 1 session' },
@@ -69,6 +83,11 @@ export function planListSentence(name: string, plans: PlanListItem[]): string {
   return `${name} plans: ${joinWords(plans.map(planLabel))}.`;
 }
 
+export function planListCompact(plans: PlanListItem[]): string {
+  if (plans.length === 0) return 'No plans in the pricing snapshot';
+  return joinWords(plans.map(planLabel));
+}
+
 export function pairIntro(features: FeaturesFile, a: string, b: string): string {
   const nameA = providerName(a);
   const nameB = providerName(b);
@@ -81,24 +100,43 @@ export function pairIntro(features: FeaturesFile, a: string, b: string): string 
 
 export const MATRIX_GUIDE_HEADING = 'Baseline vs antibot-protected, 1 session vs 5 concurrent sessions';
 
-export const MATRIX_GUIDE =
-  'The four tables split two variables. Baseline sites versus antibot-protected sites show whether stealth mode and CAPTCHA handling change the result. One session versus five concurrent sessions show whether load changes failure rate or speed. Read the protected-site tables for data extraction or AI agent workloads. Read the baseline tables for testing and internal tools.';
+export const MATRIX_GUIDE: CopyBlock = {
+  lead: 'The four tables split two variables.',
+  bullets: [
+    'Baseline versus antibot-protected sites: whether stealth mode and CAPTCHA handling change the result.',
+    '1 session versus 5 concurrent sessions: whether load changes failure rate or speed.',
+    'Read the protected-site tables for data extraction or AI agent workloads.',
+    'Read the baseline tables for testing and internal tools.',
+  ],
+};
 
 export const RUN_HISTORY_CAPTION =
-  "This history includes every published run that measured both providers from the same origin, oldest first, so the trend over time stays visible. A provider's browser infrastructure, proxies or CAPTCHA solving can change between runs without a public changelog.";
+  'Every published run that measured both providers from the same origin, oldest first. Infrastructure, proxies or CAPTCHA solving can change between runs without a public changelog.';
 
-export function featureSourcingCaption(a: string, b: string, plansA: PlanListItem[], plansB: PlanListItem[]): string {
-  return `These tables come from each provider's own docs and pricing pages. Every feature entry links to its source and the date it was checked. Unknown means no statement was found, not that the feature is missing. ${planListSentence(providerName(a), plansA)} ${planListSentence(providerName(b), plansB)}`;
+export function featureSourcingCaption(): string {
+  return "From each provider's own docs and pricing pages. Each feature entry links to its source and the date it was checked. Unknown means no statement was found.";
 }
 
 export const STEALTH_HEADING = 'What gets a session past bot detection';
 
-export function stealthIntro(features: FeaturesFile, a: string, b: string): string {
-  const coverage = (provider: string) => {
-    const name = providerName(provider);
-    return `${name}: ${featurePhrase('stealth mode', featureCell(features, provider, 'stealth_mode'))} ${featurePhrase('residential proxies', featureCell(features, provider, 'proxy_residential_pool'))} ${featurePhrase('bring-your-own proxy', featureCell(features, provider, 'proxy_byop'))} ${featurePhrase('CAPTCHA solving', featureCell(features, provider, 'captcha_solving'))}`;
+function statusWord(cell: FeatureCell): string {
+  return cell.status === 'unknown' ? 'Unknown' : featureStatusLabel(cell.status);
+}
+
+export function stealthIntro(features: FeaturesFile, a: string, b: string): CopyBlock {
+  const nameA = providerName(a);
+  const nameB = providerName(b);
+  const bullet = (label: string, featureId: string) =>
+    `${label}: ${nameA} ${statusWord(featureCell(features, a, featureId))}; ${nameB} ${statusWord(featureCell(features, b, featureId))}.`;
+  return {
+    lead: 'Stealth mode, proxies and CAPTCHA solving decide whether a session gets past bot detection.',
+    bullets: [
+      bullet('Stealth mode', 'stealth_mode'),
+      bullet('Residential proxies', 'proxy_residential_pool'),
+      bullet('Bring-your-own proxy', 'proxy_byop'),
+      bullet('CAPTCHA solving', 'captcha_solving'),
+    ],
   };
-  return `Whether a session gets past bot detection depends on stealth mode, proxies and CAPTCHA solving. The rows below record what each provider documents. ${coverage(a)} ${coverage(b)}`;
 }
 
 function conditionValue(
@@ -170,31 +208,42 @@ function favoredConditions(summary: Summary, a: string, b: string, side: 'a' | '
   return favored;
 }
 
-function leadSentence(
-  summary: Summary | null,
-  provider: string,
-  other: string,
-  side: 'a' | 'b',
-  a: string,
-  b: string,
-): string {
+function sessionPhrase(one: boolean, five: boolean): string | null {
+  if (one && five) return 'at 1 and 5 sessions';
+  if (one) return 'at 1 session';
+  if (five) return 'at 5 sessions';
+  return null;
+}
+
+function leadSentence(summary: Summary | null, provider: string, side: 'a' | 'b', a: string, b: string): string {
   const name = providerName(provider);
-  const otherName = providerName(other);
-  if (!summary)
-    return `${name} and ${otherName} have no shared published run yet, so the benchmark does not favor either one.`;
-  const favored = favoredConditions(summary, a, b, side);
+  if (!summary) return `${name}: no shared published run yet.`;
+  const bits: string[] = [];
+  const add = (
+    label: string,
+    targetSet: TargetSet,
+    read: (cell: Cell) => number | null,
+    direction: 'higher' | 'lower',
+  ) => {
+    const phrase = sessionPhrase(
+      betterSide(summary, a, b, targetSet, 1, read, direction) === side,
+      betterSide(summary, a, b, targetSet, 5, read, direction) === side,
+    );
+    if (phrase) bits.push(`${label} ${phrase}`);
+  };
+  add('higher protected-site bypass', 'protected', (cell) => cell.bypassRate.value, 'higher');
+  add('lower baseline failure rate', 'baseline', (cell) => cell.failureRate.value, 'lower');
+  add('lower protected-site failure rate', 'protected', (cell) => cell.failureRate.value, 'lower');
+  add('lower baseline round trip', 'baseline', (cell) => cell.fullRoundTripMs.value, 'lower');
+  add('lower protected-site round trip', 'protected', (cell) => cell.fullRoundTripMs.value, 'lower');
   const priceA = measured(cellOf(summary, a, 'baseline', 1), (cell) => cell.costAt10MinUsd);
   const priceB = measured(cellOf(summary, b, 'baseline', 1), (cell) => cell.costAt10MinUsd);
-  const priceNote =
-    priceA != null && priceB != null && priceA !== priceB
-      ? (side === 'a' ? priceA < priceB : priceB < priceA)
-        ? ` ${name} also has the lower list price (${fmtUsdPerHour(side === 'a' ? priceA : priceB)} / hr versus ${fmtUsdPerHour(side === 'a' ? priceB : priceA)} / hr).`
-        : ''
-      : '';
-  if (favored.length === 0) {
-    return `In the run from ${fmtDate(summary.meta.timestamp)}, ${name} did not measure better than ${otherName} on bypass rate, failure rate or round trip in any of the four conditions.${priceNote}`;
+  if (priceA != null && priceB != null && priceA !== priceB && (side === 'a' ? priceA < priceB : priceB < priceA)) {
+    bits.push(`lower list price (${fmtUsdPerHour(side === 'a' ? priceA : priceB)} / hr)`);
   }
-  return `In the run from ${fmtDate(summary.meta.timestamp)}, the measured results favor ${name} for ${joinWords(favored)}.${priceNote}`;
+  if (bits.length === 0)
+    return `${name}: did not measure better on bypass, failure rate or round trip in any condition.`;
+  return `${name}: ${joinWords(bits)}.`;
 }
 
 function infrastructureCell(features: FeaturesFile, provider: string): string {
@@ -260,7 +309,7 @@ export function pairPickSection({
   plansB: PlanListItem[];
 }): PairPickSection {
   return {
-    leads: [leadSentence(summary, a, b, 'a', a, b), leadSentence(summary, b, a, 'b', a, b)],
+    leads: [leadSentence(summary, a, 'a', a, b), leadSentence(summary, b, 'b', a, b)],
     rows: [
       { label: 'Infrastructure', a: infrastructureCell(features, a), b: infrastructureCell(features, b) },
       { label: 'Agents and scripting', a: agentsCell(features, a), b: agentsCell(features, b) },
@@ -272,7 +321,7 @@ export function pairPickSection({
   };
 }
 
-function conditionSentence(
+function conditionBullet(
   summary: Summary,
   a: string,
   b: string,
@@ -281,59 +330,91 @@ function conditionSentence(
   label: string,
   read: (cell: Cell) => number | null,
   format: (value: number) => string,
-  betterWord: string,
-  direction: 'higher' | 'lower',
 ): string {
   const nameA = providerName(a);
   const nameB = providerName(b);
   const valueA = conditionValue(summary, a, targetSet, concurrency, read, format);
   const valueB = conditionValue(summary, b, targetSet, concurrency, read, format);
-  const better = betterSide(summary, a, b, targetSet, concurrency, read, direction);
-  const measuredText = `${nameA} measured ${valueA} and ${nameB} measured ${valueB}`;
-  if (valueA === 'not measured' || valueB === 'not measured') {
-    return `On ${label}, ${measuredText}.`;
+  return `${label}: ${nameA} ${valueA}, ${nameB} ${valueB}.`;
+}
+
+function splitLead(
+  summary: Summary,
+  a: string,
+  b: string,
+  conditions: { targetSet: TargetSet; concurrency: Concurrency }[],
+  read: (cell: Cell) => number | null,
+  direction: 'higher' | 'lower',
+  sameWord: string,
+  splitWord: string,
+): string {
+  const sides = conditions.map((condition) =>
+    betterSide(summary, a, b, condition.targetSet, condition.concurrency, read, direction),
+  );
+  const measuredSides = sides.filter((side) => side != null);
+  const runDate = fmtDate(summary.meta.timestamp);
+  if (measuredSides.length === 0)
+    return `In the run from ${runDate}, the two providers are level or not both measured.`;
+  if (measuredSides.every((side) => side === measuredSides[0]) && sides.every((side) => side === measuredSides[0])) {
+    return `In the run from ${runDate}, ${providerName(measuredSides[0] === 'a' ? a : b)} measured ${sameWord} in every listed condition.`;
   }
-  if (better == null) return `On ${label}, ${measuredText}, the same result.`;
-  return `On ${label}, ${measuredText}, so ${better === 'a' ? nameA : nameB} measured ${betterWord}.`;
+  return `In the run from ${runDate}, ${splitWord} depends on the condition.`;
 }
 
-export function bypassFaqAnswer(summary: Summary, a: string, b: string): string {
-  const runDate = fmtDate(summary.meta.timestamp);
-  return [
-    `In the run from ${runDate}, protected-site bypass is reported separately for 1 session and for 5 concurrent sessions.`,
-    conditionSentence(
+export function bypassFaqAnswer(summary: Summary, a: string, b: string): CopyBlock {
+  return {
+    lead: splitLead(
       summary,
       a,
       b,
-      'protected',
-      1,
-      'antibot-protected sites at 1 session',
+      [
+        { targetSet: 'protected', concurrency: 1 },
+        { targetSet: 'protected', concurrency: 5 },
+      ],
       (cell) => cell.bypassRate.value,
-      (value) => fmtPct(value, 1),
-      'the higher bypass rate',
       'higher',
+      'the higher protected-site bypass rate',
+      'which provider gets through antibot-protected sites more often',
     ),
-    conditionSentence(
+    bullets: [
+      conditionBullet(
+        summary,
+        a,
+        b,
+        'protected',
+        1,
+        '1 session',
+        (cell) => cell.bypassRate.value,
+        (value) => fmtPct(value, 1),
+      ),
+      conditionBullet(
+        summary,
+        a,
+        b,
+        'protected',
+        5,
+        '5 concurrent sessions',
+        (cell) => cell.bypassRate.value,
+        (value) => fmtPct(value, 1),
+      ),
+    ],
+  };
+}
+
+export function speedFaqAnswer(summary: Summary, a: string, b: string): CopyBlock {
+  return {
+    lead: splitLead(
       summary,
       a,
       b,
-      'protected',
-      5,
-      'antibot-protected sites at 5 concurrent sessions',
-      (cell) => cell.bypassRate.value,
-      (value) => fmtPct(value, 1),
-      'the higher bypass rate',
-      'higher',
+      CONDITIONS,
+      (cell) => cell.fullRoundTripMs.value,
+      'lower',
+      'the lower median full round trip',
+      'which provider is faster',
     ),
-  ].join(' ');
-}
-
-export function speedFaqAnswer(summary: Summary, a: string, b: string): string {
-  const runDate = fmtDate(summary.meta.timestamp);
-  return [
-    `In the run from ${runDate}, median full round trip is reported for each condition.`,
-    ...CONDITIONS.map((condition) =>
-      conditionSentence(
+    bullets: CONDITIONS.map((condition) =>
+      conditionBullet(
         summary,
         a,
         b,
@@ -342,19 +423,25 @@ export function speedFaqAnswer(summary: Summary, a: string, b: string): string {
         condition.label,
         (cell) => cell.fullRoundTripMs.value,
         fmtDurationMs,
-        'the lower round trip',
-        'lower',
       ),
     ),
-  ].join(' ');
+  };
 }
 
-export function reliabilityFaqAnswer(summary: Summary, a: string, b: string): string {
-  const runDate = fmtDate(summary.meta.timestamp);
-  return [
-    `In the run from ${runDate}, infrastructure failure rate is reported for each condition.`,
-    ...CONDITIONS.map((condition) =>
-      conditionSentence(
+export function reliabilityFaqAnswer(summary: Summary, a: string, b: string): CopyBlock {
+  return {
+    lead: splitLead(
+      summary,
+      a,
+      b,
+      CONDITIONS,
+      (cell) => cell.failureRate.value,
+      'lower',
+      'the lower infrastructure failure rate',
+      'which provider is more reliable',
+    ),
+    bullets: CONDITIONS.map((condition) =>
+      conditionBullet(
         summary,
         a,
         b,
@@ -363,11 +450,9 @@ export function reliabilityFaqAnswer(summary: Summary, a: string, b: string): st
         condition.label,
         (cell) => cell.failureRate.value,
         (value) => fmtPct(value, 1),
-        'the lower failure rate',
-        'lower',
       ),
     ),
-  ].join(' ');
+  };
 }
 
 export function priceFaqAnswer(
@@ -376,27 +461,37 @@ export function priceFaqAnswer(
   b: string,
   plansA: PlanListItem[],
   plansB: PlanListItem[],
-): string {
+): CopyBlock {
   const nameA = providerName(a);
   const nameB = providerName(b);
   const runDate = fmtDate(summary.meta.timestamp);
   const priceA = measured(cellOf(summary, a, 'baseline', 1), (cell) => cell.costAt10MinUsd);
   const priceB = measured(cellOf(summary, b, 'baseline', 1), (cell) => cell.costAt10MinUsd);
-  const priceText =
+  const lead =
     priceA == null || priceB == null
       ? `${priceA == null ? nameA : nameB} has no measured list price in the run from ${runDate}.`
       : priceA === priceB
         ? `In the run from ${runDate}, ${nameA} and ${nameB} have the same list price, ${fmtUsdPerHour(priceA)} / hr.`
-        : `In the run from ${runDate}, ${nameA} lists ${fmtUsdPerHour(priceA)} / hr and ${nameB} lists ${fmtUsdPerHour(priceB)} / hr, so ${priceA < priceB ? nameA : nameB} has the lower list price.`;
-  return `${priceText} ${planListSentence(nameA, plansA)} ${planListSentence(nameB, plansB)} List price is not the full cost of a workload. Check each provider's pricing page for the current plan terms.`;
+        : `In the run from ${runDate}, ${priceA < priceB ? nameA : nameB} has the lower list price.`;
+  return {
+    lead,
+    bullets: [
+      `${nameA}: ${priceA == null ? 'not measured' : `${fmtUsdPerHour(priceA)} / hr`}. Plans: ${planListCompact(plansA)}.`,
+      `${nameB}: ${priceB == null ? 'not measured' : `${fmtUsdPerHour(priceB)} / hr`}. Plans: ${planListCompact(plansB)}.`,
+      'List price is not the full cost of a workload.',
+    ],
+  };
 }
 
-export function captchaFaqAnswer(features: FeaturesFile, a: string, b: string): string {
-  const coverage = (provider: string) => {
+export function captchaFaqAnswer(features: FeaturesFile, a: string, b: string): CopyBlock {
+  const bullet = (provider: string) => {
     const name = providerName(provider);
-    return `${name}: ${featurePhrase('CAPTCHA solving', featureCell(features, provider, 'captcha_solving'))} ${featurePhrase('reCAPTCHA', featureCell(features, provider, 'captcha_recaptcha'))} ${featurePhrase('hCaptcha', featureCell(features, provider, 'captcha_hcaptcha'))} ${featurePhrase('Cloudflare Turnstile', featureCell(features, provider, 'captcha_turnstile'))}`;
+    return `${name}: CAPTCHA solving ${statusWord(featureCell(features, provider, 'captcha_solving'))}; reCAPTCHA ${statusWord(featureCell(features, provider, 'captcha_recaptcha'))}; hCaptcha ${statusWord(featureCell(features, provider, 'captcha_hcaptcha'))}; Turnstile ${statusWord(featureCell(features, provider, 'captcha_turnstile'))}.`;
   };
-  return `${coverage(a)} ${coverage(b)} The features table on this page links each answer to its source.`;
+  return {
+    lead: "CAPTCHA coverage is taken from each provider's documented feature status.",
+    bullets: [bullet(a), bullet(b)],
+  };
 }
 
 export function hasFiveSessionData(summary: Summary, a: string, b: string): boolean {
@@ -407,57 +502,57 @@ export function hasFiveSessionData(summary: Summary, a: string, b: string): bool
   });
 }
 
-export function scaleFaqAnswer(summary: Summary, a: string, b: string): string {
-  const runDate = fmtDate(summary.meta.timestamp);
-  return [
-    `In the run from ${runDate}, the 5 concurrent session tables are the comparison for a workload that runs several browsers at once.`,
-    conditionSentence(
-      summary,
-      a,
-      b,
-      'protected',
-      5,
-      'antibot-protected sites at 5 concurrent sessions',
-      (cell) => cell.bypassRate.value,
-      (value) => fmtPct(value, 1),
-      'the higher bypass rate',
-      'higher',
-    ),
-    conditionSentence(
-      summary,
-      a,
-      b,
-      'protected',
-      5,
-      'antibot-protected sites at 5 concurrent sessions',
-      (cell) => cell.failureRate.value,
-      (value) => fmtPct(value, 1),
-      'the lower failure rate',
-      'lower',
-    ),
-    conditionSentence(
-      summary,
-      a,
-      b,
-      'baseline',
-      5,
-      'baseline sites at 5 concurrent sessions',
-      (cell) => cell.failureRate.value,
-      (value) => fmtPct(value, 1),
-      'the lower failure rate',
-      'lower',
-    ),
-    'Read those tables rather than the 1 session figures when the workload runs many sessions in parallel.',
-  ].join(' ');
+export function scaleFaqAnswer(summary: Summary, a: string, b: string): CopyBlock {
+  return {
+    lead: `In the run from ${fmtDate(summary.meta.timestamp)}, use the 5 concurrent session results for a workload that runs several browsers at once.`,
+    bullets: [
+      conditionBullet(
+        summary,
+        a,
+        b,
+        'protected',
+        5,
+        'Protected bypass, 5 sessions',
+        (cell) => cell.bypassRate.value,
+        (value) => fmtPct(value, 1),
+      ),
+      conditionBullet(
+        summary,
+        a,
+        b,
+        'protected',
+        5,
+        'Protected failure rate, 5 sessions',
+        (cell) => cell.failureRate.value,
+        (value) => fmtPct(value, 1),
+      ),
+      conditionBullet(
+        summary,
+        a,
+        b,
+        'baseline',
+        5,
+        'Baseline failure rate, 5 sessions',
+        (cell) => cell.failureRate.value,
+        (value) => fmtPct(value, 1),
+      ),
+    ],
+  };
 }
 
-export function chooseFaqAnswer(summary: Summary | null, a: string, b: string): string {
+export function chooseFaqAnswer(summary: Summary | null, a: string, b: string): CopyBlock {
   const nameA = providerName(a);
   const nameB = providerName(b);
   if (!summary) {
-    return `No published run has measured ${nameA} and ${nameB} together yet. Use the Which should you pick? table for the documented infrastructure, protocol and plan differences.`;
+    return {
+      lead: `No published run has measured ${nameA} and ${nameB} together yet.`,
+      bullets: ['Use the Which should you pick? table for infrastructure, protocol and plans.'],
+    };
   }
-  return `Use the Which should you pick? table for infrastructure, agents, sessions, protocol and pricing. ${bottomLine(summary, a, b, 'a')} ${bottomLine(summary, a, b, 'b')}`;
+  return {
+    lead: 'Use the Which should you pick? table. The measured results favor each provider in different conditions.',
+    bullets: [leadSentence(summary, a, 'a', a, b), leadSentence(summary, b, 'b', a, b)],
+  };
 }
 
 export function latestFeatureCheck(features: FeaturesFile): string | null {

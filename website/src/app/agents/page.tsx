@@ -1,3 +1,4 @@
+import { PageHeading } from '@/components/PageHeading';
 import { loadTrack2Runs } from '@/lib/loader';
 import { fmtCoveredUsd, fmtDate } from '@/lib/format';
 
@@ -21,7 +22,7 @@ export default function AgentsPage() {
         <>
           <p className="mt-4 text-sm text-ink-3">No runs published yet.</p>
           <div className="mt-8 rounded-lg border border-line bg-surface px-6 py-12 text-center">
-            <h2 className="font-display text-xl text-ink">Not yet published</h2>
+            <PageHeading label="Not yet published" className="font-display text-xl text-ink" />
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-2">
               Track 2 measures hosted browser agents on a versioned, independently scored task set. Results appear here
               only after every provider shard is validated and published.

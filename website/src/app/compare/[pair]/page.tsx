@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { CopyBlockView } from '@/components/CopyBlockView';
 import { CopyMarkdownButton } from '@/components/CopyMarkdownButton';
+import { PageHeading } from '@/components/PageHeading';
 import { FeatureTable, ProductLineup } from '@/components/FeatureTable';
 import { StickyFeatureTableWrapper } from '@/components/StickyFeatureHeader';
 import { MIN_SAMPLES } from '@/config';
@@ -18,11 +20,13 @@ import {
 } from '@/lib/compare';
 import { pairFaq, pairMetrics, pairPageDescription, pairPageTitle, pairTldr } from '@/lib/compare-copy';
 import {
+  copyBlockMarkdown,
   featureSourcingCaption,
   MATRIX_GUIDE,
   MATRIX_GUIDE_HEADING,
   pairIntro,
   pairPickSection,
+  planListCompact,
   RUN_HISTORY_CAPTION,
   STEALTH_HEADING,
   stealthIntro,
@@ -255,7 +259,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
   const planB = planSummary(plansB);
   const tldr = pairTldr({ summary, metrics, features, a, b, planA, planB });
   const intro = summary ? pairIntro(features, a, b) : null;
-  const featureCaption = featureSourcingCaption(a, b, plansA, plansB);
+  const featureCaption = featureSourcingCaption();
   const stealth = stealthIntro(features, a, b);
   const pick = pairPickSection({ summary, features, a, b, plansA, plansB });
   const historyCaption = history.length > 1 ? RUN_HISTORY_CAPTION : null;
@@ -270,10 +274,11 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
     summary,
     metrics,
     intro,
-    matrixGuide: summary ? MATRIX_GUIDE : null,
+    matrixGuide: summary ? copyBlockMarkdown(MATRIX_GUIDE) : null,
     historyCaption,
     featureCaption,
-    stealthIntro: stealth,
+    stealthIntro: copyBlockMarkdown(stealth),
+    planLists: { a: planListCompact(plansA), b: planListCompact(plansB) },
     pick,
     faqs,
     tldr,
@@ -343,8 +348,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
             llmIntro={`Here is the ${title} page of the Cloud Browser Benchmark (an open comparison of browser automation tools). Help me interpret it, and keep the stated caveats; sample sizes, provisional figures, not-benchmarked providers and Unknown feature entries; intact in any comparison.`}
           />
         </div>
-        <p className="mt-5 text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Head to head</p>
-        <h1 className="mt-1 font-display text-3xl text-ink sm:text-4xl">
+        <h1 className="mt-5 font-display text-3xl text-ink sm:text-4xl">
           {title}: benchmark results, features and pricing
         </h1>
       </header>
@@ -355,7 +359,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
       >
         <div className="mx-auto flex max-w-6xl gap-5 overflow-x-auto py-3 text-sm whitespace-nowrap text-ink-2">
           {summary ? (
-            <a href="#benchmark" className="hover:text-ink">
+            <a href="#how-measured" className="hover:text-ink">
               Benchmark
             </a>
           ) : null}
@@ -365,7 +369,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
           <a href="#plans" className="hover:text-ink">
             Plans
           </a>
-          <a href="#which" className="hover:text-ink">
+          <a href="#which-should-you-pick" className="hover:text-ink">
             Which to pick
           </a>
           <a href="#faq" className="hover:text-ink">
@@ -376,9 +380,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
 
       <section aria-labelledby="tldr-heading" className="pt-8">
         <div className="rounded-lg border border-accent/30 bg-accent/5 p-5 sm:p-6">
-          <h2 id="tldr-heading" className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">
-            TL;DR
-          </h2>
+          <PageHeading id="tldr" label="TL;DR" className="font-display text-2xl text-ink" />
           <dl className="mt-3 grid gap-3 text-sm leading-relaxed sm:grid-cols-[7rem_1fr] sm:gap-x-4">
             {tldr.map((item) => (
               <div key={item.label} className="contents">
@@ -389,7 +391,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
           </dl>
           <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-ink-3">
             No overall winner is declared: which fits depends on your workload.{' '}
-            <a href="#which" className="text-[var(--accent)] hover:underline">
+            <a href="#which-should-you-pick" className="text-[var(--accent)] hover:underline">
               See which to pick
             </a>
             .
@@ -398,9 +400,8 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
       </section>
 
       {summary ? (
-        <section id="benchmark" className="scroll-mt-28 pt-14">
-          <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Part 1: benchmark</p>
-          <h2 className="mt-1 font-display text-2xl text-ink">How {title} measured</h2>
+        <section className="scroll-mt-28 pt-14">
+          <PageHeading id="how-measured" label={`How ${title} measured`} className="font-display text-2xl text-ink" />
           {intro ? <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-2">{intro}</p> : null}
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {metrics.map((metric) => (
@@ -424,8 +425,8 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
               </div>
             ))}
           </div>
-          <h3 className="mt-10 font-display text-xl text-ink">{MATRIX_GUIDE_HEADING}</h3>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">{MATRIX_GUIDE}</p>
+          <PageHeading as="h3" label={MATRIX_GUIDE_HEADING} className="mt-10 font-display text-xl text-ink" />
+          <CopyBlockView block={MATRIX_GUIDE} className="mt-2" />
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             <HeadToHeadTable summary={summary} a={a} b={b} targetSet="baseline" concurrency={1} />
             <HeadToHeadTable summary={summary} a={a} b={b} targetSet="protected" concurrency={1} />
@@ -439,7 +440,11 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
 
           {antibots.length > 0 ? (
             <>
-              <h3 className="mt-10 font-display text-xl text-ink">Bypass rate by antibot vendor</h3>
+              <PageHeading
+                as="h3"
+                label="Bypass rate by antibot vendor"
+                className="mt-10 font-display text-xl text-ink"
+              />
               <div className="mt-4 overflow-x-auto rounded-lg border border-line">
                 <table className="w-full text-xs sm:text-sm">
                   <caption className="bg-sunken px-3 py-2 text-left text-xs text-ink-3">
@@ -486,7 +491,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
 
           {history.length > 1 ? (
             <>
-              <h3 className="mt-10 font-display text-xl text-ink">Run history</h3>
+              <PageHeading as="h3" label="Run history" className="mt-10 font-display text-xl text-ink" />
               <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">{RUN_HISTORY_CAPTION}</p>
               <div className="mt-4 overflow-x-auto rounded-lg border border-line">
                 <table className="w-full min-w-[48rem] text-sm">
@@ -537,26 +542,28 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
         </section>
       ) : null}
 
-      <section id="features" className="scroll-mt-28 pt-14">
-        <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">
-          Part 2: products and features
-        </p>
-        <h2 className="mt-1 font-display text-2xl text-ink">{title}: features compared</h2>
+      <section className="scroll-mt-28 pt-14">
+        <PageHeading id="features" label={`${title}: features compared`} className="font-display text-2xl text-ink" />
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">{featureCaption}</p>
         <div className="mt-5 grid gap-6 lg:grid-cols-2">
           {[a, b].map((provider) => (
             <div key={provider}>
-              <h3 className="font-display text-lg text-ink">
+              <PageHeading
+                as="h3"
+                id={`${provider}-products`}
+                label={`${providerName(provider)} products`}
+                className="font-display text-lg text-ink"
+              >
                 <ProviderBadge provider={provider} /> products
-              </h3>
+              </PageHeading>
               <div className="mt-3">
                 <ProductLineup provider={provider} products={providerProducts(features, provider)} />
               </div>
             </div>
           ))}
         </div>
-        <h3 className="mt-8 font-display text-xl text-ink">{STEALTH_HEADING}</h3>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">{stealth}</p>
+        <PageHeading as="h3" label={STEALTH_HEADING} className="mt-8 font-display text-xl text-ink" />
+        <CopyBlockView block={stealth} className="mt-2" />
         <div className="mt-6">
           <StickyFeatureTableWrapper providers={[a, b]}>
             <FeatureTable data={features} providers={[a, b]} />
@@ -569,8 +576,8 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
         </p>
       </section>
 
-      <section id="plans" className="scroll-mt-28 pt-14">
-        <h2 className="font-display text-2xl text-ink">{title}: plans and pricing</h2>
+      <section className="scroll-mt-28 pt-14">
+        <PageHeading id="plans" label={`${title}: plans and pricing`} className="font-display text-2xl text-ink" />
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
           From the benchmark pricing snapshot, last updated {pricing?.lastUpdated ?? '--'}. Each provider page has the
           full plan table.
@@ -596,6 +603,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
             <tbody>
               {(
                 [
+                  ['Plans', planListCompact(plansA), planListCompact(plansB)],
                   ['Free tier', planA.free, planB.free],
                   ['Cheapest paid plan', planA.entry, planB.entry],
                   ['Concurrency', planA.concurrency, planB.concurrency],
@@ -622,9 +630,9 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
                           href={source}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs text-[var(--accent)] hover:underline"
+                          className="text-xs text-[var(--accent)] hover:underline"
                         >
-                          <ProviderBadge provider={provider} /> pricing ↗
+                          Pricing page ↗
                         </a>
                       ) : (
                         '--'
@@ -638,8 +646,12 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
         </div>
       </section>
 
-      <section id="which" className="scroll-mt-28 pt-14">
-        <h2 className="font-display text-2xl text-ink">Which should you pick?</h2>
+      <section className="scroll-mt-28 pt-14">
+        <PageHeading
+          id="which-should-you-pick"
+          label="Which should you pick?"
+          className="font-display text-2xl text-ink"
+        />
         {pick.leads.map((lead) => (
           <p key={lead} className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
             {lead}
@@ -693,20 +705,22 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
         </div>
       </section>
 
-      <section id="faq" className="scroll-mt-28 pt-14">
-        <h2 className="font-display text-2xl text-ink">{title} FAQ</h2>
+      <section className="scroll-mt-28 pt-14">
+        <PageHeading id="faq" label={`${title} FAQ`} className="font-display text-2xl text-ink" />
         <dl className="mt-5 space-y-5">
           {faqs.map((faq) => (
             <div key={faq.question} className="rounded-lg border border-line bg-surface p-4">
               <dt className="font-medium text-ink">{faq.question}</dt>
-              <dd className="mt-2 text-sm leading-relaxed text-ink-2">{faq.answer}</dd>
+              <dd className="mt-2">
+                <CopyBlockView block={{ lead: faq.lead, bullets: faq.bullets }} />
+              </dd>
             </div>
           ))}
         </dl>
       </section>
 
       <section className="pt-14">
-        <h2 className="font-display text-xl text-ink">More comparisons</h2>
+        <PageHeading label="More comparisons" className="font-display text-xl text-ink" />
         <ul className="mt-4 flex flex-wrap gap-2 text-sm">
           {[a, b].map((provider) => (
             <li key={provider}>
