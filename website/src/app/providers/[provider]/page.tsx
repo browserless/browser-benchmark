@@ -818,7 +818,7 @@ export default async function ProviderPage({ params }: { params: Promise<{ provi
                   <span className="text-xs text-ink-3">vs</span>
                   <img
                     src={`/logos/${other}.png`}
-                    alt=""
+                    alt={providerLogoAlt(other)}
                     width={16}
                     height={16}
                     className="logo-mono h-4 w-4 rounded-[3px]"

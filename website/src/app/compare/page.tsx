@@ -2,14 +2,17 @@ import type { Metadata } from 'next';
 import { CopyMarkdownButton } from '@/components/CopyMarkdownButton';
 import { FeatureTable } from '@/components/FeatureTable';
 import { StickyFeatureTableWrapper } from '@/components/StickyFeatureHeader';
-import { allPairs, compareHref, isIndexedPair, pairRuns, pairSlug, pairTitle } from '@/lib/compare';
+import { allPairs, compareHref, isIndexedPair, pairSlug, pairTitle } from '@/lib/compare';
 import { COMPARE_INDEX_DESCRIPTION, COMPARE_INDEX_TITLE } from '@/lib/compare-copy';
 import { buildCompareIndexMarkdown } from '@/lib/compare-markdown';
 import { loadFeatures } from '@/lib/features';
+import { fmtDate, providerLogoAlt } from '@/lib/format';
 import { loadTrack1Releases } from '@/lib/loader';
-import { SITE_NAME, pageSocial } from '@/lib/metadata';
+import { pageSocial } from '@/lib/metadata';
 import { providersAcrossRuns } from '@/lib/provider-profile';
 import { SITE_URL } from '@/lib/site';
+import { compareIndexStructuredData } from '@/lib/structured-data';
+import { latestFeatureCheck } from '@/lib/compare-page-copy';
 
 export const metadata: Metadata = {
   title: COMPARE_INDEX_TITLE,
@@ -22,32 +25,16 @@ export default function ComparePage() {
   const runs = loadTrack1Releases();
   const providers = providersAcrossRuns(runs);
   const pairs = allPairs(providers);
-  const indexed = pairs.filter(([a, b]) => isIndexedPair(a, b) && pairRuns(runs, a, b).length > 0);
   const popular = pairs.filter(([a, b]) => isIndexedPair(a, b));
   const others = pairs.filter(([a, b]) => !isIndexedPair(a, b));
   const features = loadFeatures();
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebPage',
-        name: COMPARE_INDEX_TITLE,
-        description: COMPARE_INDEX_DESCRIPTION,
-        url: `${SITE_URL}/compare/`,
-        isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` },
-      },
-      {
-        '@type': 'ItemList',
-        name: 'Provider comparisons',
-        itemListElement: indexed.map(([a, b], index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: pairTitle(a, b),
-          url: `${SITE_URL}${compareHref(a, b)}`,
-        })),
-      },
-    ],
-  };
+  const featureChecked = latestFeatureCheck(features);
+  const structuredData = compareIndexStructuredData({
+    title: COMPARE_INDEX_TITLE,
+    description: COMPARE_INDEX_DESCRIPTION,
+    pairs: pairs.map(([a, b]) => ({ name: pairTitle(a, b), url: `${SITE_URL}${compareHref(a, b)}` })),
+    featureChecked,
+  });
   const markdown = buildCompareIndexMarkdown({
     url: `${SITE_URL}/compare/`,
     siteUrl: SITE_URL,
@@ -91,7 +78,7 @@ export default function ComparePage() {
                   <img
                     key={provider}
                     src={`/logos/${provider}.png`}
-                    alt=""
+                    alt={providerLogoAlt(provider)}
                     width={18}
                     height={18}
                     className="logo-mono h-4.5 w-4.5 rounded-[3px]"
@@ -112,6 +99,8 @@ export default function ComparePage() {
             <h2 className="font-display text-2xl text-ink">Feature matrix</h2>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
               Every provider&apos;s features, from its own docs and pricing pages. Each entry links to its source.
+              Unknown means no statement was found.
+              {featureChecked ? ` Feature entries were last checked on ${fmtDate(featureChecked)}.` : ''}
             </p>
             <div className="mt-5">
               <StickyFeatureTableWrapper providers={providers}>

@@ -1,7 +1,18 @@
 import type { Summary } from './aggregate';
 import { pairTitle } from './compare';
 import type { PairPlanSummary } from './compare-markdown';
-import { featureCell, featureStatusLabel, type FeatureStatus, type FeaturesFile } from './features';
+import {
+  bypassFaqAnswer,
+  captchaFaqAnswer,
+  chooseFaqAnswer,
+  hasFiveSessionData,
+  priceFaqAnswer,
+  reliabilityFaqAnswer,
+  scaleFaqAnswer,
+  speedFaqAnswer,
+  type PlanListItem,
+} from './compare-page-copy';
+import { featureCell, type FeatureStatus, type FeaturesFile } from './features';
 import { fmtDate, providerName } from './format';
 import { providerMetrics, type ProviderMetric, type ProviderMetricId } from './provider-profile';
 
@@ -69,43 +80,9 @@ export function pairMetrics(summary: Summary, a: string, b: string): PairMetric[
   });
 }
 
-const PICK_PHRASE: Record<ProviderMetricId, string> = {
-  bypass: 'getting through antibot-protected sites',
-  speed: 'speed',
-  failure: 'fewer infrastructure failures',
-  price: 'list price',
-};
-
 function joinWords(words: string[]): string {
   if (words.length <= 1) return words[0] ?? '';
   return `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
-}
-
-/** One sentence per provider that measured better on at least one metric. */
-export function pickGuidance(metrics: PairMetric[], a: string, b: string): string[] {
-  const lines: string[] = [];
-  for (const [side, provider] of [
-    ['a', a],
-    ['b', b],
-  ] as const) {
-    const wins = metrics.filter((metric) => metric.better === side).map((metric) => PICK_PHRASE[metric.id]);
-    const verb = wins.length === 1 ? 'matters' : 'matter';
-    if (wins.length > 0) lines.push(`Pick ${providerName(provider)} if ${joinWords(wins)} ${verb} most.`);
-  }
-  return lines;
-}
-
-function metricAnswer(metric: PairMetric, a: string, b: string, runDate: string, what: string): string {
-  const nameA = providerName(a);
-  const nameB = providerName(b);
-  if (metric.a.value == null || metric.b.value == null) {
-    const missing = metric.a.value == null ? nameA : nameB;
-    return `${missing} has no measured ${what} in the run from ${runDate}, so the two can't be compared on it yet.`;
-  }
-  const values = `${nameA} measured ${metric.a.formatted} and ${nameB} measured ${metric.b.formatted}`;
-  if (metric.better == null) return `In the run from ${runDate}, ${values}, the same result.`;
-  const better = metric.better === 'a' ? nameA : nameB;
-  return `In the run from ${runDate}, ${values}, so ${better} measured better on ${what}.`;
 }
 
 export interface PairFaqItem {
@@ -113,44 +90,50 @@ export interface PairFaqItem {
   answer: string;
 }
 
-export function pairFaq(summary: Summary | null, features: FeaturesFile, a: string, b: string): PairFaqItem[] {
+export function pairFaq(
+  summary: Summary | null,
+  features: FeaturesFile,
+  a: string,
+  b: string,
+  plansA: PlanListItem[] = [],
+  plansB: PlanListItem[] = [],
+): PairFaqItem[] {
   const nameA = providerName(a);
   const nameB = providerName(b);
   const items: PairFaqItem[] = [];
   if (summary) {
-    const runDate = fmtDate(summary.meta.timestamp);
-    const byId = Object.fromEntries(pairMetrics(summary, a, b).map((metric) => [metric.id, metric])) as Record<
-      ProviderMetricId,
-      PairMetric
-    >;
     items.push(
       {
         question: `Which gets through protected sites more often, ${nameA} or ${nameB}?`,
-        answer: metricAnswer(byId.bypass, a, b, runDate, 'protected-site bypass'),
+        answer: bypassFaqAnswer(summary, a, b),
       },
       {
         question: `Is ${nameA} faster than ${nameB}?`,
-        answer: metricAnswer(byId.speed, a, b, runDate, 'median full round trip'),
+        answer: speedFaqAnswer(summary, a, b),
       },
       {
         question: `Which is more reliable, ${nameA} or ${nameB}?`,
-        answer: metricAnswer(byId.failure, a, b, runDate, 'infrastructure failure rate'),
+        answer: reliabilityFaqAnswer(summary, a, b),
       },
       {
         question: `Which is cheaper, ${nameA} or ${nameB}?`,
-        answer: metricAnswer(byId.price, a, b, runDate, 'published browser price'),
+        answer: priceFaqAnswer(summary, a, b, plansA, plansB),
       },
     );
   }
-  const captchaA = featureCell(features, a, 'captcha_solving').status;
-  const captchaB = featureCell(features, b, 'captcha_solving').status;
-  const captchaText = (name: string, status: FeatureStatus) =>
-    status === 'unknown'
-      ? `${name}'s CAPTCHA solving is not confirmed yet`
-      : `${name}: ${featureStatusLabel(status).toLowerCase()}`;
   items.push({
     question: `Do ${nameA} and ${nameB} solve CAPTCHAs?`,
-    answer: `${captchaText(nameA, captchaA)}. ${captchaText(nameB, captchaB)}. The features table on this page links each answer to its source.`,
+    answer: captchaFaqAnswer(features, a, b),
+  });
+  if (summary && hasFiveSessionData(summary, a, b)) {
+    items.push({
+      question: 'Which is better for large-scale browser automation workflows?',
+      answer: scaleFaqAnswer(summary, a, b),
+    });
+  }
+  items.push({
+    question: `How do I choose between ${nameA} and ${nameB}?`,
+    answer: chooseFaqAnswer(summary, a, b),
   });
   return items;
 }

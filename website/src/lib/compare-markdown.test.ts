@@ -48,7 +48,15 @@ describe('compare markdown', () => {
       url: 'https://example.com/compare/browserless-vs-steel/',
       summary: null,
       metrics: [],
-      guidance: [],
+      intro: null,
+      matrixGuide: null,
+      historyCaption: null,
+      featureCaption: 'From each provider docs.',
+      stealthIntro: 'Stealth mode: Unknown.',
+      pick: {
+        leads: ['No shared run yet.'],
+        rows: [{ label: 'Bottom line', a: 'Unknown.', b: 'Unknown.' }],
+      },
       faqs: [{ question: 'Which is faster?', answer: 'Not measured yet.' }],
       tldr: [{ label: 'Plans', text: 'Both have a free tier.' }],
       features,
@@ -71,7 +79,8 @@ describe('compare markdown', () => {
       /- Stealth mode: Fingerprint spoofing, Browserless: Limited\. Source: https:\/\/example\.com\/stealth, checked 2026-12-20\./,
     );
     assert.doesNotMatch(md, /, Steel: Unknown/);
-    assert.doesNotMatch(md, /## Which to pick/);
+    assert.match(md, /## Which should you pick\?/);
+    assert.match(md, /\| Bottom line \| Unknown\. \| Unknown\. \|/);
   });
 
   it('builds the index with absolute comparison links and the full matrix', () => {

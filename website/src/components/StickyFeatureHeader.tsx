@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback, type ReactNode } from 'react';
-import { providerName } from '@/lib/format';
+import { providerLogoAlt, providerName } from '@/lib/format';
 
 export function StickyFeatureTableWrapper({ providers, children }: { providers: string[]; children: ReactNode }) {
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -167,7 +167,7 @@ function StickyHeaderContent({
           >
             <img
               src={`/logos/${provider}.png`}
-              alt=""
+              alt={providerLogoAlt(provider)}
               width={16}
               height={16}
               className="logo-mono inline-block h-4 w-4 shrink-0 rounded-[3px]"

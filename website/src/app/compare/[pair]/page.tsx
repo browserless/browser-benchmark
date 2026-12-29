@@ -16,16 +16,27 @@ import {
   parsePairSlug,
   relatedPairs,
 } from '@/lib/compare';
-import { pairFaq, pairMetrics, pairPageDescription, pairPageTitle, pairTldr, pickGuidance } from '@/lib/compare-copy';
+import { pairFaq, pairMetrics, pairPageDescription, pairPageTitle, pairTldr } from '@/lib/compare-copy';
+import {
+  featureSourcingCaption,
+  MATRIX_GUIDE,
+  MATRIX_GUIDE_HEADING,
+  pairIntro,
+  pairPickSection,
+  RUN_HISTORY_CAPTION,
+  STEALTH_HEADING,
+  stealthIntro,
+} from '@/lib/compare-page-copy';
 import { buildPairMarkdown } from '@/lib/compare-markdown';
 import { loadFeatures, providerProducts } from '@/lib/features';
-import { antibotName, fmtDate, fmtPct, fmtUsd, providerName } from '@/lib/format';
+import { antibotName, fmtDate, fmtPct, fmtUsd, providerLogoAlt, providerName } from '@/lib/format';
 import { compareHeadToHead, HEAD_TO_HEAD_ROWS } from '@/lib/head-to-head';
 import { loadPricing, loadTrack1Releases, preferredTrack1Run, type ProviderPlan } from '@/lib/loader';
-import { SITE_NAME, pageSocial } from '@/lib/metadata';
+import { pageSocial } from '@/lib/metadata';
 import { providersAcrossRuns } from '@/lib/provider-profile';
 import { githubResultFile } from '@/lib/run-history';
 import { SITE_URL } from '@/lib/site';
+import { comparePairStructuredData } from '@/lib/structured-data';
 
 /**
  * Static pair pages: /compare/<a>-vs-<b>/. Part 1 is the benchmark head to head from the newest published run
@@ -107,7 +118,7 @@ function ProviderBadge({
     <span className={`inline-flex items-center gap-1.5 ${className}`}>
       <img
         src={`/logos/${provider}.png`}
-        alt=""
+        alt={providerLogoAlt(provider)}
         width={16}
         height={16}
         loading="lazy"
@@ -224,9 +235,10 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
   const pricing = loadPricing();
   const summary = selectedRun ? buildSummary([selectedRun], pricing) : null;
   const metrics = summary ? pairMetrics(summary, a, b) : [];
-  const guidance = pickGuidance(metrics, a, b);
   const features = loadFeatures();
-  const faqs = pairFaq(summary, features, a, b);
+  const plansA = pricing?.plans[a] ?? [];
+  const plansB = pricing?.plans[b] ?? [];
+  const faqs = pairFaq(summary, features, a, b, plansA, plansB);
   const related = relatedPairs(a, b, providers);
   const history = summary
     ? [...shared].reverse().map((run) => ({ run, metrics: pairMetrics(buildSummary([run], pricing), a, b) }))
@@ -239,11 +251,14 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
         cellB: findCell(summary.cells, b, 'protected', 1, name),
       }))
     : [];
-  const plansA = pricing?.plans[a] ?? [];
-  const plansB = pricing?.plans[b] ?? [];
   const planA = planSummary(plansA);
   const planB = planSummary(plansB);
   const tldr = pairTldr({ summary, metrics, features, a, b, planA, planB });
+  const intro = summary ? pairIntro(features, a, b) : null;
+  const featureCaption = featureSourcingCaption(a, b, plansA, plansB);
+  const stealth = stealthIntro(features, a, b);
+  const pick = pairPickSection({ summary, features, a, b, plansA, plansB });
+  const historyCaption = history.length > 1 ? RUN_HISTORY_CAPTION : null;
 
   const pageUrl = `${SITE_URL}/compare/${pairSlug(a, b)}/`;
   const description = pairPageDescription(summary, a, b);
@@ -254,7 +269,12 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
     url: pageUrl,
     summary,
     metrics,
-    guidance,
+    intro,
+    matrixGuide: summary ? MATRIX_GUIDE : null,
+    historyCaption,
+    featureCaption,
+    stealthIntro: stealth,
+    pick,
     faqs,
     tldr,
     features,
@@ -263,36 +283,24 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
     pricingUpdated: pricing?.lastUpdated ?? null,
   });
 
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebPage',
-        name: pairPageTitle(a, b),
-        description,
-        url: pageUrl,
-        isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` },
-        breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
-      },
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${pageUrl}#breadcrumb`,
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE_URL}/compare/` },
-          { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
-        ],
-      },
-      {
-        '@type': 'FAQPage',
-        mainEntity: faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.question,
-          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-        })),
-      },
-    ],
+  const priceOf = (provider: string) => {
+    if (!summary) return null;
+    const cell = findCell(summary.cells, provider, 'baseline', 1, null);
+    return cell?.costAt10MinUsd == null ? null : Number((cell.costAt10MinUsd * 6).toFixed(2));
   };
+  const structuredData = comparePairStructuredData({
+    title: pairPageTitle(a, b),
+    description,
+    pageUrl,
+    pairTitle: title,
+    faqs,
+    providers: [a, b].map((provider) => ({
+      name: providerName(provider),
+      url: `${SITE_URL}/providers/${provider}/`,
+      price: priceOf(provider),
+    })),
+    runDate: summary ? summary.meta.timestamp.slice(0, 10) : null,
+  });
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
@@ -323,7 +331,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
               <img
                 key={provider}
                 src={`/logos/${provider}.png`}
-                alt=""
+                alt={providerLogoAlt(provider)}
                 width={48}
                 height={48}
                 className="logo-mono h-12 w-12 rounded-xl border border-line bg-surface p-1.5"
@@ -357,11 +365,9 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
           <a href="#plans" className="hover:text-ink">
             Plans
           </a>
-          {guidance.length > 0 ? (
-            <a href="#which" className="hover:text-ink">
-              Which to pick
-            </a>
-          ) : null}
+          <a href="#which" className="hover:text-ink">
+            Which to pick
+          </a>
           <a href="#faq" className="hover:text-ink">
             FAQ
           </a>
@@ -382,16 +388,11 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
             ))}
           </dl>
           <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-ink-3">
-            No overall winner is declared: which fits depends on your workload.
-            {guidance.length > 0 ? (
-              <>
-                {' '}
-                <a href="#which" className="text-[var(--accent)] hover:underline">
-                  See which to pick
-                </a>
-                .
-              </>
-            ) : null}
+            No overall winner is declared: which fits depends on your workload.{' '}
+            <a href="#which" className="text-[var(--accent)] hover:underline">
+              See which to pick
+            </a>
+            .
           </p>
         </div>
       </section>
@@ -400,6 +401,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
         <section id="benchmark" className="scroll-mt-28 pt-14">
           <p className="text-xs font-medium tracking-widest text-[var(--accent)] uppercase">Part 1: benchmark</p>
           <h2 className="mt-1 font-display text-2xl text-ink">How {title} measured</h2>
+          {intro ? <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-2">{intro}</p> : null}
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {metrics.map((metric) => (
               <div key={metric.id} className="rounded-lg border border-line bg-surface p-4">
@@ -422,6 +424,8 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
               </div>
             ))}
           </div>
+          <h3 className="mt-10 font-display text-xl text-ink">{MATRIX_GUIDE_HEADING}</h3>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">{MATRIX_GUIDE}</p>
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             <HeadToHeadTable summary={summary} a={a} b={b} targetSet="baseline" concurrency={1} />
             <HeadToHeadTable summary={summary} a={a} b={b} targetSet="protected" concurrency={1} />
@@ -483,9 +487,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
           {history.length > 1 ? (
             <>
               <h3 className="mt-10 font-display text-xl text-ink">Run history</h3>
-              <p className="mt-2 max-w-3xl text-sm text-ink-2">
-                Every published run that measured both providers from the same origin, oldest first.
-              </p>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">{RUN_HISTORY_CAPTION}</p>
               <div className="mt-4 overflow-x-auto rounded-lg border border-line">
                 <table className="w-full min-w-[48rem] text-sm">
                   <caption className="bg-sunken px-3 py-2 text-left text-xs text-ink-3">
@@ -540,10 +542,7 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
           Part 2: products and features
         </p>
         <h2 className="mt-1 font-display text-2xl text-ink">{title}: features compared</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
-          From each provider&apos;s own docs and pricing pages. Every entry links to its source and the date it was
-          checked.
-        </p>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">{featureCaption}</p>
         <div className="mt-5 grid gap-6 lg:grid-cols-2">
           {[a, b].map((provider) => (
             <div key={provider}>
@@ -556,6 +555,8 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
             </div>
           ))}
         </div>
+        <h3 className="mt-8 font-display text-xl text-ink">{STEALTH_HEADING}</h3>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">{stealth}</p>
         <div className="mt-6">
           <StickyFeatureTableWrapper providers={[a, b]}>
             <FeatureTable data={features} providers={[a, b]} />
@@ -637,19 +638,60 @@ export default async function ComparePairPage({ params }: { params: Promise<{ pa
         </div>
       </section>
 
-      {guidance.length > 0 ? (
-        <section id="which" className="scroll-mt-28 pt-14">
-          <h2 className="font-display text-2xl text-ink">Which should you pick?</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
-            It depends on what your workload needs. From the run above:
+      <section id="which" className="scroll-mt-28 pt-14">
+        <h2 className="font-display text-2xl text-ink">Which should you pick?</h2>
+        {pick.leads.map((lead) => (
+          <p key={lead} className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
+            {lead}
           </p>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-ink">
-            {guidance.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        ))}
+        <div className="mt-5 space-y-3 sm:hidden">
+          {pick.rows.map((row) => (
+            <div key={row.label} className="rounded-lg border border-line bg-surface p-4">
+              <p className="text-sm font-medium text-ink">{row.label}</p>
+              <p className="mt-3 text-xs text-ink-3">
+                <ProviderBadge provider={a} />
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-2">{row.a}</p>
+              <p className="mt-3 text-xs text-ink-3">
+                <ProviderBadge provider={b} />
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-2">{row.b}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 hidden overflow-x-auto rounded-lg border border-line sm:block">
+          <table className="w-full text-sm">
+            <caption className="bg-sunken px-3 py-2 text-left text-xs text-ink-3">
+              Documented differences and measured results for {title}
+            </caption>
+            <thead className="bg-sunken text-left text-xs text-ink-3">
+              <tr>
+                <th scope="col" className="w-40 p-3 font-normal">
+                  Topic
+                </th>
+                <th scope="col" className="p-3 font-normal">
+                  <ProviderBadge provider={a} />
+                </th>
+                <th scope="col" className="p-3 font-normal">
+                  <ProviderBadge provider={b} />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {pick.rows.map((row) => (
+                <tr key={row.label} className="border-t border-line bg-surface align-top">
+                  <th scope="row" className="p-3 text-left font-normal text-ink-2">
+                    {row.label}
+                  </th>
+                  <td className="p-3 leading-relaxed text-ink">{row.a}</td>
+                  <td className="p-3 leading-relaxed text-ink">{row.b}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <section id="faq" className="scroll-mt-28 pt-14">
         <h2 className="font-display text-2xl text-ink">{title} FAQ</h2>

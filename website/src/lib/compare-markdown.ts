@@ -1,5 +1,6 @@
 import { findCell, type Concurrency, type Summary, type TargetSet } from './aggregate';
 import type { PairFaqItem, PairMetric, PairTldrItem } from './compare-copy';
+import { MATRIX_GUIDE_HEADING, type PairPickSection } from './compare-page-copy';
 import { featureCell, featureStatusLabel, providerProducts, type FeaturesFile } from './features';
 import { fmtDate, providerName } from './format';
 import { compareHeadToHead, HEAD_TO_HEAD_ROWS } from './head-to-head';
@@ -117,7 +118,12 @@ export interface PairMarkdownInput {
   /** Null when no published run measured both providers. */
   summary: Summary | null;
   metrics: PairMetric[];
-  guidance: string[];
+  intro: string | null;
+  matrixGuide: string | null;
+  historyCaption: string | null;
+  featureCaption: string;
+  stealthIntro: string;
+  pick: PairPickSection;
   faqs: PairFaqItem[];
   /** The summary box at the top of the page. */
   tldr: PairTldrItem[];
@@ -128,7 +134,7 @@ export interface PairMarkdownInput {
 }
 
 export function buildPairMarkdown(input: PairMarkdownInput): string {
-  const { a, b, title, url, summary, metrics, guidance, faqs, tldr, features, planA, planB } = input;
+  const { a, b, title, url, summary, metrics, faqs, tldr, features, planA, planB } = input;
   const nameA = providerName(a);
   const nameB = providerName(b);
   const parts: string[] = [
@@ -139,7 +145,7 @@ export function buildPairMarkdown(input: PairMarkdownInput): string {
 
   if (summary) {
     parts.push(
-      `## Benchmark\n\nFrom the run published ${fmtDate(summary.meta.timestamp)}. ${QUALIFIERS}`,
+      `## How ${title} measured\n\n${input.intro ?? ''}\n\nFrom the run published ${fmtDate(summary.meta.timestamp)}. ${QUALIFIERS}`,
       table(
         ['Headline metric', nameA, nameB, 'Measured better'],
         metrics.map((metric) => [
@@ -149,11 +155,15 @@ export function buildPairMarkdown(input: PairMarkdownInput): string {
           metric.better === 'a' ? nameA : metric.better === 'b' ? nameB : '--',
         ]),
       ),
+    );
+    if (input.matrixGuide) parts.push(`### ${MATRIX_GUIDE_HEADING}\n\n${input.matrixGuide}`);
+    parts.push(
       scopeTable(summary, a, b, 'baseline', 1),
       scopeTable(summary, a, b, 'protected', 1),
       scopeTable(summary, a, b, 'baseline', 5),
       scopeTable(summary, a, b, 'protected', 5),
     );
+    if (input.historyCaption) parts.push(`### Run history\n\n${input.historyCaption}`);
   } else {
     parts.push(`## Benchmark\n\nNo published run has measured ${nameA} and ${nameB} together yet.`);
   }
@@ -170,7 +180,8 @@ export function buildPairMarkdown(input: PairMarkdownInput): string {
   parts.push(`## Products\n\n${lineup}`);
 
   parts.push(
-    `## Features\n\nFrom each provider's own public documentation. Unknown means no statement was found, not that the feature is missing.`,
+    `## Features\n\n${input.featureCaption}`,
+    `### What gets a session past bot detection\n\n${input.stealthIntro}`,
     featureTablesMarkdown(features, [a, b], { notes: true }),
   );
 
@@ -186,7 +197,12 @@ export function buildPairMarkdown(input: PairMarkdownInput): string {
     ),
   );
 
-  if (guidance.length) parts.push(`## Which to pick\n\n${guidance.map((line) => `- ${line}`).join('\n')}`);
+  parts.push(
+    `## Which should you pick?\n\n${input.pick.leads.join('\n\n')}\n\n${table(
+      ['', nameA, nameB],
+      input.pick.rows.map((row) => [row.label, row.a, row.b]),
+    )}`,
+  );
   if (faqs.length) parts.push(`## FAQ\n\n${faqs.map((faq) => `**${faq.question}**\n\n${faq.answer}`).join('\n\n')}`);
 
   return `${parts.join('\n\n')}\n`;

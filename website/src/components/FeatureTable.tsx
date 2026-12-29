@@ -1,5 +1,5 @@
 import { featureCell, featureStatusLabel, type FeatureCell, type FeaturesFile, type Product } from '@/lib/features';
-import { providerName } from '@/lib/format';
+import { providerLogoAlt, providerName } from '@/lib/format';
 import { ExpandableDetail } from './ExpandableDetail';
 import { ExpandableFeature } from './SubFeatureToggle';
 import { FeatureRow } from './FeatureRow';
@@ -103,7 +103,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                 >
                   <img
                     src={`/logos/${provider}.png`}
-                    alt=""
+                    alt={providerLogoAlt(provider)}
                     width={16}
                     height={16}
                     loading="lazy"
