@@ -74,9 +74,15 @@ test('speed highlight draws one compact row per provider and keeps navigation in
   assert.doesNotMatch(html, /Startup and teardown/);
   assert.doesNotMatch(html, /Full round trip includes session startup and teardown/);
   assert.doesNotMatch(html, />nav /);
-  assert.match(html, /aria-label="Startup 100 ms · Navigation 641 ms · Teardown 711 ms · Full round trip 1,452 ms"/);
-  assert.match(html, /aria-label="Startup 400 ms · Full round trip 2,000 ms"/);
-  assert.doesNotMatch(html, /aria-label="[^"]*Teardown [^"]*Full round trip 2,000 ms"/);
+  assert.match(html, /aria-label="Steel startup 100 ms"/);
+  assert.match(html, /aria-label="Steel navigation 641 ms"/);
+  assert.match(html, /aria-label="Steel teardown 711 ms"/);
+  assert.match(html, /Startup 100 ms · Navigation 641 ms · Teardown 711 ms · Full round trip 1,452 ms/);
+  assert.doesNotMatch(html, /aria-label="Startup 100 ms · Navigation 641 ms/);
+  assert.match(html, /aria-label="Browserless startup 400 ms"/);
+  assert.match(html, /Startup 400 ms · Full round trip 2,000 ms/);
+  assert.doesNotMatch(html, /aria-label="Browserless teardown/);
+  assert.doesNotMatch(html, /aria-label="Browserless navigation/);
   assert.match(html, /width:44\.146/);
   assert.match(html, /baseline targets · concurrency 1/);
   assert.match(html, /href="#speed"/);

@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fmtDurationMs } from './format';
-import { speedHighlightDetail, speedHighlightParts, speedSegmentWidths, teardownFromMedians } from './speed-highlight';
+import {
+  speedHighlightDetail,
+  speedHighlightParts,
+  speedSegmentAriaLabel,
+  speedSegmentTooltip,
+  speedSegmentWidths,
+  teardownFromMedians,
+} from './speed-highlight';
 
 describe('teardownFromMedians', () => {
   it('is the remainder of the full round trip after startup and navigation', () => {
@@ -56,6 +63,23 @@ describe('speedSegmentWidths', () => {
     const missingBoth = speedSegmentWidths(speedHighlightParts(1000, null, null));
     assert.equal(missingBoth.restPct, 100);
     assert.equal(missingBoth.startupPct, 0);
+  });
+});
+
+describe('speedSegmentTooltip', () => {
+  it('names only the hovered segment', () => {
+    assert.equal(speedSegmentTooltip('startup', 554, fmtDurationMs), 'Startup 554 ms');
+    assert.equal(speedSegmentTooltip('navigation', 641, fmtDurationMs), 'Navigation 641 ms');
+    assert.equal(speedSegmentTooltip('teardown', 257, fmtDurationMs), 'Teardown 257 ms');
+  });
+
+  it('includes the provider in the segment accessible name', () => {
+    assert.equal(speedSegmentAriaLabel('Browserless', 'startup', 554, fmtDurationMs), 'Browserless startup 554 ms');
+    assert.equal(
+      speedSegmentAriaLabel('Browserless', 'navigation', 641, fmtDurationMs),
+      'Browserless navigation 641 ms',
+    );
+    assert.equal(speedSegmentAriaLabel('Browserless', 'teardown', 257, fmtDurationMs), 'Browserless teardown 257 ms');
   });
 });
 

@@ -6,7 +6,7 @@ import { COST_MIN_SESSION_S } from '@/config';
 import { antibotName, fmtMs, fmtPct, fmtUsd, fmtUsdPerHour, formatRunnerRegion } from '@/lib/format';
 import { METRICS, selectChart, type GlobalFilters, type TargetSetSelection } from '@/lib/select';
 import { MetricCard } from './MetricCard';
-import { RankBarChart } from './RankBarChart';
+import { RankBarChart, type BarDatum } from './RankBarChart';
 import { ChipRow } from './ui';
 import { CostProjector } from './CostProjector';
 
@@ -34,6 +34,18 @@ function concLabel(conc: GlobalFilters['concurrency'], ts?: TargetSetSelection):
 
 function coverageSentence(coverage?: string): string {
   return coverage ? ` ${coverage}.` : '';
+}
+
+function attachSpeedParts(data: BarDatum[], startup: BarDatum[], nav: BarDatum[]): BarDatum[] {
+  const startupBy = new Map(startup.map((d) => [d.provider, d]));
+  const navBy = new Map(nav.map((d) => [d.provider, d]));
+  return data.map((d) => ({
+    ...d,
+    startupMs: startupBy.get(d.provider)?.value ?? null,
+    navMs: navBy.get(d.provider)?.value ?? null,
+    startupMs2: startupBy.get(d.provider)?.value2 ?? null,
+    navMs2: navBy.get(d.provider)?.value2 ?? null,
+  }));
 }
 
 function SegmentChips({
@@ -323,6 +335,22 @@ export function SpeedCard({
           filters.comparableOnly,
           config.metric,
         );
+        const speedParts = config.id === 'fullRoundTrip';
+        const chartData = speedParts
+          ? attachSpeedParts(
+              sel.data,
+              selectChart(
+                summary,
+                ts,
+                filters.concurrency,
+                filters.antibot,
+                filters.comparableOnly,
+                METRICS.sessionReady,
+              ).data,
+              selectChart(summary, ts, filters.concurrency, filters.antibot, filters.comparableOnly, METRICS.navigation)
+                .data,
+            )
+          : sel.data;
         return (
           <MetricCard
             key={config.id}
@@ -346,7 +374,7 @@ export function SpeedCard({
             moreNotes={config.notes}
           >
             <RankBarChart
-              data={sel.data}
+              data={chartData}
               excluded={sel.excluded}
               notBenchmarked={sel.notBenchmarked}
               format={fmtMs}
@@ -357,6 +385,7 @@ export function SpeedCard({
                 ts === 'compare' ? TS_COMPARE_LABELS : ['Concurrency 1 · isolated', 'Concurrency 5 · under load']
               }
               ariaLabel={`${config.title}, ${scopeSuffix(ts, filters.antibot, summary)}.${coverageSentence(sel.coverage)}`}
+              speedParts={speedParts}
             />
           </MetricCard>
         );

@@ -1,6 +1,7 @@
 'use client';
 
 import { providerName } from '@/lib/format';
+import { SpeedPartsBar, SpeedPartsLegend } from './SpeedPartsBar';
 import { HoverNote, ProviderLabel, ProviderListRow } from './ui';
 
 /**
@@ -28,6 +29,12 @@ export interface BarDatum {
   marked?: boolean;
   /** The footnote, also shown on hover over the marked value. */
   markNote?: string;
+  /** Full round trip only: median session-ready time for the same filters. */
+  startupMs?: number | null;
+  /** Full round trip only: median navigation time for the same filters. */
+  navMs?: number | null;
+  startupMs2?: number | null;
+  navMs2?: number | null;
 }
 
 export interface RankBarChartProps {
@@ -46,6 +53,8 @@ export interface RankBarChartProps {
   /** Fixed domain max (e.g. 1 for rates); otherwise scaled to data. */
   domainMax?: number;
   ariaLabel: string;
+  /** Draw startup, navigation, and teardown segments on each full round-trip bar. */
+  speedParts?: boolean;
 }
 
 function meta(d: BarDatum, n: number): string {
@@ -105,6 +114,7 @@ export function RankBarChart({
   domainMax,
   ariaLabel,
   footnotes = [],
+  speedParts = false,
 }: RankBarChartProps) {
   const withValues = data.filter((d) => d.value != null);
   const noValue = data.filter((d) => d.value == null);
@@ -116,6 +126,11 @@ export function RankBarChart({
 
   return (
     <figure aria-label={ariaLabel}>
+      {speedParts ? (
+        <div className="mb-2 text-xs text-ink-3">
+          <SpeedPartsLegend />
+        </div>
+      ) : null}
       {compare && (
         <div className="mb-2 flex flex-wrap gap-4 text-xs text-ink-2" aria-hidden>
           <span className="inline-flex items-center gap-1.5">
@@ -145,24 +160,56 @@ export function RankBarChart({
                   />
                 </span>
                 <div className="space-y-1">
-                  <Bar
-                    value={d.value!}
-                    bandLo={d.bandLo}
-                    bandHi={d.bandHi}
-                    max={max}
-                    color="var(--accent)"
-                    provisional={d.provisional}
-                  />
+                  {speedParts ? (
+                    <SpeedPartsBar
+                      provider={d.provider}
+                      fullMs={d.value!}
+                      startupMs={d.startupMs ?? null}
+                      navMs={d.navMs ?? null}
+                      max={max}
+                      provisional={d.provisional}
+                      provisionalOpacity={0.35}
+                      bandLo={d.bandLo}
+                      bandHi={d.bandHi}
+                      className="h-5"
+                      minBarPct={0.5}
+                    />
+                  ) : (
+                    <Bar
+                      value={d.value!}
+                      bandLo={d.bandLo}
+                      bandHi={d.bandHi}
+                      max={max}
+                      color="var(--accent)"
+                      provisional={d.provisional}
+                    />
+                  )}
                   {compare &&
                     (d.value2 != null ? (
-                      <Bar
-                        value={d.value2}
-                        bandLo={d.bandLo2}
-                        bandHi={d.bandHi2}
-                        max={max}
-                        color="var(--accent-alt)"
-                        provisional={d.provisional}
-                      />
+                      speedParts ? (
+                        <SpeedPartsBar
+                          provider={d.provider}
+                          fullMs={d.value2}
+                          startupMs={d.startupMs2 ?? null}
+                          navMs={d.navMs2 ?? null}
+                          max={max}
+                          provisional={d.provisional}
+                          provisionalOpacity={0.35}
+                          bandLo={d.bandLo2}
+                          bandHi={d.bandHi2}
+                          className="h-5"
+                          minBarPct={0.5}
+                        />
+                      ) : (
+                        <Bar
+                          value={d.value2}
+                          bandLo={d.bandLo2}
+                          bandHi={d.bandHi2}
+                          max={max}
+                          color="var(--accent-alt)"
+                          provisional={d.provisional}
+                        />
+                      )
                     ) : (
                       <p className="text-xs text-ink-4">-- no measurement under load</p>
                     ))}

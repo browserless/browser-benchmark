@@ -81,7 +81,30 @@ export function speedSegmentWidths(parts: SpeedHighlightParts): SpeedSegmentWidt
   };
 }
 
-/** Tooltip and screen-reader copy. Omits any part that is missing. */
+export type SpeedSegmentKind = 'startup' | 'navigation' | 'teardown';
+
+const SEGMENT_LABEL: Record<SpeedSegmentKind, string> = {
+  startup: 'Startup',
+  navigation: 'Navigation',
+  teardown: 'Teardown',
+};
+
+/** Visible tooltip for one segment. */
+export function speedSegmentTooltip(kind: SpeedSegmentKind, ms: number, format: (v: number) => string): string {
+  return `${SEGMENT_LABEL[kind]} ${format(ms)}`;
+}
+
+/** Accessible name for one segment, including the provider. */
+export function speedSegmentAriaLabel(
+  provider: string,
+  kind: SpeedSegmentKind,
+  ms: number,
+  format: (v: number) => string,
+): string {
+  return `${provider} ${kind} ${format(ms)}`;
+}
+
+/** Screen-reader copy for the row. Omits any part that is missing. */
 export function speedHighlightDetail(parts: SpeedHighlightParts, format: (v: number) => string): string {
   const bits: string[] = [];
   if (parts.startupMs != null) bits.push(`Startup ${format(parts.startupMs)}`);

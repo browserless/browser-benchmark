@@ -1,12 +1,11 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { hasFullStealthCoverage, type Summary } from '@/lib/aggregate';
 import { COST_MIN_SESSION_S } from '@/config';
 import { fmtDurationMs, fmtPct, fmtUsd } from '@/lib/format';
 import { METRICS, selectChart, type MetricAccessor } from '@/lib/select';
-import { speedHighlightDetail, speedHighlightParts, speedSegmentWidths } from '@/lib/speed-highlight';
 import { ProviderLabel, ProviderListRow } from './ui';
+import { SpeedPartsBar, SpeedPartsLegend } from './SpeedPartsBar';
 
 /**
  * Highlights (AA-style): three compact headline charts up top; Speed,
@@ -66,157 +65,10 @@ const SPECS: HighlightSpec[] = [
   },
 ];
 
-const STARTUP_FILL = 'color-mix(in srgb, var(--accent) 46%, white)';
-const NAV_FILL = 'color-mix(in srgb, var(--accent) 72%, white)';
-const TEARDOWN_FILL = 'var(--accent)';
-const REST_FILL = 'color-mix(in srgb, var(--accent) 42%, var(--surface))';
 /** Shared by all three highlight cards so names, bars, and values line up. */
 const HIGHLIGHT_ROW = 'grid grid-cols-[8.5rem_minmax(0,1fr)_3.5rem] items-center gap-2 rounded-sm';
 const HIGHLIGHT_CARD =
   'group flex h-full flex-col rounded-lg border border-line bg-surface p-5 transition-colors hover:border-line-strong';
-
-function SpeedLegend() {
-  return (
-    <span className="inline-flex items-center gap-x-2 whitespace-nowrap">
-      <span className="inline-flex items-center gap-1">
-        <span aria-hidden className="h-2 w-3 rounded-sm" style={{ background: STARTUP_FILL }} />
-        Startup
-      </span>
-      <span className="inline-flex items-center gap-1">
-        <span aria-hidden className="h-2 w-3 rounded-sm" style={{ background: NAV_FILL }} />
-        Navigation
-      </span>
-      <span className="inline-flex items-center gap-1">
-        <span aria-hidden className="h-2 w-3 rounded-sm" style={{ background: TEARDOWN_FILL }} />
-        Teardown
-      </span>
-    </span>
-  );
-}
-
-function SpeedBar({
-  fullMs,
-  startupMs,
-  navMs,
-  max,
-  provisional,
-}: {
-  fullMs: number;
-  startupMs: number | null;
-  navMs: number | null;
-  max: number;
-  provisional: boolean;
-}) {
-  const tipId = useId();
-  const tipRef = useRef<HTMLSpanElement>(null);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const [hot, setHot] = useState<'startup' | 'nav' | 'teardown' | null>(null);
-  const [tipShift, setTipShift] = useState(0);
-  const parts = speedHighlightParts(fullMs, startupMs, navMs);
-  const widths = speedSegmentWidths(parts);
-  const detail = speedHighlightDetail(parts, fmtDurationMs);
-  const open = hovered || focused || pinned;
-  const barPct = Math.max(2, (fullMs / max) * 100);
-  const segmented = parts.startupMs != null || parts.navMs != null;
-
-  useLayoutEffect(() => {
-    if (!open) {
-      setTipShift(0);
-      return;
-    }
-    const tip = tipRef.current;
-    if (!tip) return;
-    tip.style.transform = 'none';
-    const rect = tip.getBoundingClientRect();
-    let shift = 0;
-    if (rect.right > window.innerWidth - 8) shift = window.innerWidth - 8 - rect.right;
-    if (rect.left + shift < 8) shift += 8 - (rect.left + shift);
-    setTipShift(shift);
-  }, [open, detail]);
-
-  return (
-    <span className="relative block h-3 min-w-0">
-      <button
-        type="button"
-        aria-label={detail}
-        aria-describedby={open ? tipId : undefined}
-        className="relative block h-3 w-full rounded-sm bg-sunken text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => {
-          setHovered(false);
-          setHot(null);
-        }}
-        onFocus={() => setFocused(true)}
-        onBlur={() => {
-          setFocused(false);
-          setPinned(false);
-        }}
-        onClick={(event) => {
-          event.stopPropagation();
-          setPinned((value) => !value);
-        }}
-      >
-        <span
-          className="flex h-full overflow-hidden rounded-sm"
-          style={{ width: `${barPct}%`, opacity: provisional ? 0.4 : 1 }}
-        >
-          {widths.startupPct > 0 ? (
-            <span
-              className="h-full shrink-0"
-              style={{
-                width: `${widths.startupPct}%`,
-                background: STARTUP_FILL,
-                filter: hot === 'startup' ? 'brightness(1.18)' : undefined,
-              }}
-              onMouseEnter={() => setHot('startup')}
-              onMouseLeave={() => setHot(null)}
-            />
-          ) : null}
-          {widths.navPct > 0 ? (
-            <span
-              className="h-full shrink-0"
-              style={{
-                width: `${widths.navPct}%`,
-                background: NAV_FILL,
-                filter: hot === 'nav' ? 'brightness(1.18)' : undefined,
-              }}
-              onMouseEnter={() => setHot('nav')}
-              onMouseLeave={() => setHot(null)}
-            />
-          ) : null}
-          {widths.teardownPct > 0 ? (
-            <span
-              className="h-full shrink-0"
-              style={{
-                width: `${widths.teardownPct}%`,
-                background: TEARDOWN_FILL,
-                filter: hot === 'teardown' ? 'brightness(1.18)' : undefined,
-              }}
-              onMouseEnter={() => setHot('teardown')}
-              onMouseLeave={() => setHot(null)}
-            />
-          ) : null}
-          {widths.restPct > 0 || !segmented ? (
-            <span className="h-full min-w-0 flex-1" style={{ background: segmented ? REST_FILL : 'var(--accent)' }} />
-          ) : null}
-        </span>
-      </button>
-      {open ? (
-        <span
-          ref={tipRef}
-          id={tipId}
-          role="tooltip"
-          className="pointer-events-none absolute bottom-full left-0 z-20 mb-1.5 w-max max-w-[min(22rem,calc(100vw-1rem))] whitespace-normal rounded-md border border-line-strong bg-ground px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ink shadow-lg"
-          style={{ transform: tipShift ? `translateX(${tipShift}px)` : undefined }}
-        >
-          {detail}
-        </span>
-      ) : null}
-    </span>
-  );
-}
 
 export function Highlights({ summary }: { summary: Summary }) {
   const hasFullStealth = hasFullStealthCoverage(summary);
@@ -281,7 +133,8 @@ export function Highlights({ summary }: { summary: Summary }) {
                         className={`truncate text-xs !font-normal ${d.provisional ? '!text-ink-4' : '!text-ink-2'}`}
                       />
                       {spec.speedParts ? (
-                        <SpeedBar
+                        <SpeedPartsBar
+                          provider={d.provider}
                           fullMs={d.value!}
                           startupMs={startupValue}
                           navMs={navValue}
@@ -311,7 +164,7 @@ export function Highlights({ summary }: { summary: Summary }) {
               </ol>
               {ranked.length === 0 && <p className="mt-3 text-xs text-ink-3">No measured values for this metric.</p>}
               <p className="mt-auto flex h-[3.25rem] flex-wrap items-end gap-x-2 gap-y-1 pt-3 text-[11px] leading-4 text-ink-4">
-                {spec.speedParts ? <SpeedLegend /> : null}
+                {spec.speedParts ? <SpeedPartsLegend /> : null}
                 <span>
                   {spec.speedParts ? '· ' : ''}
                   {spec.scopeNote}
