@@ -127,12 +127,12 @@ export function RankBarChart({
   return (
     <figure aria-label={ariaLabel}>
       {speedParts ? (
-        <div className="mb-2 text-xs text-ink-3">
+        <div className="mb-6 text-xs text-ink-3" data-speed-legend="">
           <SpeedPartsLegend />
         </div>
       ) : null}
       {compare && (
-        <div className="mb-2 flex flex-wrap gap-4 text-xs text-ink-2" aria-hidden>
+        <div className={`${speedParts ? 'mb-6' : 'mb-2'} flex flex-wrap gap-4 text-xs text-ink-2`} aria-hidden>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-4 rounded-sm bg-accent" /> {seriesLabels[0]}
           </span>

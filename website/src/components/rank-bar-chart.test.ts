@@ -49,6 +49,8 @@ test('full round trip chart draws per-segment targets and keeps the row total', 
   assert.match(html, /Startup/);
   assert.match(html, /Navigation/);
   assert.match(html, /Teardown/);
+  assert.match(html, /data-speed-legend/);
+  assert.match(html, /mb-6/);
   assert.match(html, /aria-label="Browserless startup 554 ms"/);
   assert.match(html, /aria-label="Browserless navigation 641 ms"/);
   assert.match(html, /aria-label="Browserless teardown 257 ms"/);

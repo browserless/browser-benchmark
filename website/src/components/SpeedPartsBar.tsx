@@ -65,6 +65,7 @@ export function SpeedPartsBar({
   const [active, setActive] = useState<SpeedSegmentKind | null>(null);
   const [pinned, setPinned] = useState<SpeedSegmentKind | null>(null);
   const [tipShift, setTipShift] = useState(0);
+  const [tipBelow, setTipBelow] = useState(false);
   const parts = speedHighlightParts(fullMs, startupMs, navMs);
   const widths = speedSegmentWidths(parts);
   const summary = speedHighlightDetail(parts, fmtDurationMs);
@@ -83,6 +84,7 @@ export function SpeedPartsBar({
   useLayoutEffect(() => {
     if (!tipText) {
       setTipShift(0);
+      setTipBelow(false);
       return;
     }
     const tip = tipRef.current;
@@ -93,6 +95,9 @@ export function SpeedPartsBar({
     if (rect.right > window.innerWidth - 8) shift = window.innerWidth - 8 - rect.right;
     if (rect.left + shift < 8) shift += 8 - (rect.left + shift);
     setTipShift(shift);
+    const legend = tip.closest('figure')?.querySelector('[data-speed-legend]');
+    const legendBottom = legend?.getBoundingClientRect().bottom;
+    setTipBelow(legendBottom != null && rect.top < legendBottom + 4);
   }, [tipText]);
 
   const segments: { kind: SpeedSegmentKind; pct: number; ms: number; fill: string }[] = [];
@@ -166,7 +171,9 @@ export function SpeedPartsBar({
           ref={tipRef}
           id={tipId}
           role="tooltip"
-          className="pointer-events-none absolute bottom-full left-0 z-20 mb-1.5 w-max max-w-[min(22rem,calc(100vw-1rem))] whitespace-normal rounded-md border border-line-strong bg-ground px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ink shadow-lg"
+          className={`pointer-events-none absolute left-0 z-20 w-max max-w-[min(22rem,calc(100vw-1rem))] whitespace-normal rounded-md border border-line-strong bg-ground px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ink shadow-lg ${
+            tipBelow ? 'top-full mt-1.5' : 'bottom-full mb-1.5'
+          }`}
           style={{ transform: tipShift ? `translateX(${tipShift}px)` : undefined }}
         >
           {tipText}
