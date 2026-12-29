@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { hasFullStealthCoverage, type Summary } from '@/lib/aggregate';
 import { COST_MIN_SESSION_S } from '@/config';
 import { fmtDurationMs, fmtPct, fmtUsd } from '@/lib/format';
@@ -96,16 +96,29 @@ function SpeedBar({
   provisional: boolean;
 }) {
   const tipId = useId();
+  const tipRef = useRef<HTMLSpanElement>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [navHot, setNavHot] = useState(false);
+  const [tipAlign, setTipAlign] = useState<'start' | 'end'>('start');
   const share = navSegmentPercent(navMs, fullMs);
   const fullLabel = fmtDurationMs(fullMs);
   const navLabel = share == null ? null : fmtDurationMs(navMs);
   const detail = speedHighlightDetail(fullLabel, navLabel);
   const open = hovered || focused || pinned;
   const barPct = Math.max(2, (fullMs / max) * 100);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setTipAlign('start');
+      return;
+    }
+    const tip = tipRef.current;
+    if (!tip) return;
+    const rect = tip.getBoundingClientRect();
+    setTipAlign(rect.right > window.innerWidth - 8 ? 'end' : 'start');
+  }, [open, detail]);
 
   return (
     <span className="relative block min-w-0">
@@ -150,9 +163,12 @@ function SpeedBar({
       </button>
       {open ? (
         <span
+          ref={tipRef}
           id={tipId}
           role="tooltip"
-          className="pointer-events-none absolute bottom-full left-0 z-20 mb-1.5 w-max max-w-[calc(100vw-2rem)] rounded-md border border-line-strong bg-ground px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ink shadow-lg"
+          className={`pointer-events-none absolute bottom-full z-20 mb-1.5 w-max max-w-[min(18rem,calc(100vw-2rem))] whitespace-normal rounded-md border border-line-strong bg-ground px-2.5 py-1.5 text-left text-xs font-normal leading-snug text-ink shadow-lg ${
+            tipAlign === 'end' ? 'right-0' : 'left-0'
+          }`}
         >
           {detail}
         </span>
