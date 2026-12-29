@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { PageMenu, type PageMenuItem } from '@/components/PageMenu';
+import { CopyPageMarkdownButton } from '@/components/Sections';
 import {
   formatValue,
   latestRunDate,
@@ -12,6 +13,11 @@ import {
   type OtherBenchmark,
 } from '@/lib/other-benchmarks';
 import { pageSocial } from '@/lib/metadata';
+import {
+  buildOtherBenchmarksMarkdown,
+  listingMarkdownPath,
+  OTHER_BENCHMARKS_MARKDOWN_PATH,
+} from '@/lib/other-benchmarks-markdown';
 import { SITE_URL } from '@/lib/site';
 
 const PATH = '/other-benchmarks/';
@@ -30,6 +36,7 @@ export const metadata: Metadata = {
 export default function OtherBenchmarksPage() {
   const benchmarks = loadOtherBenchmarks();
   const menu: PageMenuItem[] = benchmarks.map((b) => ({ id: b.slug, label: shortName(b) }));
+  const markdown = buildOtherBenchmarksMarkdown(benchmarks);
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
@@ -48,10 +55,22 @@ export default function OtherBenchmarksPage() {
           </span>
           <span aria-current="page">Other benchmarks</span>
         </nav>
-        <h1 className="mt-4 font-display text-3xl text-ink sm:text-4xl">Other browser benchmarks</h1>
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-2">
-          Browser benchmarks that other groups publish, with their results and caveats.
-        </p>
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="font-display text-3xl text-ink sm:text-4xl">Other browser benchmarks</h1>
+            <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-2">
+              Browser benchmarks that other groups publish, with their results and caveats.
+            </p>
+          </div>
+          <CopyPageMarkdownButton
+            markdown={markdown}
+            markdownHref={OTHER_BENCHMARKS_MARKDOWN_PATH}
+            extraItems={benchmarks.map((b) => ({
+              label: `${shortName(b)} markdown`,
+              href: listingMarkdownPath(b.slug),
+            }))}
+          />
+        </div>
 
         {benchmarks.length > 0 && (
           <div className="mt-6 grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3">

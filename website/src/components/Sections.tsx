@@ -209,10 +209,16 @@ const LLM_TARGETS: { label: string; url: (prompt: string) => string }[] = [
 export function CopyPageButton({
   getMarkdown,
   disabled = false,
+  markdownHref,
+  extraItems = [],
 }: {
   getMarkdown: () => string;
   /** Set while the page shows another view's data, so the copy can't pair it with the selected view's URL. */
   disabled?: boolean;
+  /** When set, View markdown opens this static file instead of a temporary blob. */
+  markdownHref?: string;
+  /** Extra markdown destinations shown in the same dropdown. */
+  extraItems?: { label: string; href: string }[];
 }) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
@@ -248,7 +254,9 @@ export function CopyPageButton({
       {open && !disabled && (
         <div
           role="menu"
-          className="absolute top-full right-0 z-40 mt-1 w-48 rounded-md border border-line bg-surface py-1 shadow-lg"
+          className={`absolute top-full right-0 z-40 mt-1 rounded-md border border-line bg-surface py-1 shadow-lg ${
+            extraItems.length > 0 ? 'w-72' : 'w-48'
+          }`}
         >
           <button
             role="menuitem"
@@ -263,17 +271,43 @@ export function CopyPageButton({
             <Copy aria-hidden size={13} strokeWidth={1.75} />
             Copy markdown
           </button>
-          <button
-            role="menuitem"
-            onClick={() => {
-              const blob = new Blob([getMarkdown()], { type: 'text/plain;charset=utf-8' });
-              window.open(URL.createObjectURL(blob), '_blank', 'noopener');
-              setOpen(false);
-            }}
-            className="block w-full px-3 py-1.5 text-left text-ink-2 hover:bg-sunken hover:text-ink"
-          >
-            View markdown ↗
-          </button>
+          {markdownHref ? (
+            <a
+              role="menuitem"
+              href={markdownHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className="block w-full px-3 py-1.5 text-left text-ink-2 hover:bg-sunken hover:text-ink"
+            >
+              View markdown ↗
+            </a>
+          ) : (
+            <button
+              role="menuitem"
+              onClick={() => {
+                const blob = new Blob([getMarkdown()], { type: 'text/plain;charset=utf-8' });
+                window.open(URL.createObjectURL(blob), '_blank', 'noopener');
+                setOpen(false);
+              }}
+              className="block w-full px-3 py-1.5 text-left text-ink-2 hover:bg-sunken hover:text-ink"
+            >
+              View markdown ↗
+            </button>
+          )}
+          {extraItems.map((item) => (
+            <a
+              key={item.href}
+              role="menuitem"
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className="block w-full px-3 py-1.5 text-left text-ink-2 hover:bg-sunken hover:text-ink"
+            >
+              {item.label}
+            </a>
+          ))}
           <div role="separator" className="my-1 border-t border-line" />
           {LLM_TARGETS.map((t) => (
             <a
@@ -292,6 +326,19 @@ export function CopyPageButton({
       )}
     </div>
   );
+}
+
+/** Same Copy page control, for a server page that already built the markdown string. */
+export function CopyPageMarkdownButton({
+  markdown,
+  markdownHref,
+  extraItems,
+}: {
+  markdown: string;
+  markdownHref?: string;
+  extraItems?: { label: string; href: string }[];
+}) {
+  return <CopyPageButton getMarkdown={() => markdown} markdownHref={markdownHref} extraItems={extraItems} />;
 }
 
 /** Leader summaries (§4.14); generated from the aggregation layer, never hand-written. */

@@ -16,6 +16,8 @@ describe('buildLlmsTxt', () => {
     assert.match(text, /https:\/\/cloudbrowserbenchmark.com\//);
     assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/about\//);
     assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/other-benchmarks\//);
+    assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/other-benchmarks\.md/);
+    assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/other-benchmarks\/stealth-bench-v2\.md/);
     assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/providers\/browserbase\//);
     assert.match(text, /https:\/\/github.com\/browserless\/browser-benchmark\/blob\/main\/official_results\//);
     assert.equal(text.includes('\u2014'), false);

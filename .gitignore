@@ -25,6 +25,8 @@ results/
 website/.next/
 website/out/
 website/public/api/
+website/public/other-benchmarks.md
+website/public/other-benchmarks/*.md
 website/next-env.d.ts
 *.tsbuildinfo
 .netlify/
