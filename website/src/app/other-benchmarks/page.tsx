@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { PageMenu, type PageMenuItem } from '@/components/PageMenu';
 import {
   formatValue,
@@ -93,6 +94,7 @@ function BenchmarkSection({ bench }: { bench: OtherBenchmark }) {
           {bench.name} results
         </h2>
         <p className="mt-2 text-sm text-ink-2">{bench.summary}</p>
+        {bench.caveats.length > 0 && <CaveatCallout slug={bench.slug} items={bench.caveats} />}
       </header>
 
       <div className="space-y-8 px-5 py-6 sm:px-6">
@@ -129,12 +131,6 @@ function BenchmarkSection({ bench }: { bench: OtherBenchmark }) {
             </table>
           </div>
         </Block>
-
-        {bench.caveats.length > 0 && (
-          <Block id={`${bench.slug}-caveats`} title="Caveats">
-            <List items={bench.caveats} />
-          </Block>
-        )}
 
         <Block id={`${bench.slug}-sources`} title="Sources">
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
@@ -193,22 +189,34 @@ function ProviderCell({ label }: { label: string }) {
   );
 }
 
+function CaveatCallout({ slug, items }: { slug: string; items: string[] }) {
+  const headingId = `${slug}-caveats-heading`;
+  return (
+    <aside
+      id={`${slug}-caveats`}
+      role="note"
+      aria-labelledby={headingId}
+      className="mt-4 scroll-mt-16 rounded-lg border border-danger-border border-l-4 bg-danger-bg px-4 py-3 text-danger-fg"
+    >
+      <p id={headingId} className="flex items-center gap-2 text-sm font-medium">
+        <TriangleAlert aria-hidden className="h-4 w-4 shrink-0" />
+        Caveats
+      </p>
+      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
 function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <div id={id} className="scroll-mt-16">
       <h3 className="mb-2 text-sm font-medium text-ink">{title}</h3>
       {children}
     </div>
-  );
-}
-
-function List({ items }: { items: string[] }) {
-  return (
-    <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-2">
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
   );
 }
 
