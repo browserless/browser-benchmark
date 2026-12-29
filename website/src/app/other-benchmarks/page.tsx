@@ -196,7 +196,7 @@ function CaveatCallout({ slug, items }: { slug: string; items: string[] }) {
       id={`${slug}-caveats`}
       role="note"
       aria-labelledby={headingId}
-      className="mt-4 scroll-mt-16 rounded-lg border border-danger-border border-l-4 bg-danger-bg px-4 py-3 text-danger-fg"
+      className="mt-4 scroll-mt-16 rounded-lg border border-danger-border bg-danger-bg px-4 py-3 text-danger-fg"
     >
       <p id={headingId} className="flex items-center gap-2 text-sm font-medium">
         <TriangleAlert aria-hidden className="h-4 w-4 shrink-0" />
