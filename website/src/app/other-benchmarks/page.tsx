@@ -13,11 +13,7 @@ import {
   type OtherBenchmark,
 } from '@/lib/other-benchmarks';
 import { pageSocial } from '@/lib/metadata';
-import {
-  buildOtherBenchmarksMarkdown,
-  listingMarkdownPath,
-  OTHER_BENCHMARKS_MARKDOWN_PATH,
-} from '@/lib/other-benchmarks-markdown';
+import { buildOtherBenchmarksMarkdown, OTHER_BENCHMARKS_MARKDOWN_PATH } from '@/lib/other-benchmarks-markdown';
 import { SITE_URL } from '@/lib/site';
 
 const PATH = '/other-benchmarks/';
@@ -62,14 +58,7 @@ export default function OtherBenchmarksPage() {
               Browser benchmarks that other groups publish, with their results and caveats.
             </p>
           </div>
-          <CopyPageMarkdownButton
-            markdown={markdown}
-            markdownHref={OTHER_BENCHMARKS_MARKDOWN_PATH}
-            extraItems={benchmarks.map((b) => ({
-              label: `${shortName(b)} markdown`,
-              href: listingMarkdownPath(b.slug),
-            }))}
-          />
+          <CopyPageMarkdownButton markdown={markdown} markdownHref={OTHER_BENCHMARKS_MARKDOWN_PATH} />
         </div>
 
         {benchmarks.length > 0 && (

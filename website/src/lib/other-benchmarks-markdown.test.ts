@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it } from 'node:test';
-import { loadOtherBenchmarks, type OtherBenchmark } from './other-benchmarks';
+import { loadOtherBenchmarks, shortName, type OtherBenchmark } from './other-benchmarks';
 import {
   buildListingMarkdown,
   buildOtherBenchmarksMarkdown,
   escapeMarkdownCell,
   listingMarkdownDocuments,
   listingMarkdownPath,
+  OTHER_BENCHMARKS_MARKDOWN_PATH,
 } from './other-benchmarks-markdown';
 
 function bench(overrides: Partial<OtherBenchmark> = {}): OtherBenchmark {
@@ -74,6 +77,40 @@ describe('listingMarkdownDocuments', () => {
     assert.ok(page.indexOf('## Caveats') < page.indexOf('## Results'));
     for (const bench of listings) {
       assert.match(page, new RegExp(listingMarkdownPath(bench.slug).replaceAll('.', '\\.')));
+    }
+  });
+});
+
+describe('other benchmarks copy page dropdown', () => {
+  it('uses the full-page markdown and the standard Copy page menu', () => {
+    const page = fs.readFileSync(path.join(import.meta.dirname, '../app/other-benchmarks/page.tsx'), 'utf8');
+    const button = fs.readFileSync(path.join(import.meta.dirname, '../components/Sections.tsx'), 'utf8');
+    const listings = loadOtherBenchmarks();
+    const markdown = buildOtherBenchmarksMarkdown(listings);
+
+    assert.match(page, /const markdown = buildOtherBenchmarksMarkdown\(benchmarks\);/);
+    assert.match(
+      page,
+      /<CopyPageMarkdownButton markdown=\{markdown\} markdownHref=\{OTHER_BENCHMARKS_MARKDOWN_PATH\} \/>/,
+    );
+    assert.equal(page.includes('extraItems'), false);
+    assert.equal(page.includes('listingMarkdownPath'), false);
+    for (const bench of listings) {
+      assert.equal(page.includes(`${shortName(bench)} markdown`), false);
+    }
+
+    assert.match(button, /Copy markdown/);
+    assert.match(button, /View markdown ↗/);
+    assert.match(button, /Open in Claude/);
+    assert.match(button, /Open in ChatGPT/);
+    assert.match(button, /Open in Perplexity/);
+    assert.equal(button.includes('extraItems'), false);
+
+    assert.equal(OTHER_BENCHMARKS_MARKDOWN_PATH, '/other-benchmarks.md');
+    assert.ok(markdown.startsWith('# Other browser benchmarks'));
+    assert.ok(markdown.indexOf('## Caveats') < markdown.indexOf('## Results'));
+    for (const bench of listings) {
+      assert.match(markdown, new RegExp(`## ${bench.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     }
   });
 });
