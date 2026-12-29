@@ -34,7 +34,7 @@ const SPECS: HighlightSpec[] = [
     id: 'speed',
     anchor: '#speed',
     title: 'Speed per browser',
-    metricLabel: 'Median full round trip, with in-session navigation · Lower is better',
+    metricLabel: 'Median full round trip · Lower is better',
     direction: 'lower',
     targetSet: 'baseline',
     metric: METRICS.fullRoundTrip,
@@ -68,10 +68,14 @@ const SPECS: HighlightSpec[] = [
 
 const NAV_FILL = 'color-mix(in srgb, var(--accent) 72%, white)';
 const REST_FILL = 'color-mix(in srgb, var(--accent) 42%, var(--surface))';
+/** Shared by all three highlight cards so names, bars, and values line up. */
+const HIGHLIGHT_ROW = 'grid grid-cols-[8.5rem_minmax(0,1fr)_3.5rem] items-center gap-2 rounded-sm';
+const HIGHLIGHT_CARD =
+  'group flex h-full flex-col rounded-lg border border-line bg-surface p-5 transition-colors hover:border-line-strong';
 
 function SpeedLegend() {
   return (
-    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-ink-4">
+    <span className="inline-flex items-center gap-x-2">
       <span className="inline-flex items-center gap-1">
         <span aria-hidden className="h-2 w-3 rounded-sm" style={{ background: NAV_FILL }} />
         Navigation
@@ -80,7 +84,7 @@ function SpeedLegend() {
         <span aria-hidden className="h-2 w-3 rounded-sm" style={{ background: REST_FILL }} />
         Startup and teardown
       </span>
-    </p>
+    </span>
   );
 }
 
@@ -121,7 +125,7 @@ function SpeedBar({
   }, [open, detail]);
 
   return (
-    <span className="relative block min-w-0">
+    <span className="relative block h-3 min-w-0">
       <button
         type="button"
         aria-label={detail}
@@ -216,10 +220,7 @@ export function Highlights({ summary }: { summary: Summary }) {
           const noValue = sel.data.length - ranked.length;
           const notBenchmarked = sel.notBenchmarked.length;
           return (
-            <div
-              key={spec.id}
-              className="group rounded-lg border border-line bg-surface p-5 transition-colors hover:border-line-strong"
-            >
+            <div key={spec.id} className={HIGHLIGHT_CARD}>
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="font-display text-lg text-ink">{spec.title}</h3>
                 <a href={spec.anchor} className="text-xs text-ink-3 hover:text-ink-2 hover:underline">
@@ -227,16 +228,11 @@ export function Highlights({ summary }: { summary: Summary }) {
                 </a>
               </div>
               <p className="mt-0.5 text-xs text-ink-3">{spec.metricLabel}</p>
-              {spec.navSegment ? <SpeedLegend /> : null}
               <ol className="mt-3 space-y-1.5">
                 {ranked.map((d) => {
                   const navValue = spec.navSegment ? (navByProvider.get(d.provider) ?? null) : null;
                   return (
-                    <ProviderListRow
-                      key={d.provider}
-                      slug={d.provider}
-                      className="grid grid-cols-[8.5rem_1fr_auto] items-center gap-2 rounded-sm"
-                    >
+                    <ProviderListRow key={d.provider} slug={d.provider} className={HIGHLIGHT_ROW}>
                       <ProviderLabel
                         slug={d.provider}
                         href={`/providers/${d.provider}/`}
@@ -255,7 +251,9 @@ export function Highlights({ summary }: { summary: Summary }) {
                           />
                         </span>
                       )}
-                      <span className={`num text-right text-xs ${d.provisional ? 'text-ink-4' : 'text-ink'}`}>
+                      <span
+                        className={`num w-full text-right text-xs whitespace-nowrap ${d.provisional ? 'text-ink-4' : 'text-ink'}`}
+                      >
                         {spec.format(d.value!)}
                         {d.provisional ? '*' : ''}
                       </span>
@@ -264,11 +262,15 @@ export function Highlights({ summary }: { summary: Summary }) {
                 })}
               </ol>
               {ranked.length === 0 && <p className="mt-3 text-xs text-ink-3">No measured values for this metric.</p>}
-              <p className="mt-3 text-[11px] text-ink-4">
-                {spec.scopeNote}
-                {ranked.some((d) => d.provisional) ? ' · * single-sample, provisional' : ''}
-                {notBenchmarked > 0 ? ` · ${notBenchmarked} not benchmarked` : ''}
-                {noValue > 0 ? ` · ${noValue} without pricing data` : ''}
+              <p className="mt-auto flex h-[3.25rem] flex-wrap items-end gap-x-2 gap-y-1 pt-3 text-[11px] leading-4 text-ink-4">
+                {spec.navSegment ? <SpeedLegend /> : null}
+                <span>
+                  {spec.navSegment ? '· ' : ''}
+                  {spec.scopeNote}
+                  {ranked.some((d) => d.provisional) ? ' · * single-sample, provisional' : ''}
+                  {notBenchmarked > 0 ? ` · ${notBenchmarked} not benchmarked` : ''}
+                  {noValue > 0 ? ` · ${noValue} without pricing data` : ''}
+                </span>
               </p>
             </div>
           );

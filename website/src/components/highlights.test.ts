@@ -66,7 +66,8 @@ test('speed highlight draws one compact row per provider and keeps navigation in
   const html = renderHighlights(summary);
 
   assert.match(html, /id="highlights"/);
-  assert.match(html, /Median full round trip, with in-session navigation · Lower is better/);
+  assert.match(html, /Median full round trip · Lower is better/);
+  assert.match(html, /grid-cols-\[8\.5rem_minmax\(0,1fr\)_3\.5rem\]/);
   assert.match(html, /Navigation/);
   assert.match(html, /Startup and teardown/);
   assert.doesNotMatch(html, /Full round trip includes session startup and teardown/);
