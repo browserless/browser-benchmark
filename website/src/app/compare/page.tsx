@@ -3,7 +3,7 @@ import { CopyMarkdownButton } from '@/components/CopyMarkdownButton';
 import { PageHeading } from '@/components/PageHeading';
 import { FeatureTable } from '@/components/FeatureTable';
 import { StickyFeatureTableWrapper } from '@/components/StickyFeatureHeader';
-import { allPairs, compareHref, isIndexedPair, pairSlug, pairTitle } from '@/lib/compare';
+import { allPairs, compareHref, isIndexedPair, pairSlug, pairTitle, popularPairs } from '@/lib/compare';
 import { COMPARE_INDEX_DESCRIPTION, COMPARE_INDEX_TITLE } from '@/lib/compare-copy';
 import { buildCompareIndexMarkdown } from '@/lib/compare-markdown';
 import { loadFeatures } from '@/lib/features';
@@ -26,7 +26,7 @@ export default function ComparePage() {
   const runs = loadTrack1Releases();
   const providers = providersAcrossRuns(runs);
   const pairs = allPairs(providers);
-  const popular = pairs.filter(([a, b]) => isIndexedPair(a, b));
+  const popular = popularPairs(pairs);
   const others = pairs.filter(([a, b]) => !isIndexedPair(a, b));
   const features = loadFeatures();
   const featureChecked = latestFeatureCheck(features);

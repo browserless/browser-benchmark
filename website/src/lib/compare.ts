@@ -20,7 +20,39 @@ export const FIRST_WAVE_PAIRS: readonly (readonly [string, string])[] = [
   ['browserless', 'browserusecloud'],
   ['anchorbrowser', 'hyperbrowser'],
   ['driver', 'kernel'],
+  ['browserless', 'hyperbrowser'],
+  ['browserless', 'driver'],
+  ['browserless', 'steel'],
+  ['anchorbrowser', 'browserless'],
+  ['browserless', 'kernel'],
 ];
+
+/**
+ * Display order of the Popular comparisons list on /compare/. Indexed pairs listed here come first, in this
+ * order; the rest follow in first-wave order. Does not change which pairs are indexed or their canonical order.
+ */
+export const POPULAR_ORDER: readonly (readonly [string, string])[] = [
+  ['browserbase', 'browserless'],
+  ['browserless', 'hyperbrowser'],
+  ['browserless', 'driver'],
+  ['browserless', 'steel'],
+  ['anchorbrowser', 'browserless'],
+  ['browserless', 'kernel'],
+  ['browserless', 'browserusecloud'],
+];
+
+function samePair(x: readonly [string, string], a: string, b: string): boolean {
+  return (x[0] === a && x[1] === b) || (x[0] === b && x[1] === a);
+}
+
+/** The indexed pairs among `pairs`, in Popular comparisons order. */
+export function popularPairs(pairs: readonly Pair[]): Pair[] {
+  const rank = ([a, b]: Pair) => {
+    const index = POPULAR_ORDER.findIndex((x) => samePair(x, a, b));
+    return index === -1 ? POPULAR_ORDER.length + firstWaveIndex(a, b) : index;
+  };
+  return pairs.filter(([a, b]) => isIndexedPair(a, b)).sort((x, y) => rank(x) - rank(y));
+}
 
 const SEPARATOR = '-vs-';
 

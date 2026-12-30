@@ -7,6 +7,8 @@ import {
   defaultIndexedPair,
   FIRST_WAVE_PAIRS,
   isIndexedPair,
+  POPULAR_ORDER,
+  popularPairs,
   pairRedirects,
   pairRuns,
   pairSlug,
@@ -103,5 +105,22 @@ describe('pairRuns', () => {
       ['full.jsonl', 'older-full.jsonl'],
     );
     assert.deepEqual(pairRuns(runs, 'alpha', 'gamma'), []);
+  });
+});
+
+describe('popular comparisons order', () => {
+  it('lists every indexed pair once, with the listed pairs first', () => {
+    const providers = [...new Set(FIRST_WAVE_PAIRS.flat()), 'notte'];
+    const popular = popularPairs(allPairs(providers));
+    assert.equal(popular.length, FIRST_WAVE_PAIRS.length);
+    assert.deepEqual(
+      popular.slice(0, POPULAR_ORDER.length),
+      POPULAR_ORDER.map(([a, b]) => [a, b]),
+    );
+    for (const [a, b] of POPULAR_ORDER) assert.equal(isIndexedPair(a, b), true, `${a} vs ${b}`);
+    assert.equal(
+      popular.some(([a, b]) => a === 'notte' || b === 'notte'),
+      false,
+    );
   });
 });

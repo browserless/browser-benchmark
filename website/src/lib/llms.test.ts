@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { allPairs, isIndexedPair, pairRuns, pairSlug } from './compare';
+import { allPairs, FIRST_WAVE_PAIRS, isIndexedPair, pairRuns, pairSlug } from './compare';
 import { fmtDate, formatRunnerRegion } from './format';
 import { buildLlmsTxt } from './llms';
 import { loadTrack1Releases } from './loader';
@@ -27,7 +27,7 @@ describe('buildLlmsTxt', () => {
     const indexed = allPairs(providersAcrossRuns(releases)).filter(
       ([a, b]) => isIndexedPair(a, b) && pairRuns(releases, a, b).length > 0,
     );
-    assert.equal(indexed.length, 9);
+    assert.equal(indexed.length, FIRST_WAVE_PAIRS.length);
     for (const [a, b] of indexed) {
       assert.match(text, new RegExp(`${SITE_URL}/compare/${pairSlug(a, b)}/`.replaceAll('/', '\\/')));
     }
