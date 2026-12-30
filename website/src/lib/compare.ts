@@ -41,17 +41,37 @@ export const POPULAR_ORDER: readonly (readonly [string, string])[] = [
   ['browserless', 'browserusecloud'],
 ];
 
+/** How many pairs the Popular comparisons grid on /compare/ shows. */
+export const POPULAR_LIMIT = 9;
+
 function samePair(x: readonly [string, string], a: string, b: string): boolean {
   return (x[0] === a && x[1] === b) || (x[0] === b && x[1] === a);
 }
 
-/** The indexed pairs among `pairs`, in Popular comparisons order. */
+function popularRank([a, b]: Pair): number {
+  const index = POPULAR_ORDER.findIndex((x) => samePair(x, a, b));
+  return index === -1 ? POPULAR_ORDER.length + firstWaveIndex(a, b) : index;
+}
+
+/** The first POPULAR_LIMIT indexed pairs among `pairs`, in Popular comparisons order. */
 export function popularPairs(pairs: readonly Pair[]): Pair[] {
-  const rank = ([a, b]: Pair) => {
-    const index = POPULAR_ORDER.findIndex((x) => samePair(x, a, b));
-    return index === -1 ? POPULAR_ORDER.length + firstWaveIndex(a, b) : index;
-  };
-  return pairs.filter(([a, b]) => isIndexedPair(a, b)).sort((x, y) => rank(x) - rank(y));
+  return pairs
+    .filter(([a, b]) => isIndexedPair(a, b))
+    .sort((x, y) => popularRank(x) - popularRank(y))
+    .slice(0, POPULAR_LIMIT);
+}
+
+/**
+ * Pairs not shown in the Popular comparisons grid. Indexed overflow stays first, in the same display order,
+ * then every other pair in the input order.
+ */
+export function otherComparisonPairs(pairs: readonly Pair[]): Pair[] {
+  const shown = new Set(popularPairs(pairs).map(([a, b]) => pairSlug(a, b)));
+  const rest = pairs.filter(([a, b]) => !shown.has(pairSlug(a, b)));
+  return [
+    ...rest.filter(([a, b]) => isIndexedPair(a, b)).sort((x, y) => popularRank(x) - popularRank(y)),
+    ...rest.filter(([a, b]) => !isIndexedPair(a, b)),
+  ];
 }
 
 const SEPARATOR = '-vs-';

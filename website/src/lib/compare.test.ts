@@ -7,6 +7,8 @@ import {
   defaultIndexedPair,
   FIRST_WAVE_PAIRS,
   isIndexedPair,
+  otherComparisonPairs,
+  POPULAR_LIMIT,
   POPULAR_ORDER,
   popularPairs,
   pairRedirects,
@@ -109,18 +111,36 @@ describe('pairRuns', () => {
 });
 
 describe('popular comparisons order', () => {
-  it('lists every indexed pair once, with the listed pairs first', () => {
+  it('shows the first 9 indexed pairs and keeps every other pair in All comparisons', () => {
     const providers = [...new Set(FIRST_WAVE_PAIRS.flat()), 'notte'];
-    const popular = popularPairs(allPairs(providers));
-    assert.equal(popular.length, FIRST_WAVE_PAIRS.length);
+    const pairs = allPairs(providers);
+    const popular = popularPairs(pairs);
+    const others = otherComparisonPairs(pairs);
+    assert.equal(POPULAR_LIMIT, 9);
+    assert.equal(popular.length, POPULAR_LIMIT);
     assert.deepEqual(
       popular.slice(0, POPULAR_ORDER.length),
       POPULAR_ORDER.map(([a, b]) => [a, b]),
     );
+    assert.deepEqual(popular.slice(POPULAR_ORDER.length), [
+      ['browserbase', 'browserusecloud'],
+      ['browserbase', 'kernel'],
+    ]);
+    assert.deepEqual(others.slice(0, 5), [
+      ['browserbase', 'hyperbrowser'],
+      ['kernel', 'browserusecloud'],
+      ['steel', 'browserbase'],
+      ['anchorbrowser', 'hyperbrowser'],
+      ['driver', 'kernel'],
+    ]);
     for (const [a, b] of POPULAR_ORDER) assert.equal(isIndexedPair(a, b), true, `${a} vs ${b}`);
     assert.equal(
       popular.some(([a, b]) => a === 'notte' || b === 'notte'),
       false,
     );
+    const shown = [...popular, ...others].map(([a, b]) => pairSlug(a, b));
+    assert.equal(shown.length, pairs.length);
+    assert.deepEqual(new Set(shown), new Set(pairs.map(([a, b]) => pairSlug(a, b))));
+    assert.equal(new Set(shown).size, shown.length);
   });
 });
