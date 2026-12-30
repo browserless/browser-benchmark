@@ -13,21 +13,22 @@ The tracks do not share a composite score. A fast browser session is not the sam
 
 ## Scope at a glance
 
-|                    | Track 1 — Infrastructure                              | Track 2 — Agents                                                   |
-| ------------------ | ----------------------------------------------------- | ------------------------------------------------------------------ |
-| Compared products  | 9 managed browser providers                           | 6 autonomous hosted-agent products                                 |
-| Versioned inputs   | 34 baseline pages and 39 protected pages              | 15 independently scored core tasks from a 50-task inventory        |
-| Default repetition | 10 iterations per cell                                | 1 trial per task; increase only when plan allocations allow        |
-| Main outcomes      | Reliability, latency, consistency, and projected cost | Judged success, successful-task time, timeouts, and available cost |
-| Concurrency        | 1 and 5 sessions                                      | Sequential within a harness; harnesses run independently           |
-| Published data     | One JSONL row per provider/target/configuration cell  | Trial rows plus task, harness, and task-shape aggregates           |
+|                    | Track 1 — Infrastructure                                                                                                      | Track 2 — Agents                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Compared products  | 9 managed browser providers                                                                                                   | 6 autonomous hosted-agent products                                 |
+| Versioned inputs   | 33 baseline pages. Monthly published runs sample 35 protected pages (5 per category). The curated protected set has 39 pages. | 15 independently scored core tasks from a 50-task inventory        |
+| Default repetition | 10 iterations per cell                                                                                                        | 1 trial per task; increase only when plan allocations allow        |
+| Main outcomes      | Reliability, latency, consistency, and projected cost                                                                         | Judged success, successful-task time, timeouts, and available cost |
+| Concurrency        | 1 and 5 sessions                                                                                                              | Sequential within a harness; harnesses run independently           |
+| Published data     | One JSONL row per provider/target/configuration cell                                                                          | Trial rows plus task, harness, and task-shape aggregates           |
 
 Track 1 currently includes Browserless, Browserbase, Hyperbrowser, Anchor Browser, Steel, Kernel, Notte, Browser Use Cloud, and Driver. Track 2 includes the hosted agents from Anchor Browser, Browserbase, Browserless, Firecrawl, Notte, and Browser Use Cloud. Every Track 2 harness is `autonomous-hosted`: the vendor's own product performs the reasoning rather than a shared external model driving each provider's low-level browser primitive.
 
 The checked-in input definitions are the authority for exact coverage:
 
-- [`tasks/baseline-targets.json`](tasks/baseline-targets.json)
-- [`tasks/protected-targets.json`](tasks/protected-targets.json)
+- [`tasks/baseline-targets.json`](tasks/baseline-targets.json): 33 current baseline pages. The published October 2026 run used 34 baseline pages.
+- [`tasks/protected-targets.json`](tasks/protected-targets.json): 39 curated protected pages, used when a run omits `--snapshot`.
+- [`corpus/snapshots/`](corpus/snapshots/): monthly protected samples. October 2026 and November 2026 each contain 35 targets, 5 from each of 7 categories. The published October run evaluated that 35-target snapshot.
 - [`tasks/agentic-tasks.json`](tasks/agentic-tasks.json)
 - [`tasks/README.md`](tasks/README.md), which documents every target and task
 
@@ -46,7 +47,7 @@ The CLI can run control cells, such as no-stealth against a protected target, bu
 
 The baseline set contains real unprotected pages with varied page weight and rendering behavior. It measures session and navigation performance without treating a one-kilobyte placeholder page as representative of browser work.
 
-The protected set contains real pages behind seven bot-defense families. Coverage is deliberately spread across multiple defenses so a provider cannot score well by handling only one vendor. Coverage is not uniform, so per-defense figures always need their target counts; a category backed by only a few targets is supporting evidence, not a universal rate.
+The protected set contains real pages behind seven bot-defense families. Coverage is deliberately spread across multiple defenses so a provider cannot score well by handling only one vendor. Coverage is not uniform, so per-defense figures always need their target counts; a category backed by only a few targets is supporting evidence, not a universal rate. A published monthly run evaluates the committed snapshot for that month, which currently takes 5 targets from each of the 7 categories (35 pages). The curated `protected-targets.json` list of 39 pages remains the fallback protected set when `--snapshot` is omitted. The October 2026 published results used the 35-target October snapshot, not the full 39-page curated list.
 
 ### One iteration
 
@@ -91,6 +92,45 @@ The first batch is stored separately as `firstBatch`. With the default 10 iterat
 
 Each row preserves mean, median, standard deviation, minimum, and maximum latency for successful steady-state iterations. The public site primarily compares per-target medians and shows the number of iterations and targets behind each aggregate.
 
+### Multi-page sessions
+
+The default Track 1 scenario remains one page per session. That keeps historical snapshots comparable, but it also weights `fullRoundTripMs` toward session startup: every measured page pays `sessionReadyMs` again.
+
+A second, provider-neutral scenario measures a realistic multi-step workflow without raising the concurrency burst. `--scenario multi-page` opens one session, then visits 3 to 5 baseline pages in catalog order on the same tab. `--pages-per-session` defaults to 4. The same concurrency levels, `1` and `5`, still apply: concurrency 5 opens five of these sessions at once, not five times as many pages in parallel.
+
+Each multi-page session records:
+
+- `sessionReadyMs` once, when the connected page is usable
+- per-page `navigationMs` and page time, plus the same reached-content, blocked, and failed outcomes as the single-page path
+- session-level `fullRoundTripMs` from session request through teardown
+- `amortizedRoundTripMs`, the session wall clock divided by the number of pages that reached content
+
+The runner continues through the remaining pages after a blocked or failed visit, so one bad page does not hide the rest of the session. Multi-page cells run only on the baseline set with stealth `none`. Protected and full-stealth work stays on the single-page path, including providers whose full-stealth transport is not CDP.
+
+`--scenario both` writes single-page and multi-page rows into the same file. Rows without a `scenario` field, and rows marked `single-page`, remain the published ranking inputs. The website currently ignores `scenario: "multi-page"` rows so older snapshots and the public leaderboard stay unchanged until a dedicated multi-page release is published.
+
+### Custom launch arguments capability check
+
+The default Track 1 Speed baseline does not pass Chromium launch flags. Providers keep the window size and device scale they chose, so the published comparison stays provider-neutral and apples-to-apples.
+
+A separate, opt-in capability check asks a different question: can this provider accept raw Chromium launch arguments, and does Chromium actually apply them? It is not part of the Speed leaderboard, monthly snapshots, or website rankings. Run it with `npm run benchmark:custom-launch`. The default `benchmark:infrastructure` command is unchanged.
+
+The probe uses two standard flags whose effects are visible in the page:
+
+- `--window-size=1366,768`, verified in-page with `window.outerWidth` and `window.outerHeight`
+- `--force-device-scale-factor=2`, verified in-page with `window.devicePixelRatio`
+
+Adapters declare support only when the provider session API documents a raw Chromium argument list. Viewport, screen, or window-size product settings are not treated as raw launch-arg support. For an adapter that exposes that parameter, the probe opens one default `none` session and one session with the two flags, both with Puppeteer viewport emulation disabled. It records `sessionReadyMs` and `fullRoundTripMs` for each session so startup with custom flags can be compared with default startup.
+
+Each provider is classified as one of:
+
+- `verified_supported`: the API accepts the flags and Chromium applies both, as verified in-page
+- `accepted_not_applied`: the API accepts the launch-args parameter without error, but Chromium does not apply both flags
+- `restricted`: the API rejects the flags, for example with an allowlist or unsupported-argument error
+- `unsupported`: the provider session API does not expose raw Chrome launch arguments
+
+A live result can depend on plan allowlists. Documented support is not treated as verified until the in-page checks pass. Probe failures that are not flag rejections, such as authentication or network errors, stay unclassified rather than being forced into one of the four outcomes. The command writes a JSON report under `results/` and prints a summary. Those files are not Track 1 JSONL rows and are not publication inputs.
+
 ### Track 1 metrics
 
 **Reliability**
@@ -105,6 +145,7 @@ Each row preserves mean, median, standard deviation, minimum, and maximum latenc
 - `sessionReadyMs`: session request through a usable new page
 - `navigationMs`: navigation start through `domcontentloaded`, excluding any challenge solving afterward
 - `fullRoundTripMs`: the complete wall clock from session request through teardown
+- `amortizedRoundTripMs`: multi-page sessions only; session wall clock divided by pages that reached content
 - consistency: standard deviation of successful full-round-trip measurements
 
 All current providers report client-observed navigation timing. Historical rows may carry `navigationModel: "provider"`; those navigation values exclude part of the client network path and are not combined with client-observed navigation rankings. Full round trip remains client wall-clock time in either model.
@@ -141,7 +182,7 @@ Regional runs are never averaged into one latency number. A regional site view m
 
 ### Task set and execution
 
-Track 2 keeps a 50-task versioned inventory, but its schema-version 18 default core contains 15 tasks that can be
+Track 2 keeps a 50-task versioned inventory, but its schema-version 19 default core contains 15 tasks that can be
 scored independently under every provider's current API and fit the tightest configured monthly allocation. The core
 currently covers:
 
@@ -229,6 +270,8 @@ Start with the workload, not the overall rank:
 - Browserless maintains this benchmark and is one of the measured providers. Public code, raw result files, explicit caveats, and correction history are the controls for that conflict—not a claim of neutrality.
 - Browserless's Track 1 full-stealth sessions also enable `blockAds`, `blockConsentModals` and `humanlike` (see `providers/browserless.ts`). Ad and cookie-consent blocking can stop a banner from hiding the text a target's `containsText` check looks for, which can raise Browserless's full-tier success rate on such pages. No other provider's adapter currently enables ad or consent-banner blocking; they use only their stealth, proxy and CAPTCHA settings. Aligning these settings across providers needs a new full-stealth run, so until then compare full-tier results on pages with consent banners with this difference in mind.
 - The Browserless Track 2 harness reaches Browserless's hosted agent through its documented Agent Run API (`POST /agent/run`), which Browserless marks as beta and offers on its Cloud plans, with a normal API key on the public production endpoint and default run settings. Its response shape may change while it is in beta.
+- Published Track 1 rankings still use the single-page scenario. Multi-page session rows can be collected with `--scenario multi-page` or `--scenario both`, but they are not mixed into the current public leaderboard.
+- Custom Chromium launch-arg support is measured only by the separate `benchmark:custom-launch` probe. Default Speed results do not pass launch flags, and capability-check output is not mixed into published rankings.
 - No benchmark replaces testing against your own sites, tasks, account limits, and deployment regions.
 
 ## Reproducing a run
@@ -243,6 +286,8 @@ cp .env.example .env
 export BENCHMARK_REGION=us-west
 
 npm run benchmark:infrastructure  # Track 1; billable provider calls
+npm run benchmark:infrastructure -- --scenario multi-page --stealth none --targets baseline
+npm run benchmark:custom-launch   # optional launch-args capability check; billable, not a ranking input
 npm run benchmark:agentic         # Track 2; billable provider calls
 ```
 

@@ -46,6 +46,8 @@ test('October is persisted as one consolidated file per region, with original pr
   const latest = JSON.parse(readFileSync('official_results/latest.json', 'utf8'));
   assert.equal(latest.track1, 'track1-2026-10-us-west.jsonl');
   assert.equal(preferredTrack1Run(raw)?.fileName, latest.track1);
+  assert.equal(preferredTrack1Run(raw)?.meta.timestamp, '2026-10-20T21:42:08.284Z');
+  assert.equal(raw[0]?.meta.timestamp, '2026-10-21T00:58:33.225Z');
 });
 
 test('consolidated October preserves all selected cells, failures, regional baselines and other providers', () => {

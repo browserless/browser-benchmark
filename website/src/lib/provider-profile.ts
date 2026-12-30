@@ -119,7 +119,16 @@ export function providerRegionLatencies(runs: RunFile[], provider: string, ancho
   const regionRuns: RunFile[] = [];
   for (const run of runs) {
     if (run.meta.timestamp.slice(0, 7) !== month) continue;
-    if (computeCell(provider, 'baseline', 1, null, run.rows).status !== 'benchmarked') continue;
+    if (
+      computeCell(
+        provider,
+        'baseline',
+        1,
+        null,
+        run.rows.filter((row) => row.scenario !== 'multi-page'),
+      ).status !== 'benchmarked'
+    )
+      continue;
     if (!regionRuns.some((entry) => entry.meta.region === run.meta.region)) regionRuns.push(run);
   }
   return regionRuns
@@ -130,7 +139,7 @@ export function providerRegionLatencies(runs: RunFile[], provider: string, ancho
     })
     .map((run) => {
       const cell = findCell(buildSummary([run]).cells, provider, 'baseline', 1, null);
-      const rows = run.rows.filter((row) => row.provider === provider);
+      const rows = run.rows.filter((row) => row.provider === provider && row.scenario !== 'multi-page');
       const endpoints = [
         ...new Set(rows.flatMap((row) => (row.browserlessWsEndpoint ? [row.browserlessWsEndpoint] : []))),
       ];

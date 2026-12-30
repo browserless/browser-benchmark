@@ -4,6 +4,8 @@ import { allPairs, isIndexedPair, pairRuns, pairSlug, pairTitle } from '@/lib/co
 import { fmtDate, fmtDurationMs, fmtPct, fmtUsd, formatRunnerRegion, providerName } from '@/lib/format';
 import { loadTrack1Releases } from '@/lib/loader';
 import { providersAcrossRuns } from '@/lib/provider-profile';
+import { loadOtherBenchmarks, shortName } from '@/lib/other-benchmarks';
+import { listingMarkdownPath, OTHER_BENCHMARKS_MARKDOWN_PATH } from '@/lib/other-benchmarks-markdown';
 import { SITE_URL } from '@/lib/site';
 import { buildBenchmarkVersions, defaultView } from '@/lib/versions';
 
@@ -54,6 +56,11 @@ export function buildLlmsTxt(): string {
     `- [Home](${SITE_URL}/): Track 1 infrastructure results`,
     `- [About](${SITE_URL}/about/): methodology, scoring, and author disclosure`,
     `- [Other benchmarks](${SITE_URL}/other-benchmarks/): outside browser benchmark results`,
+    `- [Other benchmarks markdown](${SITE_URL}${OTHER_BENCHMARKS_MARKDOWN_PATH}): markdown version of the other benchmarks page`,
+    ...loadOtherBenchmarks().map(
+      (bench) =>
+        `- [${shortName(bench)} markdown](${SITE_URL}${listingMarkdownPath(bench.slug)}): markdown for this outside benchmark`,
+    ),
     '',
     '## Compare',
     '',
@@ -93,6 +100,15 @@ export function buildLlmsTxt(): string {
       summary,
       'baseline',
       (cell) => cell.fullRoundTripMs.value,
+      (value) => fmtDurationMs(value),
+      'low',
+    ),
+    '',
+    'Median in-session navigation, baseline targets, concurrency 1, lower is better:',
+    ...rankedLines(
+      summary,
+      'baseline',
+      (cell) => cell.navigationMs.value,
       (value) => fmtDurationMs(value),
       'low',
     ),

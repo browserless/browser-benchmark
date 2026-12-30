@@ -10,10 +10,16 @@ const SESSION_OPTIONS: Record<StealthTier, { proxies: boolean; solve_captchas: b
 export const notte: Provider = {
   name: 'notte',
   envKeys: ['NOTTE_API_KEY'],
-  setup: async ({ stealth }) => {
+  launchArgsParameter: 'chrome_args',
+  setup: async ({ stealth, launchArgs }) => {
     const { NotteClient } = await import('notte-sdk');
     const client = new NotteClient({ apiKey: process.env.NOTTE_API_KEY! });
-    const session = client.Session({ ...SESSION_OPTIONS[stealth] });
+    // Notte documents chrome_args as replacing the default Chrome argument list. The capability probe
+    // passes only the flags under test so a live result reflects that API behavior.
+    const session = client.Session({
+      ...SESSION_OPTIONS[stealth],
+      ...(launchArgs && launchArgs.length > 0 ? { chrome_args: [...launchArgs] } : {}),
+    });
     // Notte's "200/hour" session quota is ridden out by the runner's shared rate-limit retry, which is
     // sized for it.
     await session.start();

@@ -16,6 +16,8 @@ import { providersAcrossRuns } from '../src/lib/provider-profile';
 import { fmtDate } from '../src/lib/format';
 import { rowsDataPath, summaryDataPath, withoutRows } from '../src/lib/summary-data';
 import { buildBenchmarkVersions } from '../src/lib/versions';
+import { loadOtherBenchmarks } from '../src/lib/other-benchmarks';
+import { buildOtherBenchmarksMarkdown, listingMarkdownDocuments } from '../src/lib/other-benchmarks-markdown';
 
 /**
  * Prebuild step: emit static data artifacts consumed as plain files.
@@ -36,6 +38,7 @@ import { buildBenchmarkVersions } from '../src/lib/versions';
  */
 
 const OUT = fileURLToPath(new URL('../public/api/', import.meta.url));
+const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 
 function csvEscape(v: string | number | null): string {
   if (v == null) return '';
@@ -142,10 +145,23 @@ fs.writeFileSync(
     .join(''),
 );
 
+function writeOtherBenchmarkMarkdown(): number {
+  const otherBenchmarks = loadOtherBenchmarks();
+  fs.writeFileSync(path.join(PUBLIC, 'other-benchmarks.md'), buildOtherBenchmarksMarkdown(otherBenchmarks));
+  fs.mkdirSync(path.join(PUBLIC, 'other-benchmarks'), { recursive: true });
+  for (const doc of listingMarkdownDocuments(otherBenchmarks)) {
+    fs.writeFileSync(path.join(PUBLIC, 'other-benchmarks', `${doc.slug}.md`), doc.markdown);
+  }
+  return otherBenchmarks.length + 1;
+}
+
 if (runs.length === 0) {
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ status: 'pending' }));
   fs.writeFileSync(path.join(OUT, 'table.csv'), 'status\npending\n');
-  console.log('Wrote pending public API artifacts; no Track 1 run is published yet.');
+  const markdownFiles = writeOtherBenchmarkMarkdown();
+  console.log(
+    `Wrote pending public API artifacts; no Track 1 run is published yet. Wrote ${markdownFiles} other-benchmark markdown file(s).`,
+  );
   process.exit(0);
 }
 
@@ -182,6 +198,8 @@ for (const run of track2Runs) {
   fs.copyFileSync(path.join(RESULTS_DIR, run.fileName), path.join(OUT, 'runs', run.fileName));
 }
 
+const markdownFiles = writeOtherBenchmarkMarkdown();
+
 console.log(
-  `Wrote public/api/results.json (${summary.rows.length} rows, ${summary.cells.length} cells, run of ${fmtDate(summary.meta.timestamp)}), agents.json, table.csv, ${summaryFiles} view summaries, and ${runs.length + track2Runs.length} raw run file(s).`,
+  `Wrote public/api/results.json (${summary.rows.length} rows, ${summary.cells.length} cells, run of ${fmtDate(summary.meta.timestamp)}), agents.json, table.csv, ${summaryFiles} view summaries, ${runs.length + track2Runs.length} raw run file(s), and ${markdownFiles} other-benchmark markdown file(s).`,
 );

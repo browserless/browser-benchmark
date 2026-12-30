@@ -13,13 +13,15 @@ export const hyperbrowser: Provider = {
   name: 'hyperbrowser',
   envKeys: ['HYPERBROWSER_API_KEY'],
   providerRegion: () => resolveProviderRegion('hyperbrowser'),
-  setup: async ({ stealth }) => {
+  launchArgsParameter: 'browserArgs',
+  setup: async ({ stealth, launchArgs }) => {
     const region = resolveProviderRegion('hyperbrowser') as
       'us-central' | 'asia-south' | 'us-dev' | 'europe-west' | 'us-west' | 'us-east' | undefined;
+    const browserArgs = launchArgs && launchArgs.length > 0 ? { browserArgs: [...launchArgs] } : {};
     const session = await getClient().sessions.create(
       stealth === 'full'
-        ? { useStealth: true, useProxy: true, solveCaptchas: true, ...(region ? { region } : {}) }
-        : { ...(region ? { region } : {}) },
+        ? { useStealth: true, useProxy: true, solveCaptchas: true, ...(region ? { region } : {}), ...browserArgs }
+        : { ...(region ? { region } : {}), ...browserArgs },
     );
     return { browserWSEndpoint: session.wsEndpoint, stealthTier: stealth, sessionId: session.id };
   },

@@ -111,3 +111,34 @@ test('notte turns its default proxy and CAPTCHA solver off for none and on for f
     { proxies: true, solve_captchas: true },
   ]);
 });
+
+test('notte forwards chrome_args only when the capability probe supplies launch args', async (t) => {
+  const requested: unknown[] = [];
+  t.mock.method(NotteClient.prototype, 'Session', function (options: unknown) {
+    requested.push(options);
+    return {
+      start: async () => {},
+      getResponse: () => ({ cdp_url: 'wss://notte.test' }),
+      stop: async () => {},
+    };
+  });
+  const prevKey = process.env.NOTTE_API_KEY;
+  process.env.NOTTE_API_KEY = 'test-key';
+  t.after(() => {
+    if (prevKey === undefined) delete process.env.NOTTE_API_KEY;
+    else process.env.NOTTE_API_KEY = prevKey;
+  });
+
+  await notte.setup({
+    stealth: 'none',
+    target,
+    launchArgs: ['--window-size=1366,768', '--force-device-scale-factor=2'],
+  });
+  assert.deepEqual(requested, [
+    {
+      proxies: false,
+      solve_captchas: false,
+      chrome_args: ['--window-size=1366,768', '--force-device-scale-factor=2'],
+    },
+  ]);
+});

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasFullStealthCoverage, type SlimRow, type Summary, type TargetSet } from '@/lib/aggregate';
 import { defaultIndexedPair } from '@/lib/compare';
 import { DEFAULT_REGION, rowsDataPath, summaryDataPath, type SummaryWithoutRows } from '@/lib/summary-data';
-import { antibotName, fmtDate, formatRunnerRegion } from '@/lib/format';
+import { antibotName, fmtDate, formatRunnerRegion, publishedRunTimestamp } from '@/lib/format';
 import { buildMarkdownSummary } from '@/lib/markdown';
 import { resolveTargetSetSelection, type GlobalFilters, type TargetSetSelection } from '@/lib/select';
 import { AntibotMatrix } from './AntibotMatrix';
@@ -168,10 +168,7 @@ export function Dashboard({
           className={`flex flex-wrap items-center gap-x-2 text-sm text-ink-3 ${showingStaleView ? 'opacity-60 transition-opacity' : ''}`}
         >
           <span>
-            Last updated{' '}
-            <span className="num text-ink-2">
-              {fmtDate(summary.meta.targetedRecoveryReview?.latestMeasurementAt ?? summary.meta.timestamp)}
-            </span>
+            Last updated <span className="num text-ink-2">{fmtDate(publishedRunTimestamp(summary.meta))}</span>
           </span>
           <span aria-hidden>·</span>
           <span>

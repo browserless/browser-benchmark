@@ -37,6 +37,15 @@ function renderTrack1(rows: Track1Row[]): void {
 
   // Nav marks which side navigated (see NavigationModel); a 'provider' row's navigation time is self-reported
   // and excludes the client's network path, but Mean RTT is wall-clock end-to-end either way, so it stays comparable.
+  const multiPageRows = rows.filter((row) => row.scenario === 'multi-page');
+  if (multiPageRows.length > 0) {
+    console.log(
+      `NOTE: this file contains ${multiPageRows.length} multi-page session row(s). ` +
+        'Those rows measure several baseline pages inside one session and are not mixed with single-page rankings.',
+    );
+    console.log('');
+  }
+
   const navigationModels = rows.map((r) => r.navigationModel);
   if (spansMultipleNavigationModels(navigationModels)) {
     console.log(

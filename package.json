@@ -11,6 +11,7 @@
   "type": "module",
   "scripts": {
     "benchmark:infrastructure": "node --env-file-if-exists=.env --import=tsx benchmark/run-infrastructure.ts",
+    "benchmark:custom-launch": "node --env-file-if-exists=.env --import=tsx benchmark/run-custom-launch.ts",
     "benchmark:agentic": "node --env-file-if-exists=.env --import=tsx benchmark/run-agentic.ts",
     "benchmark:analyze": "tsx benchmark/analyze.ts",
     "benchmark:publish": "tsx benchmark/publish-results.ts",
@@ -38,34 +39,34 @@
   },
   "dependencies": {
     "@browserbasehq/sdk": "2.31.0",
-    "@browserless.io/bap-ts": "2.3.0",
-    "@hyperbrowser/sdk": "1.6.2",
-    "@onkernel/sdk": "0.162.0",
+    "@browserless.io/bap-ts": "2.4.0",
+    "@hyperbrowser/sdk": "1.8.0",
+    "@onkernel/sdk": "0.166.0",
     "anchorbrowser": "1.0.0",
     "browser-use-sdk": "3.15.0",
-    "lucide-react": "1.91.0",
-    "next": "16.5.1",
-    "notte-sdk": "1.10.34",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "notte-sdk": "1.10.50",
     "parse5": "8.1.1",
-    "puppeteer-core": "26.1.0",
+    "puppeteer-core": "26.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tldts": "7.6.8",
+    "tldts": "7.6.10",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.5",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "eslint": "10.17.0",
-    "prettier": "3.10.2",
+    "prettier": "3.10.3",
     "serve": "14.2.8",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.16",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.77.0"
   },
   "allowScripts": {
     "esbuild@0.28.1": true

@@ -19,6 +19,8 @@ describe('buildLlmsTxt', () => {
     assert.match(text, /https:\/\/cloudbrowserbenchmark.com\//);
     assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/about\//);
     assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/other-benchmarks\//);
+    assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/other-benchmarks\.md/);
+    assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/other-benchmarks\/stealth-bench-v2\.md/);
     assert.match(text, /https:\/\/cloudbrowserbenchmark.com\/providers\/browserbase\//);
     assert.match(text, /## Compare/);
     assert.match(text, /feature matrix from each provider's public docs/);
@@ -39,6 +41,8 @@ describe('buildLlmsTxt', () => {
         `Default homepage view: ${fmtDate(summary.meta.timestamp)}, ${formatRunnerRegion(summary.meta.region)}`,
       ),
     );
+    assert.match(text, /Median full round trip, baseline targets, concurrency 1, lower is better:/);
+    assert.match(text, /Median in-session navigation, baseline targets, concurrency 1, lower is better:/);
     for (const run of releases) {
       assert.match(text, new RegExp(run.fileName.replaceAll('.', '\\.')));
     }

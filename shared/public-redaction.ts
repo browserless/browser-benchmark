@@ -41,18 +41,27 @@ function sanitizeTrack1Row(row: Track1Row): Track1Row {
     ...row,
     url: sanitizeUrl(row.url),
     browserlessWsEndpoint: row.browserlessWsEndpoint ? sanitizeUrl(row.browserlessWsEndpoint) : undefined,
-    firstBatch: {
-      ...row.firstBatch,
-      iterations: row.firstBatch.iterations.map((iteration) => ({
-        ...iteration,
-        errorMessage: iteration.errorMessage ? redactSensitiveText(iteration.errorMessage) : iteration.errorMessage,
-      })),
-    },
     sampleErrorMessage: row.sampleErrorMessage ? redactSensitiveText(row.sampleErrorMessage) : row.sampleErrorMessage,
     diagnosticErrors: row.diagnosticErrors?.map((error) => ({
       ...error,
       errorMessage: redactSensitiveText(error.errorMessage),
     })),
+    pages: row.pages?.map((page) => ({
+      ...page,
+      url: sanitizeUrl(page.url),
+    })),
+    firstBatch: {
+      ...row.firstBatch,
+      iterations: row.firstBatch.iterations.map((iteration) => ({
+        ...iteration,
+        errorMessage: iteration.errorMessage ? redactSensitiveText(iteration.errorMessage) : iteration.errorMessage,
+        pages: iteration.pages?.map((page) => ({
+          ...page,
+          url: sanitizeUrl(page.url),
+          errorMessage: page.errorMessage ? redactSensitiveText(page.errorMessage) : page.errorMessage,
+        })),
+      })),
+    },
   };
 }
 

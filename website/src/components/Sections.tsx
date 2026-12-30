@@ -214,12 +214,15 @@ export function CopyPageButton({
   getMarkdown,
   disabled = false,
   llmIntro = LEADERBOARD_LLM_INTRO,
+  markdownHref,
 }: {
   getMarkdown: () => string;
   /** The sentence that introduces the markdown when it is handed to an assistant. */
   llmIntro?: string;
   /** Set while the page shows another view's data, so the copy can't pair it with the selected view's URL. */
   disabled?: boolean;
+  /** When set, View markdown opens this static file instead of a temporary blob. */
+  markdownHref?: string;
 }) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
@@ -269,17 +272,30 @@ export function CopyPageButton({
             <Copy aria-hidden size={13} strokeWidth={1.75} />
             Copy markdown
           </button>
-          <button
-            role="menuitem"
-            onClick={() => {
-              const blob = new Blob([getMarkdown()], { type: 'text/plain;charset=utf-8' });
-              window.open(URL.createObjectURL(blob), '_blank', 'noopener');
-              setOpen(false);
-            }}
-            className="block w-full px-3 py-1.5 text-left text-ink-2 hover:bg-sunken hover:text-ink"
-          >
-            View markdown ↗
-          </button>
+          {markdownHref ? (
+            <a
+              role="menuitem"
+              href={markdownHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className="block w-full px-3 py-1.5 text-left text-ink-2 hover:bg-sunken hover:text-ink"
+            >
+              View markdown ↗
+            </a>
+          ) : (
+            <button
+              role="menuitem"
+              onClick={() => {
+                const blob = new Blob([getMarkdown()], { type: 'text/plain;charset=utf-8' });
+                window.open(URL.createObjectURL(blob), '_blank', 'noopener');
+                setOpen(false);
+              }}
+              className="block w-full px-3 py-1.5 text-left text-ink-2 hover:bg-sunken hover:text-ink"
+            >
+              View markdown ↗
+            </button>
+          )}
           <div role="separator" className="my-1 border-t border-line" />
           {LLM_TARGETS.map((t) => (
             <a
@@ -298,6 +314,11 @@ export function CopyPageButton({
       )}
     </div>
   );
+}
+
+/** Same Copy page control, for a server page that already built the markdown string. */
+export function CopyPageMarkdownButton({ markdown, markdownHref }: { markdown: string; markdownHref?: string }) {
+  return <CopyPageButton getMarkdown={() => markdown} markdownHref={markdownHref} />;
 }
 
 /** Leader summaries (§4.14); generated from the aggregation layer, never hand-written. */
@@ -641,9 +662,9 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
               className="mt-2 font-display text-lg text-ink"
             />
             <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              Seven hosted agent products run 50 real web tasks, normally three times each. The set covers reading,
-              forms, search and filtering, cart-style interactions, and generated artifacts such as screenshots and
-              PDFs.
+              Six hosted agent products run a 15-task default core drawn from a 50-task inventory, one trial per task.
+              The default core covers reading and form submission. Search, cart, and artifact tasks stay in the
+              inventory until they have an independent verifier.
             </p>
             <ul className="mt-4 space-y-2 text-xs leading-relaxed text-ink-3">
               <li>
@@ -729,8 +750,8 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
               holding a run open forever.
             </p>
             <p className="mt-2 text-xs leading-relaxed text-ink-3">
-              Repeated trials expose flaky success, not just a lucky pass. Results are grouped by interaction shape so
-              simple reading cannot hide weaker form or transactional work.
+              The default run uses one trial per task. Additional trials can be requested when plan allocations allow.
+              Results are grouped by interaction shape so simple reading cannot hide weaker form work.
             </p>
           </div>
         </div>
@@ -779,7 +800,7 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
                   Track 2 success
                 </th>
                 <td className="p-3 text-xs leading-relaxed text-ink-2">
-                  Verified ground truth, real artifact bytes, or an independent yes/no judge.
+                  Verified ground truth against the task's independent scoring rule.
                 </td>
                 <td className="p-3 text-xs leading-relaxed text-ink-3">
                   The agent saying it succeeded, or a run that ended with an error.
@@ -800,9 +821,8 @@ export function MethodologySection({ summary }: { summary: MethodologySummary })
           </table>
         </div>
         <p className="max-w-3xl text-xs leading-relaxed text-ink-3">
-          Track 2 uses deterministic checks whenever possible: fact answers match versioned or live ground truth, and
-          screenshots or PDFs must contain real file signatures. Open-ended tasks use a separate judge that sees the
-          task and final output. Artifact tasks appear in their own breakdown and do not affect the headline rate.
+          Track 2 uses deterministic checks: fact answers match versioned or live ground truth. There is no
+          plausibility-only judge. Inventory tasks without an independent verifier stay out of the default core.
         </p>
       </div>
 

@@ -7,6 +7,13 @@ import {
   type TargetCatalog,
   type TargetSetName,
 } from './providers/targets.js';
+import {
+  chunkTargetsForSessions,
+  parsePagesPerSession,
+  parseScenarioSelection,
+  sequenceId,
+  type Track1Scenario,
+} from './providers/multi-page.js';
 import type { Provider, StealthTier } from './providers/types.js';
 
 const CONCURRENCY_LEVELS = [1, 5] as const;
@@ -19,6 +26,8 @@ export interface InfrastructureRunValues {
   n?: string;
   targets?: string;
   target?: string[];
+  scenario?: string;
+  'pages-per-session'?: string;
 }
 
 export interface InfrastructureCell {
@@ -26,7 +35,9 @@ export interface InfrastructureCell {
   stealth: StealthTier;
   setName: TargetSetName;
   target: Target;
+  targets: Target[];
   concurrency: Concurrency;
+  scenario: Track1Scenario;
 }
 
 export interface InfrastructureSkip {
@@ -63,6 +74,8 @@ export function buildInfrastructureRunPlan(
     selectedConcurrency = [values.concurrency === '1' ? 1 : 5];
   else throw new Error(`--concurrency must be "1" or "5", got "${values.concurrency}"`);
 
+  const scenarios = parseScenarioSelection(values.scenario);
+  const pagesPerSession = parsePagesPerSession(values['pages-per-session']);
   const sampleSize = Number(values.n ?? '10');
   if (!Number.isSafeInteger(sampleSize) || sampleSize <= 0) {
     throw new Error(`--n must be a positive integer, got "${values.n}"`);
@@ -113,33 +126,69 @@ export function buildInfrastructureRunPlan(
         skip(provider, 1, `SKIP: ${provider.name} @ stealth=${stealth} — no targets matched in the ${setName} set`);
         continue;
       }
-      for (const target of targets) {
-        for (const concurrency of selectedConcurrency) {
-          if (concurrency > sampleSize) {
-            skip(
+      const scenarioTargets: Array<{ scenario: Track1Scenario; groups: Target[][] }> = [];
+      if (scenarios.includes('single-page')) {
+        scenarioTargets.push({ scenario: 'single-page', groups: targets.map((target) => [target]) });
+      }
+      if (scenarios.includes('multi-page')) {
+        if (setName !== 'baseline' || stealth !== 'none') {
+          skip(
+            provider,
+            0,
+            `SKIP: ${provider.name} @ stealth=${stealth} targets=${setName}: multi-page sessions run only on the baseline set with stealth none.`,
+          );
+        } else if (targets.length < 3) {
+          skip(
+            provider,
+            0,
+            `SKIP: ${provider.name} @ multi-page: need at least 3 baseline targets, got ${targets.length}.`,
+          );
+        } else {
+          scenarioTargets.push({
+            scenario: 'multi-page',
+            groups: chunkTargetsForSessions(targets, pagesPerSession),
+          });
+        }
+      }
+
+      for (const { scenario, groups } of scenarioTargets) {
+        for (const group of groups) {
+          const target = group[0];
+          for (const concurrency of selectedConcurrency) {
+            if (concurrency > sampleSize) {
+              skip(
+                provider,
+                1,
+                `SKIP: ${provider.name} @ concurrency=${concurrency} — --n=${sampleSize} cannot exercise ${concurrency} concurrent sessions.`,
+              );
+              continue;
+            }
+            if (provider.maxConcurrent !== undefined && concurrency > provider.maxConcurrent) {
+              skip(
+                provider,
+                1,
+                `SKIP: ${provider.name} @ concurrency=${concurrency} — above this provider's plan ceiling of ` +
+                  `${provider.maxConcurrent} concurrent sessions; the excess would fail and inflate failureRate.`,
+              );
+              continue;
+            }
+            cells.push({
               provider,
-              1,
-              `SKIP: ${provider.name} @ concurrency=${concurrency} — --n=${sampleSize} cannot exercise ${concurrency} concurrent sessions.`,
-            );
-            continue;
+              stealth,
+              setName,
+              target: scenario === 'multi-page' ? { ...target, id: sequenceId(group) } : target,
+              targets: group,
+              concurrency,
+              scenario,
+            });
           }
-          if (provider.maxConcurrent !== undefined && concurrency > provider.maxConcurrent) {
-            skip(
-              provider,
-              1,
-              `SKIP: ${provider.name} @ concurrency=${concurrency} — above this provider's plan ceiling of ` +
-                `${provider.maxConcurrent} concurrent sessions; the excess would fail and inflate failureRate.`,
-            );
-            continue;
-          }
-          cells.push({ provider, stealth, setName, target, concurrency });
         }
       }
     }
   }
 
   if (cells.length === 0) throw new Error('No runnable Track 1 cells selected');
-  return { selectedProviders, sampleSize, explicitTargetSet, cells, skips };
+  return { selectedProviders, sampleSize, explicitTargetSet, cells, skips, scenarios, pagesPerSession };
 }
 
 function rejectUnknown(option: string, requested: string[], known: string[]): void {

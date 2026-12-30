@@ -5,11 +5,19 @@ source for ordinary implementation changes that do not affect how results are pr
 
 ## Unreleased
 
+- Track 1: added an opt-in custom launch arguments capability check (`npm run benchmark:custom-launch`). It
+  tests `--window-size=1366,768` and `--force-device-scale-factor=2` on providers whose adapters expose a raw
+  Chromium launch-args parameter, verifies the flags in-page, and classifies each provider as
+  `verified_supported`, `accepted_not_applied`, `restricted`, or `unsupported`. Default Speed runs, published
+  snapshots, and website rankings are unchanged.
+- Track 1: added an optional multi-page session scenario. `--scenario multi-page` opens one baseline session and visits 3 to 5 pages in order at the existing concurrency levels 1 and 5. The default remains the historical single-page matrix. Multi-page rows record per-page and session-level timings, including amortized round trip, and the website continues to rank only single-page rows so published snapshots stay comparable.
 - Corpus validation: a fetched page is decoded with the charset it declares (the `Content-Type` header, then a
   `<meta>` tag) and no longer always as UTF-8, and a title or heading that contains U+FFFD is not taken as a content
   assertion. Pages in other encodings, such as Shift_JIS, had produced assertions made of replacement characters,
   which no rendered page can match, so every provider is blocked on them: `crawlora-f8cc23b40898f230` (in the
   2026-11 snapshot) and `crawlora-f44e9ba1f0ebe8d2`. Both entries keep that assertion until they are validated again.
+- Documentation and site copy: Track 2 scope, protected-target counts, Node version, and the published run date
+  now match the harness, October snapshot, run metadata, and current Node requirement.
 - Track 1 baseline targets: `loc-gov-home` is removed, and four heavy pages are replaced with lighter ones:
   `nasa-history` with `nasa-about`, `gnu-bash-manual` with `gnu-bash-home`, `wikipedia-renewable-energy` with
   `wikipedia-solar-panel`, and `wikipedia-machine-learning` with `wikipedia-gradient-descent`. Baseline latency and

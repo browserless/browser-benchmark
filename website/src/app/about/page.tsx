@@ -1,5 +1,5 @@
 import { MethodologySection } from '@/components/Sections';
-import { fmtDate, formatRunnerRegion } from '@/lib/format';
+import { fmtDate, formatRunnerRegion, publishedRunTimestamp } from '@/lib/format';
 import { pageSocial } from '@/lib/metadata';
 import { buildBenchmarkVersions, defaultView } from '@/lib/versions';
 
@@ -40,7 +40,8 @@ export default function AboutPage() {
           them.
         </p>
         <p className="mt-3 text-sm text-ink-3">
-          Latest published infrastructure run: <span className="num text-ink-2">{fmtDate(summary.meta.timestamp)}</span>
+          Latest published infrastructure run:{' '}
+          <span className="num text-ink-2">{fmtDate(publishedRunTimestamp(summary.meta))}</span>
           {' · '}
           {formatRunnerRegion(summary.meta.region)}
         </p>

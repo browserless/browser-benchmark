@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { PageHeading } from '@/components/PageHeading';
 import { PageMenu, type PageMenuItem } from '@/components/PageMenu';
+import { CopyPageMarkdownButton } from '@/components/Sections';
 import {
   formatValue,
   latestRunDate,
@@ -12,6 +14,7 @@ import {
   type OtherBenchmark,
 } from '@/lib/other-benchmarks';
 import { pageSocial } from '@/lib/metadata';
+import { buildOtherBenchmarksMarkdown, OTHER_BENCHMARKS_MARKDOWN_PATH } from '@/lib/other-benchmarks-markdown';
 import { SITE_URL } from '@/lib/site';
 
 const PATH = '/other-benchmarks/';
@@ -30,6 +33,7 @@ export const metadata: Metadata = {
 export default function OtherBenchmarksPage() {
   const benchmarks = loadOtherBenchmarks();
   const menu: PageMenuItem[] = benchmarks.map((b) => ({ id: b.slug, label: shortName(b) }));
+  const markdown = buildOtherBenchmarksMarkdown(benchmarks);
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
@@ -48,18 +52,23 @@ export default function OtherBenchmarksPage() {
           </span>
           <span aria-current="page">Other benchmarks</span>
         </nav>
-        <h1 className="mt-4 font-display text-3xl text-ink sm:text-4xl">Other browser benchmarks</h1>
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-2">
-          Browser benchmarks that other groups publish, with their results and caveats.
-        </p>
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="font-display text-3xl text-ink sm:text-4xl">Other browser benchmarks</h1>
+            <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-2">
+              Browser benchmarks that other groups publish, with their results and caveats.
+            </p>
+          </div>
+          <CopyPageMarkdownButton markdown={markdown} markdownHref={OTHER_BENCHMARKS_MARKDOWN_PATH} />
+        </div>
 
         {benchmarks.length > 0 && (
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {benchmarks.map((b) => (
               <a
                 key={b.slug}
                 href={`#${b.slug}`}
-                className="rounded-lg border border-line bg-surface px-4 py-3 hover:border-line-strong"
+                className="flex h-full flex-col rounded-lg border border-line bg-surface px-4 py-3 hover:border-line-strong"
               >
                 <span className="block font-medium text-ink">{shortName(b)}</span>
                 <span className="mt-1 block text-sm text-ink-2">{b.summary}</span>
@@ -91,6 +100,7 @@ function BenchmarkSection({ bench }: { bench: OtherBenchmark }) {
       <header className="border-b border-line px-5 py-5 sm:px-6">
         <PageHeading id={bench.slug} label={`${bench.name} results`} className="font-display text-2xl text-ink" />
         <p className="mt-2 text-sm text-ink-2">{bench.summary}</p>
+        {bench.caveats.length > 0 && <CaveatCallout slug={bench.slug} items={bench.caveats} />}
       </header>
 
       <div className="space-y-8 px-5 py-6 sm:px-6">
@@ -127,12 +137,6 @@ function BenchmarkSection({ bench }: { bench: OtherBenchmark }) {
             </table>
           </div>
         </Block>
-
-        {bench.caveats.length > 0 && (
-          <Block id={`${bench.slug}-caveats`} title="Caveats">
-            <List items={bench.caveats} />
-          </Block>
-        )}
 
         <Block id={`${bench.slug}-sources`} title="Sources">
           <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
@@ -191,22 +195,34 @@ function ProviderCell({ label }: { label: string }) {
   );
 }
 
+function CaveatCallout({ slug, items }: { slug: string; items: string[] }) {
+  const headingId = `${slug}-caveats-heading`;
+  return (
+    <aside
+      id={`${slug}-caveats`}
+      role="note"
+      aria-labelledby={headingId}
+      className="mt-4 scroll-mt-16 rounded-lg border border-danger-border bg-danger-bg px-4 py-3 text-danger-fg"
+    >
+      <p id={headingId} className="flex items-center gap-2 text-sm font-medium">
+        <TriangleAlert aria-hidden className="h-4 w-4 shrink-0" />
+        Caveats
+      </p>
+      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
 function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <div className="scroll-mt-16">
       <PageHeading as="h3" id={id} label={title} className="mb-2 text-sm font-medium text-ink" />
       {children}
     </div>
-  );
-}
-
-function List({ items }: { items: string[] }) {
-  return (
-    <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-2">
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
   );
 }
 

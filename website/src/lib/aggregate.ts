@@ -225,6 +225,15 @@ const ITERATION_FIELD: Record<LatencyField, keyof SlimIteration> = {
  * fallback is the recorded observation, never an imputed value). Rows where
  * every iteration failed contribute nothing; their timings are meaningless.
  */
+/** Historical rows omit scenario; only explicit multi-page rows are excluded from current rankings. */
+export function isSinglePageRow(row: ResultRow): boolean {
+  return row.scenario !== 'multi-page';
+}
+
+export function singlePageRows(rows: ResultRow[]): ResultRow[] {
+  return rows.filter(isSinglePageRow);
+}
+
 export function rowLatencyMs(row: ResultRow, field: LatencyField): number | null {
   if (row.allFailed) return null;
   const stats = row[field];
@@ -441,13 +450,15 @@ export function historyEntry(run: RunFile): HistoryEntry {
 
 /** Borrow protected measurements from one run in the same monthly version, retaining row origins. */
 export function buildRegionalSummary(run: RunFile, monthRuns: RunFile[], pricing: PricingInfo | null = null): Summary {
-  const donor = run.rows.some((row) => row.targetSet === 'protected' && row.stealthTier === 'full')
+  const localRows = singlePageRows(run.rows);
+  const donor = localRows.some((row) => row.targetSet === 'protected' && row.stealthTier === 'full')
     ? undefined
     : monthRuns.find(
         (entry) =>
           (run.meta.targetSnapshot || entry.meta.targetSnapshot
             ? run.meta.targetSnapshot?.snapshotHash === entry.meta.targetSnapshot?.snapshotHash
-            : true) && entry.rows.some((row) => row.targetSet === 'protected' && row.stealthTier === 'full'),
+            : true) &&
+          singlePageRows(entry.rows).some((row) => row.targetSet === 'protected' && row.stealthTier === 'full'),
       );
   const input = {
     ...run,
@@ -476,8 +487,10 @@ export function buildRegionalSummary(run: RunFile, monthRuns: RunFile[], pricing
           }
         : run.meta,
     rows: [
-      ...run.rows.filter((row) => row.targetSet !== 'protected'),
-      ...(donor ?? run).rows.filter((row) => row.targetSet === 'protected' && row.stealthTier === 'full'),
+      ...localRows.filter((row) => row.targetSet !== 'protected'),
+      ...singlePageRows((donor ?? run).rows).filter(
+        (row) => row.targetSet === 'protected' && row.stealthTier === 'full',
+      ),
     ],
   };
   return { ...buildSummary([input], pricing), ...(donor ? { protectedMeasuredFrom: donor.meta.region } : {}) };
@@ -577,8 +590,9 @@ function peerProxyBytes(rows: ResultRow[]): (target: string, provider: string) =
  */
 export function repriceRun(run: RunFile, pricing: PricingInfo): RunFile {
   const entries = pricing.entries ?? {};
-  const peers = peerProxyBytes(run.rows);
-  const rows = run.rows.map((row): RepricedRow => {
+  const rankingRows = singlePageRows(run.rows);
+  const peers = peerProxyBytes(rankingRows);
+  const rows = rankingRows.map((row): RepricedRow => {
     // Priced as the run was actually configured (e.g. Kernel's browser type before and after a switch).
     const entry = entries[row.provider] && entryAsOf(entries[row.provider], run.meta.timestamp);
     const measured = row.proxyBytesTransferred ?? null;
@@ -617,7 +631,7 @@ export function buildSummary(inputRuns: RunFile[], inputPricing: PricingInfo | n
   const { entries, ...pricing } = inputPricing ?? {};
   const runs = entries && inputPricing ? inputRuns.map((run) => repriceRun(run, inputPricing)) : inputRuns;
   const latest = runs[0];
-  const rows = latest.rows;
+  const rows = singlePageRows(latest.rows);
 
   const providers = [...new Set(rows.map((r) => r.provider))].sort();
   const antibotNames = [...new Set(rows.filter((r) => r.antibot != null).map((r) => r.antibot as string))].sort();

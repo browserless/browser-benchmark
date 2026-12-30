@@ -31,6 +31,9 @@ h3[id] {
   --accent: #0d9488;
   --accent-alt: #7c3aed;
   --danger: #f87171; /* degradation / bad-direction values */
+  --danger-bg: #3f1515;
+  --danger-border: #f87171;
+  --danger-fg: #fecaca;
 
   color-scheme: dark;
 }
@@ -51,6 +54,9 @@ h3[id] {
   --accent: #0b7d73; /* a touch darker than #0d9488 so it clears AA as text on white */
   --accent-alt: #6d28d9;
   --danger: #c2410c; /* darker so it clears AA as text on white */
+  --danger-bg: #fef2f2;
+  --danger-border: #dc2626;
+  --danger-fg: #7f1d1d;
 
   color-scheme: light;
 }
@@ -67,6 +73,9 @@ h3[id] {
   --color-ink-4: var(--text-disabled);
   --color-accent: var(--accent);
   --color-accent-alt: var(--accent-alt);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger-fg: var(--danger-fg);
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), Georgia, serif;
 }

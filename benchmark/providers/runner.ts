@@ -5,6 +5,7 @@ import type { Target } from './targets.js';
 import type { Stats, Track1Row } from '../../shared/results-schema.js';
 import { hasDocumentContent, RENDERED_DOCUMENT_SCRIPT } from './content.js';
 import { retryOnRateLimit } from './_shared.js';
+import type { MultiPageSessionResult, PageVisitResult } from './multi-page.js';
 
 export interface IterationResult {
   sessionReadyMs: number;
@@ -290,6 +291,172 @@ export async function runSingleIteration(
     failed,
     blocked,
     errorMessage,
+    browserVersion,
+    navigationModel: 'client',
+    proxyBytesTransferred,
+  };
+}
+
+function caughtErrorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (err && typeof err === 'object' && 'message' in err) return String((err as { message: unknown }).message);
+  return String(err);
+}
+
+async function visitOpenPage(
+  page: Awaited<ReturnType<Browser['newPage']>>,
+  target: Target,
+  stealth: StealthTier,
+): Promise<PageVisitResult> {
+  const pageStart = Date.now();
+  let navigationMs = Number.NaN;
+  try {
+    const deadlines = STEALTH_DEADLINES[stealth];
+    const navigationStart = Date.now();
+    const response = await page.goto(target.url, {
+      waitUntil: 'domcontentloaded',
+      timeout: deadlines.navigationMs,
+    });
+    navigationMs = Date.now() - navigationStart;
+    const status = response?.status();
+    if (status !== undefined && isInfrastructureHttpStatus(status)) {
+      return {
+        target: target.id,
+        url: target.url,
+        navigationMs,
+        pageMs: Date.now() - pageStart,
+        failed: true,
+        blocked: false,
+        errorMessage: `target navigation returned ${await navigationDiagnostic(page, status)}`,
+      };
+    }
+    if (!(await waitForContent(page, target.containsText, { timeoutMs: deadlines.contentMs }))) {
+      return {
+        target: target.id,
+        url: target.url,
+        navigationMs,
+        pageMs: Date.now() - pageStart,
+        failed: false,
+        blocked: true,
+        errorMessage:
+          `expected content absent after ${deadlines.contentMs}ms: "${target.containsText}"` +
+          ` (${await navigationDiagnostic(page, status)})`,
+      };
+    }
+    return {
+      target: target.id,
+      url: target.url,
+      navigationMs,
+      pageMs: Date.now() - pageStart,
+      failed: false,
+      blocked: false,
+    };
+  } catch (err) {
+    return {
+      target: target.id,
+      url: target.url,
+      navigationMs,
+      pageMs: Date.now() - pageStart,
+      failed: true,
+      blocked: false,
+      errorMessage: caughtErrorMessage(err),
+    };
+  }
+}
+
+/** Open one session, visit each target in order on the same tab, then tear the session down. */
+export async function runMultiPageSession(
+  provider: Provider,
+  opts: { stealth: StealthTier; targets: Target[] },
+): Promise<MultiPageSessionResult> {
+  if (opts.targets.length === 0) throw new Error('runMultiPageSession requires at least one target');
+
+  const fullRoundTripStart = Date.now();
+  let sessionReadyMs = Number.NaN;
+  let browserVersion: string | undefined;
+  let proxyBytesTransferred: number | undefined;
+  let session: Awaited<ReturnType<Provider['setup']>> | undefined;
+  let browser: Browser | undefined;
+  let pages: PageVisitResult[] = [];
+  let failed = false;
+  let errorMessage: string | undefined;
+
+  try {
+    const sessionReadyStart = Date.now();
+    session = await retryOnRateLimit(() => provider.setup({ stealth: opts.stealth, target: opts.targets[0] }));
+    browser = await retryOnRateLimit(() =>
+      puppeteer.connect({
+        browserWSEndpoint: session!.browserWSEndpoint,
+        protocolTimeout: PROTOCOL_TIMEOUT_MS,
+        defaultViewport: null,
+      }),
+    );
+    browserVersion = await browser.version();
+    const [existingPage] = await browser.pages();
+    const page = existingPage ?? (await browser.newPage());
+    sessionReadyMs = Date.now() - sessionReadyStart - (session.setupOverheadMs ?? 0);
+
+    try {
+      const cdpSession = await page.createCDPSession();
+      await cdpSession.send('Network.enable');
+      proxyBytesTransferred = 0;
+      cdpSession.on('Network.loadingFinished', (event) => {
+        proxyBytesTransferred = (proxyBytesTransferred ?? 0) + event.encodedDataLength;
+      });
+    } catch (err) {
+      console.error(
+        `${provider.name}: failed to attach CDP network listener:`,
+        err instanceof Error ? err.message : err,
+      );
+    }
+
+    for (const target of opts.targets) {
+      pages.push(await visitOpenPage(page, target, opts.stealth));
+    }
+  } catch (err) {
+    failed = true;
+    errorMessage = caughtErrorMessage(err);
+    pages = opts.targets.map((target) => ({
+      target: target.id,
+      url: target.url,
+      navigationMs: Number.NaN,
+      pageMs: Number.NaN,
+      failed: true,
+      blocked: false,
+      errorMessage,
+    }));
+  } finally {
+    if (browser) {
+      try {
+        await withTimeout(browser.close(), CLEANUP_TIMEOUT_MS, `browser.close() exceeded ${CLEANUP_TIMEOUT_MS}ms`);
+      } catch (err) {
+        console.error(`${provider.name}: failed to close CDP connection:`, err instanceof Error ? err.message : err);
+      }
+    }
+    if (provider.teardown && session) {
+      const { teardown } = provider;
+      const toTearDown = session;
+      try {
+        await retryOnRateLimit(() =>
+          withTimeout(teardown(toTearDown), CLEANUP_TIMEOUT_MS, `teardown exceeded ${CLEANUP_TIMEOUT_MS}ms`),
+        );
+      } catch (err) {
+        console.error(`${provider.name}: failed to tear down session:`, err instanceof Error ? err.message : err);
+      }
+    }
+  }
+
+  const reached = pages.filter((page) => !page.failed && !page.blocked).length;
+  const blocked = !failed && reached === 0 && pages.some((page) => page.blocked);
+  const fullRoundTripMs = Date.now() - fullRoundTripStart - (session?.setupOverheadMs ?? 0);
+  return {
+    sessionReadyMs,
+    fullRoundTripMs,
+    amortizedRoundTripMs: reached > 0 ? fullRoundTripMs / reached : fullRoundTripMs,
+    pages,
+    failed,
+    blocked,
+    errorMessage: errorMessage ?? pages.find((page) => page.failed || page.blocked)?.errorMessage,
     browserVersion,
     navigationModel: 'client',
     proxyBytesTransferred,
