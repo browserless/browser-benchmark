@@ -72,16 +72,16 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
   const single = providers.length === 1;
   const isVs = providers.length <= 2;
   const compact = providers.length > 2;
-  const featureColWidth = single ? '38%' : isVs ? '40%' : '220px';
+  const featureColWidth = single ? '38%' : isVs ? '40%' : 'var(--feature-col)';
   const providerShare = single ? 62 : isVs ? 60 : 0;
-  const minWidth = compact ? `${220 + providers.length * 100}px` : undefined;
-  const cellPad = compact ? 'px-2 py-2' : 'p-3';
+  const cellPad = compact ? 'px-1.5 py-1.5 sm:px-2 sm:py-2' : 'p-3';
+  const featureDescriptionClass = 'mt-0.5 text-xs leading-relaxed break-words text-ink-3 max-sm:sr-only';
 
   return (
     <FeatureTableScroll>
       <table
-        className={`${compact ? '' : 'w-full '}table-fixed text-sm`}
-        style={{ minWidth, width: compact ? '100%' : '100%' }}
+        className={`${compact ? 'feature-matrix-compact ' : ''}w-full table-fixed text-sm`}
+        style={compact ? ({ ['--provider-count']: String(providers.length) } as React.CSSProperties) : undefined}
       >
         <caption className="sr-only">
           {providers.length === 1
@@ -93,7 +93,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
         <colgroup>
           <col style={{ width: featureColWidth }} />
           {providers.map((p) => (
-            <col key={p} style={{ width: compact ? '100px' : `${providerShare / providers.length}%` }} />
+            <col key={p} style={{ width: compact ? 'var(--provider-col)' : `${providerShare / providers.length}%` }} />
           ))}
         </colgroup>
         <thead className="bg-sunken text-left text-xs text-ink-3">
@@ -127,14 +127,18 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                   label={feature.label}
                   description={feature.description}
                   featureClassName={`${STICKY_FEATURE} ${cellPad} text-left font-normal`}
+                  descriptionClassName={featureDescriptionClass}
                   subRows={feature.children!.map((sub) => (
                     <FeatureRow
                       key={sub.id}
                       id={`feature-${sub.id}`}
                       className="border-t border-line/50 bg-surface align-top"
                     >
-                      <th scope="row" className={`${STICKY_FEATURE} py-2 pr-2 pl-4 text-left font-normal sm:pl-6`}>
-                        <span className="text-xs text-ink-2">{sub.label}</span>
+                      <th
+                        scope="row"
+                        className={`${STICKY_FEATURE} py-1.5 pr-1.5 pl-3 text-left font-normal sm:py-2 sm:pr-2 sm:pl-6`}
+                      >
+                        <span className="text-xs break-words text-ink-2">{sub.label}</span>
                       </th>
                       {providers.map((provider) => (
                         <td key={provider} className={cellPad}>
@@ -156,8 +160,8 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                   className="border-t border-line bg-surface align-top"
                 >
                   <th scope="row" className={`${STICKY_FEATURE} ${cellPad} text-left font-normal`}>
-                    <span className="font-medium text-ink">{feature.label}</span>
-                    <p className="mt-0.5 text-xs leading-relaxed break-words text-ink-3">{feature.description}</p>
+                    <span className="font-medium break-words text-ink">{feature.label}</span>
+                    <p className={featureDescriptionClass}>{feature.description}</p>
                   </th>
                   {providers.map((provider) => (
                     <td key={provider} className={cellPad}>

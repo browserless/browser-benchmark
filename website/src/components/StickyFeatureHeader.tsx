@@ -80,15 +80,21 @@ export function StickyFeatureTableWrapper({ providers, children }: { providers: 
   }, [measure]);
 
   const compact = providers.length > 2;
-  const featureColWidth = compact ? '220px' : providers.length > 4 ? '15%' : '20%';
+  const featureColWidth = compact ? 'var(--feature-col)' : providers.length > 4 ? '15%' : '20%';
   const providerShare = providers.length > 4 ? 85 : 80;
-  const colWidth = compact ? '100px' : `${providerShare / Math.max(providers.length, 1)}%`;
+  const colWidth = compact ? 'var(--provider-col)' : `${providerShare / Math.max(providers.length, 1)}%`;
 
   return (
     <>
       <div ref={sentinelRef} className="h-0 w-0" aria-hidden="true" />
 
-      <div ref={wrapperRef}>{children}</div>
+      <div
+        ref={wrapperRef}
+        className={compact ? 'feature-matrix-compact' : undefined}
+        style={compact ? ({ ['--provider-count']: String(providers.length) } as React.CSSProperties) : undefined}
+      >
+        {children}
+      </div>
 
       <div
         role="presentation"
@@ -163,7 +169,7 @@ function StickyHeaderContent({
         {providers.map((provider, i) => (
           <div
             key={provider}
-            className="shrink-0 overflow-hidden p-2 font-normal"
+            className={`shrink-0 overflow-hidden font-normal ${compact ? 'p-1.5 sm:p-2' : 'p-2'}`}
             style={{ width: hasWidths ? colWidths[i + 1] : colWidth }}
           >
             <ProviderColumnHeader provider={provider} compact={compact} tabIndex={-1} />
@@ -171,7 +177,9 @@ function StickyHeaderContent({
         ))}
       </div>
       <div
-        className="absolute inset-y-0 left-0 z-10 flex items-center border-r border-line bg-sunken p-2 font-normal"
+        className={`absolute inset-y-0 left-0 z-10 flex items-center border-r border-line bg-sunken font-normal ${
+          compact ? 'p-1.5 sm:p-2' : 'p-2'
+        }`}
         style={{ width: featureWidth ?? featureColWidth }}
       >
         Feature

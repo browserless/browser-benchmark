@@ -149,3 +149,23 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/*
+ * Compare-index feature matrix. Below sm the sticky feature column stays narrow so two or more
+ * provider columns fit beside it; from sm up the column sizes match the desktop layout.
+ */
+.feature-matrix-compact {
+  --feature-col: 132px;
+  --provider-col: 88px;
+}
+
+table.feature-matrix-compact {
+  min-width: calc(var(--feature-col) + var(--provider-count) * var(--provider-col));
+}
+
+@media (min-width: 640px) {
+  .feature-matrix-compact {
+    --feature-col: 220px;
+    --provider-col: 100px;
+  }
+}
