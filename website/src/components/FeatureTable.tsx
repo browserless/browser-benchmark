@@ -14,6 +14,7 @@ const STATUS_BADGE: Record<FeatureCell['status'], string> = {
 };
 
 const STICKY_FEATURE = 'sticky left-0 z-10 border-r border-line bg-surface';
+const STICKY_GROUP = 'sticky left-0 z-10 bg-sunken';
 
 function FeatureSource({ cell }: { cell: FeatureCell }) {
   if (!cell.source) return null;
@@ -120,7 +121,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
             <tr className={`${areaIndex === 0 ? '' : 'border-t border-line '}bg-sunken`}>
               <th
                 scope="rowgroup"
-                className={`${STICKY_FEATURE} bg-sunken ${cellPad} text-left text-xs font-medium tracking-widest text-ink-3 uppercase`}
+                className={`${STICKY_GROUP} ${cellPad} text-left text-xs font-medium tracking-widest text-ink-3 uppercase`}
               >
                 {area.label}
               </th>
