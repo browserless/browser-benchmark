@@ -20,7 +20,7 @@ export function ExpandableDetail({ children }: { children: ReactNode }) {
   const toggle = ctx ? ctx.toggle : () => setLocalOpen((value) => !value);
 
   return (
-    <details className="mt-0.5" open={open}>
+    <details className="mt-0.5 w-full min-w-0 max-w-full" open={open}>
       <summary
         onClick={(event: SyntheticEvent) => {
           event.preventDefault();
@@ -35,7 +35,9 @@ export function ExpandableDetail({ children }: { children: ReactNode }) {
         />
         <span>{open ? 'Hide' : 'Details'}</span>
       </summary>
-      <div className="mt-1 space-y-0.5">{children}</div>
+      <div className="mt-1 min-w-0 max-w-full space-y-0.5 break-words [overflow-wrap:anywhere] [word-break:break-word]">
+        {children}
+      </div>
     </details>
   );
 }

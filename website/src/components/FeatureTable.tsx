@@ -22,7 +22,7 @@ function FeatureSource({ cell }: { cell: FeatureCell }) {
       href={cell.source}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-block text-xs text-[var(--accent)] hover:underline"
+      className="inline-block max-w-full text-xs break-words [overflow-wrap:anywhere] text-[var(--accent)] hover:underline"
     >
       Source{cell.checked ? `, checked ${cell.checked}` : ''} ↗
     </a>
@@ -47,7 +47,9 @@ function FeatureValue({ cell, inline = false }: { cell: FeatureCell; inline?: bo
         <div className="shrink-0 sm:w-16">{badge}</div>
         {hasExtra ? (
           <div className="min-w-0 space-y-0.5 sm:pt-0.5">
-            {cell.detail ? <p className="text-xs leading-relaxed text-ink-2">{cell.detail}</p> : null}
+            {cell.detail ? (
+              <p className="text-xs leading-relaxed break-words [overflow-wrap:anywhere] text-ink-2">{cell.detail}</p>
+            ) : null}
             <FeatureSource cell={cell} />
           </div>
         ) : null}
@@ -56,11 +58,13 @@ function FeatureValue({ cell, inline = false }: { cell: FeatureCell; inline?: bo
   }
 
   return (
-    <div className="flex flex-col items-start gap-0.5">
+    <div className="flex w-full min-w-0 flex-col items-start gap-0.5">
       {badge}
       {hasExtra ? (
         <ExpandableDetail>
-          {cell.detail ? <p className="text-xs leading-relaxed text-ink-3">{cell.detail}</p> : null}
+          {cell.detail ? (
+            <p className="text-xs leading-relaxed break-words [overflow-wrap:anywhere] text-ink-3">{cell.detail}</p>
+          ) : null}
           <FeatureSource cell={cell} />
         </ExpandableDetail>
       ) : null}
@@ -113,22 +117,15 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
         </thead>
         {data.areas.map((area) => (
           <tbody key={area.id}>
-            <tr className="border-t border-line bg-sunken">
-              <th
-                scope="rowgroup"
-                className={`${STICKY_FEATURE} bg-sunken ${cellPad} text-left text-xs font-medium tracking-widest text-ink-3 uppercase`}
-              >
-                {area.label}
-              </th>
-              <td colSpan={providers.length} className="bg-sunken" />
-            </tr>
-            {area.features.map((feature) => {
+            {area.features.map((feature, featureIndex) => {
               const hasSubs = !!feature.children?.length;
+              const areaLabel = featureIndex === 0 ? area.label : undefined;
               return hasSubs ? (
                 <ExpandableFeature
                   key={feature.id}
                   label={feature.label}
                   description={feature.description}
+                  areaLabel={areaLabel}
                   featureClassName={`${STICKY_FEATURE} ${cellPad} text-left font-normal`}
                   descriptionClassName={featureDescriptionClass}
                   subRows={feature.children!.map((sub) => (
@@ -144,7 +141,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                         <span className="text-xs break-words text-ink-2">{sub.label}</span>
                       </th>
                       {providers.map((provider, index) => (
-                        <td key={provider} className={providerPad(index)}>
+                        <td key={provider} className={`${providerPad(index)} min-w-0`}>
                           <FeatureValue cell={featureCell(data, provider, sub.id)} inline={single} />
                         </td>
                       ))}
@@ -153,7 +150,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                 >
                   {/* A feature with sub-features carries no status of its own: the sub-rows are the answer. */}
                   {providers.map((provider, index) => (
-                    <td key={provider} className={providerPad(index)} />
+                    <td key={provider} className={`${providerPad(index)} min-w-0`} />
                   ))}
                 </ExpandableFeature>
               ) : (
@@ -163,11 +160,16 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                   className="border-t border-line bg-surface align-top"
                 >
                   <th scope="row" className={`${STICKY_FEATURE} ${cellPad} text-left font-normal`}>
+                    {areaLabel ? (
+                      <span className="mb-1 block text-xs font-medium tracking-widest break-words text-ink-3 uppercase">
+                        {areaLabel}
+                      </span>
+                    ) : null}
                     <span className="font-medium break-words text-ink">{feature.label}</span>
                     <p className={featureDescriptionClass}>{feature.description}</p>
                   </th>
                   {providers.map((provider, index) => (
-                    <td key={provider} className={providerPad(index)}>
+                    <td key={provider} className={`${providerPad(index)} min-w-0`}>
                       <FeatureValue cell={featureCell(data, provider, feature.id)} inline={single} />
                     </td>
                   ))}
