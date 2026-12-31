@@ -1,28 +1,14 @@
 # Cloud Browser Benchmark
 
-Open, reproducible comparison of cloud browser infrastructure and browser-agent products. Maintained by [Browserless](https://www.browserless.io/?utm_source=github&utm_medium=referral&utm_campaign=browser-benchmark&utm_content=intro). Target selection, scoring, pricing assumptions, raw results, and known limitations are auditable in this repository.
+Open, reproducible comparison of cloud browser infrastructure and browser-agent products, maintained by [Browserless](https://www.browserless.io/?utm_source=github&utm_medium=referral&utm_campaign=browser-benchmark&utm_content=intro). Target selection, scoring, pricing, raw results, and limitations are auditable here.
 
 [View the results](https://cloudbrowserbenchmark.com/?utm_source=github&utm_medium=referral&utm_campaign=browser-benchmark&utm_content=cta-results) · [Methodology](benchmark/METHODOLOGY.md) · [Report a correction](https://github.com/browserless/browser-benchmark/issues/new?template=correction.yml)
 
-**Conflict of interest:** Browserless maintains this project and is measured in Track 1 and Track 2.
-
-- Controls: versioned inputs, provider-neutral scoring, committed raw results, reproducible commands, and a public correction process
-- Inclusion is not an endorsement
-- No provider receives a scoring exception
+Browserless maintains this project and is measured in Track 1 and Track 2. Versioned inputs, provider-neutral scoring, committed raw results, reproducible commands, and a public correction process address that conflict of interest; inclusion is not an endorsement, and no provider receives a scoring exception.
 
 ## Latest published results
 
-Headline figures come from [`official_results/track1-2026-10-us-west.jsonl`](official_results/track1-2026-10-us-west.jsonl), the default view on [cloudbrowserbenchmark.com](https://cloudbrowserbenchmark.com/).
-
-- Run date: October 20, 2026 (`2026-10-20T21:42:08.284Z`)
-- Runner region: US West (`us-west`)
-- Headline metrics: concurrency 1 (isolated)
-- Coverage: 34 baseline targets and 35 protected targets
-- Protected set: 7 antibot vendors, 5 targets each (Akamai, AWS WAF, Cloudflare, DataDome, Kasada, PerimeterX/HUMAN, and Ticketmaster)
-- Those 35 protected targets are the October monthly snapshot, sampled from the corpus at 5 targets per category
-- [`benchmark/tasks/protected-targets.json`](benchmark/tasks/protected-targets.json) currently lists 39 pages and is used when a run omits `--snapshot`
-- Regional measurements are published separately and are not averaged
-- October run metadata records Node `v24.20.0`. Current development, CI, and local reproduction use Node.js 26
+October 20, 2026, US West, concurrency 1: 34 baseline and 35 protected targets across 7 antibot vendors. [`official_results/track1-2026-10-us-west.jsonl`](official_results/track1-2026-10-us-west.jsonl).
 
 | Provider                                                                     | Protected-target bypass rate | Baseline median full round trip | Projected cost per 1,000 standard sessions |
 | ---------------------------------------------------------------------------- | ---------------------------- | ------------------------------- | ------------------------------------------ |
@@ -36,25 +22,23 @@ Headline figures come from [`official_results/track1-2026-10-us-west.jsonl`](off
 | [Notte](https://cloudbrowserbenchmark.com/providers/notte/)                  | Not benchmarked              | 1,705 ms                        | $0.17                                      |
 | [Steel](https://cloudbrowserbenchmark.com/providers/steel/)                  | 75.9%                        | 3,521 ms                        | $1.33                                      |
 
-- **Protected-target bypass rate:** mean bypass rate across protected targets at concurrency 1
-- **Baseline median full round trip:** median of per-target median full round-trip times on baseline targets at concurrency 1
-- **Projected cost per 1,000 standard sessions:** median across baseline targets of the duration-derived cost. Each session is priced for at least 60 seconds at the provider's published standard browser rate. Stealth add-ons are excluded. No 1,000-session run was performed
-- **Notte:** protected-target bypass is Not benchmarked because account or plan errors dominated that scope. The website excludes it from scoring rather than reporting 0%
+- **Protected-target bypass rate:** mean bypass rate across protected targets at concurrency 1.
+- **Baseline median full round trip:** median of per-target median full round-trip times on baseline targets at concurrency 1.
+- **Projected cost per 1,000 standard sessions:** median baseline duration-derived cost, each session priced for at least 60 seconds at the published standard browser rate, stealth add-ons excluded; no 1,000-session run was performed.
+- Notte is Not benchmarked on protected targets because account or plan errors dominated that scope; the website excludes it from scoring rather than reporting 0%.
 
-Interactive charts, methodology, and outside comparisons: [cloudbrowserbenchmark.com](https://cloudbrowserbenchmark.com/), [About](https://cloudbrowserbenchmark.com/about/), and [Other benchmarks](https://cloudbrowserbenchmark.com/other-benchmarks/).
+Charts, methodology, and outside comparisons: [cloudbrowserbenchmark.com](https://cloudbrowserbenchmark.com/), [About](https://cloudbrowserbenchmark.com/about/), [Other benchmarks](https://cloudbrowserbenchmark.com/other-benchmarks/).
 
 ## Benchmark tracks
 
-- **Track 1: infrastructure:** connection, navigation, full round-trip latency, concurrency, reliability, anti-bot reach, and estimated cost across hosted browser providers
-- **Track 2: agentic:** independently scored browser tasks executed by each provider's hosted agent product
+- **Track 1: infrastructure:** connection, navigation, full round-trip latency, concurrency, reliability, anti-bot reach, and estimated cost across hosted browser providers.
+- **Track 2: agentic:** independently scored browser tasks executed by each provider's hosted agent product.
 
-- Methodology: [benchmark/METHODOLOGY.md](benchmark/METHODOLOGY.md)
-- Commands and environment: [benchmark operator guide](benchmark/README.md)
-- Canonical published data: [`official_results/`](official_results/)
+See [benchmark/METHODOLOGY.md](benchmark/METHODOLOGY.md), the [benchmark operator guide](benchmark/README.md), and [`official_results/`](official_results/).
 
 ## Reproduce locally
 
-Node.js 26 is selected by [`.nvmrc`](.nvmrc) and required by `package.json#engines`. `package.json#packageManager` pins npm. The published October 2026 results recorded Node `v24.20.0` at run time.
+Use Node.js 26 via [`.nvmrc`](.nvmrc).
 
 ```bash
 nvm install "$(cat .nvmrc)"
@@ -74,13 +58,7 @@ npm test
 npm run website:build
 ```
 
-Benchmark commands call paid external services.
-
-- Review the [cost and safety guide](benchmark/BUDGET.md)
-- Add only the credentials for providers you intend to test
-- Declare the runner region
-- Start with a narrowly scoped smoke command from the operator guide
-- Never use production credentials
+Benchmark commands call paid external services. See the [cost and safety guide](benchmark/BUDGET.md). Never use production credentials.
 
 ```bash
 npm run benchmark:infrastructure -- \
@@ -88,21 +66,9 @@ npm run benchmark:infrastructure -- \
   --target wikipedia-web-browser --n 1
 ```
 
-- Default Track 1 run: one session per page. No Chromium launch flags
-- `--scenario multi-page`: 3 to 5 baseline pages inside one session at the same concurrency levels
-- `npm run benchmark:custom-launch`: separate, opt-in capability check for raw launch-arg support
-- Neither optional path changes published Speed rankings. See [`benchmark/METHODOLOGY.md`](benchmark/METHODOLOGY.md)
-
 ## Results and corrections
 
-- Published Track 1 results: one canonical JSONL file per month and runner region, selected by `official_results/manifest.json`
-- Reviewed reruns replace matching older rows in that month's file
-- Original artifacts remain in private backups. Source provenance is retained in the consolidated header
-- Older months are not overwritten
-- Regional measurements are displayed separately rather than averaged
-- Replacement policy: [`official_results/README.md`](official_results/README.md)
-
-Use the **Benchmark correction** issue form for a stale target, incorrect price, scoring problem, missing disclosure, or reproducibility failure. Include the result filename and enough evidence for another person to reproduce the claim.
+Published Track 1 results use one canonical JSONL file per month and runner region; see [`official_results/README.md`](official_results/README.md). Report a stale target, incorrect price, scoring problem, missing disclosure, or reproducibility failure with the [Benchmark correction](https://github.com/browserless/browser-benchmark/issues/new?template=correction.yml) issue form, including the result filename and enough evidence to reproduce the claim.
 
 ## Contributing and security
 
@@ -120,7 +86,7 @@ Part of the Browserless benchmarks:
 
 ## License
 
-Source code is available under the [MIT License](LICENSE). Benchmark inputs, raw measurements, third-party names, and logos may also be subject to their original sources' terms and trademark rights. The MIT license does not grant rights in third-party marks.
+Licensed under the [MIT License](LICENSE). Benchmark inputs, raw measurements, third-party names, and logos may also be subject to their original sources' terms and trademark rights; MIT does not grant rights in third-party marks.
 
 ---
 
