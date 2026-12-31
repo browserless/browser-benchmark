@@ -169,7 +169,9 @@ function StickyHeaderContent({
         {providers.map((provider, i) => (
           <div
             key={provider}
-            className={`shrink-0 overflow-hidden font-normal ${compact ? 'p-1.5 sm:p-2' : 'p-2'}`}
+            className={`shrink-0 overflow-hidden font-normal ${
+              compact ? (i === 0 ? 'py-1.5 pr-1.5 pl-3 sm:py-2 sm:pr-2 sm:pl-4' : 'p-1.5 sm:p-2') : 'p-2'
+            }`}
             style={{ width: hasWidths ? colWidths[i + 1] : colWidth }}
           >
             <ProviderColumnHeader provider={provider} compact={compact} tabIndex={-1} />

@@ -75,6 +75,9 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
   const featureColWidth = single ? '38%' : isVs ? '40%' : 'var(--feature-col)';
   const providerShare = single ? 62 : isVs ? 60 : 0;
   const cellPad = compact ? 'px-1.5 py-1.5 sm:px-2 sm:py-2' : 'p-3';
+  // The sticky divider has no trailing pad, so the first provider needs the same inset as the gap between later columns.
+  const firstProviderPad = compact ? 'py-1.5 pr-1.5 pl-3 sm:py-2 sm:pr-2 sm:pl-4' : cellPad;
+  const providerPad = (index: number) => (index === 0 ? firstProviderPad : cellPad);
   const featureDescriptionClass = 'mt-0.5 text-xs leading-relaxed break-words text-ink-3 max-sm:sr-only';
 
   return (
@@ -101,8 +104,8 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
             <th scope="col" className={`${STICKY_FEATURE} bg-sunken ${cellPad} align-middle font-normal`}>
               Feature
             </th>
-            {providers.map((provider) => (
-              <th key={provider} scope="col" className={`${cellPad} align-middle font-normal`}>
+            {providers.map((provider, index) => (
+              <th key={provider} scope="col" className={`${providerPad(index)} align-middle font-normal`}>
                 <ProviderColumnHeader provider={provider} compact={compact} />
               </th>
             ))}
@@ -140,8 +143,8 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                       >
                         <span className="text-xs break-words text-ink-2">{sub.label}</span>
                       </th>
-                      {providers.map((provider) => (
-                        <td key={provider} className={cellPad}>
+                      {providers.map((provider, index) => (
+                        <td key={provider} className={providerPad(index)}>
                           <FeatureValue cell={featureCell(data, provider, sub.id)} inline={single} />
                         </td>
                       ))}
@@ -149,8 +152,8 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                   ))}
                 >
                   {/* A feature with sub-features carries no status of its own: the sub-rows are the answer. */}
-                  {providers.map((provider) => (
-                    <td key={provider} className={cellPad} />
+                  {providers.map((provider, index) => (
+                    <td key={provider} className={providerPad(index)} />
                   ))}
                 </ExpandableFeature>
               ) : (
@@ -163,8 +166,8 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                     <span className="font-medium break-words text-ink">{feature.label}</span>
                     <p className={featureDescriptionClass}>{feature.description}</p>
                   </th>
-                  {providers.map((provider) => (
-                    <td key={provider} className={cellPad}>
+                  {providers.map((provider, index) => (
+                    <td key={provider} className={providerPad(index)}>
                       <FeatureValue cell={featureCell(data, provider, feature.id)} inline={single} />
                     </td>
                   ))}
