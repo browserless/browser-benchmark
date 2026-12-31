@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeading } from '@/components/PageHeading';
 import { providerLogoAlt, providerName } from '@/lib/format';
 import { ChevronDown, Info } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -86,9 +87,7 @@ export function ProviderTableRow({
 export function SectionHeading({ id, title, children }: { id: string; title: string; children?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 id={id} className="scroll-mt-28 font-display text-2xl text-ink">
-        {title}
-      </h2>
+      <PageHeading id={id} label={title} className="font-display text-2xl text-ink" />
       {children}
     </div>
   );

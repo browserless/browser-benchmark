@@ -9,6 +9,7 @@ import { ThemeToggle } from './ThemeToggle';
  */
 const LINKS: { label: string; href: string; external?: boolean }[] = [
   { label: 'Home', href: '/' },
+  { label: 'Compare', href: '/compare/' },
   { label: 'Other benchmarks', href: '/other-benchmarks/' },
   { label: 'About', href: '/about/' },
   { label: 'Contribute', href: 'https://github.com/browserless/browser-benchmark', external: true },

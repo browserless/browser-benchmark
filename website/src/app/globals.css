@@ -10,6 +10,11 @@
  * without change; opacity-based hierarchy flips from white-on-dark to
  * black-on-light and the meaning (lower opacity = more muted) is preserved.
  */
+h2[id],
+h3[id] {
+  scroll-margin-top: 7rem;
+}
+
 :root {
   --ground: #0a0a09;
   --surface: #1c1c20;
@@ -143,4 +148,96 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/*
+ * Feature matrix tokens. Header and body rows share one fill; group rows use one tint.
+ * Every row divider uses the same 1px line. Sticky cells stay opaque and match their row.
+ */
+.feature-matrix {
+  --matrix-bg: var(--surface);
+  --matrix-group-bg: var(--surface-sunken);
+  /* Opaque so the same line does not shift colour over surface vs sunken fills. */
+  --matrix-line: #2e2e32;
+  --matrix-line-width: 1px;
+}
+
+:root[data-theme='light'] .feature-matrix {
+  --matrix-line: #e6e6e6;
+}
+
+table.feature-matrix {
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: var(--matrix-bg);
+}
+
+table.feature-matrix thead th,
+table.feature-matrix tbody th,
+table.feature-matrix tbody td {
+  background-color: var(--matrix-bg);
+  border-top: var(--matrix-line-width) solid var(--matrix-line);
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+table.feature-matrix thead th {
+  border-top: 0;
+}
+
+table.feature-matrix tbody tr.feature-matrix-group th,
+table.feature-matrix tbody tr.feature-matrix-group td {
+  background-color: var(--matrix-group-bg);
+}
+
+table.feature-matrix .feature-matrix-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  border-right: var(--matrix-line-width) solid var(--matrix-line);
+  box-shadow: none;
+}
+
+.feature-matrix-frame {
+  border: var(--matrix-line-width) solid var(--matrix-line);
+  box-shadow: none;
+}
+
+.feature-matrix-overlay {
+  background-color: var(--matrix-bg);
+  box-shadow: none;
+}
+
+.feature-matrix-overlay .feature-matrix-scroller {
+  border-bottom: var(--matrix-line-width) solid var(--matrix-line);
+  box-shadow: none;
+}
+
+.feature-matrix-overlay .feature-matrix-sticky {
+  background-color: var(--matrix-bg);
+  border-right: var(--matrix-line-width) solid var(--matrix-line);
+  box-shadow: none;
+}
+
+/*
+ * Compare-index feature matrix. Below sm the sticky feature column stays narrow so two or more
+ * provider columns fit beside it; from sm up the column sizes match the desktop layout.
+ */
+.feature-matrix-compact {
+  --feature-col: 132px;
+  --provider-col: 88px;
+}
+
+table.feature-matrix-compact {
+  min-width: calc(var(--feature-col) + var(--provider-count) * var(--provider-col));
+}
+
+@media (min-width: 640px) {
+  .feature-matrix-compact {
+    --feature-col: 220px;
+    --provider-col: 100px;
+  }
 }

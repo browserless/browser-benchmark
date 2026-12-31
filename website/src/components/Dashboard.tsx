@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { hasFullStealthCoverage, type SlimRow, type Summary, type TargetSet } from '@/lib/aggregate';
+import { defaultIndexedPair } from '@/lib/compare';
 import { DEFAULT_REGION, rowsDataPath, summaryDataPath, type SummaryWithoutRows } from '@/lib/summary-data';
 import { antibotName, fmtDate, formatRunnerRegion, publishedRunTimestamp } from '@/lib/format';
 import { buildMarkdownSummary } from '@/lib/markdown';
@@ -128,8 +129,9 @@ export function Dashboard({
       : hasFullStealth
         ? 'protected'
         : 'baseline';
-  const h2hA = summary.providers.includes(params.pa) ? params.pa : summary.providers[0];
-  const h2hB = summary.providers.includes(params.pb) ? params.pb : summary.providers[1];
+  const fallbackPair = defaultIndexedPair(summary.providers);
+  const h2hA = summary.providers.includes(params.pa) ? params.pa : (fallbackPair?.[0] ?? summary.providers[0]);
+  const h2hB = summary.providers.includes(params.pb) ? params.pb : (fallbackPair?.[1] ?? summary.providers[1]);
   const h2hConc = params.pc === '5' ? 5 : params.pc === '1' ? 1 : matrixConc;
 
   const copyMarkdown = () =>

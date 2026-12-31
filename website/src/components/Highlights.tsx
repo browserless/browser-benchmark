@@ -4,6 +4,7 @@ import { hasFullStealthCoverage, type Summary } from '@/lib/aggregate';
 import { COST_MIN_SESSION_S } from '@/config';
 import { fmtDurationMs, fmtPct, fmtUsd } from '@/lib/format';
 import { METRICS, selectChart, type MetricAccessor } from '@/lib/select';
+import { PageHeading } from './PageHeading';
 import { ProviderLabel, ProviderListRow } from './ui';
 import { SpeedPartsBar, SpeedPartsLegend } from './SpeedPartsBar';
 
@@ -73,15 +74,21 @@ const HIGHLIGHT_CARD =
 export function Highlights({ summary }: { summary: Summary }) {
   const hasFullStealth = hasFullStealthCoverage(summary);
   return (
-    <section id="highlights" aria-label="Highlights">
-      <h2 className="mb-6 font-display text-2xl text-ink">Highlights</h2>
+    <section aria-label="Highlights">
+      {/* PageHeading gives the heading the #highlights fragment id. */}
+      <PageHeading label="Highlights" className="mb-6 font-display text-2xl text-ink" />
       <div className="grid gap-5 md:grid-cols-3">
         {SPECS.map((spec) => {
           if (spec.targetSet === 'protected' && !hasFullStealth) {
             return (
               <div key={spec.id} className="rounded-lg border border-line bg-surface p-5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="font-display text-lg text-ink">{spec.title}</h3>
+                  <PageHeading
+                    as="h3"
+                    id={`highlight-${spec.id}`}
+                    label={spec.title}
+                    className="font-display text-lg text-ink"
+                  />
                   <a href={spec.anchor} className="text-xs text-ink-3 hover:text-ink-2 hover:underline">
                     Details →
                   </a>
@@ -115,7 +122,12 @@ export function Highlights({ summary }: { summary: Summary }) {
           return (
             <div key={spec.id} className={HIGHLIGHT_CARD}>
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-display text-lg text-ink">{spec.title}</h3>
+                <PageHeading
+                  as="h3"
+                  id={`highlight-${spec.id}`}
+                  label={spec.title}
+                  className="font-display text-lg text-ink"
+                />
                 <a href={spec.anchor} className="text-xs text-ink-3 hover:text-ink-2 hover:underline">
                   Details →
                 </a>

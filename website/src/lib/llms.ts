@@ -1,5 +1,6 @@
 import { HARNESS_REPO_URL } from '@/config';
 import { findCell, hasFullStealthCoverage, type Summary } from '@/lib/aggregate';
+import { allPairs, isIndexedPair, pairRuns, pairSlug, pairTitle } from '@/lib/compare';
 import { fmtDate, fmtDurationMs, fmtPct, fmtUsd, formatRunnerRegion, providerName } from '@/lib/format';
 import { loadTrack1Releases } from '@/lib/loader';
 import { providersAcrossRuns } from '@/lib/provider-profile';
@@ -40,7 +41,9 @@ function rankedLines(
 /** Plain-text site summary for /llms.txt, built from the same default view as the homepage. */
 export function buildLlmsTxt(): string {
   const versions = buildBenchmarkVersions();
-  const providers = providersAcrossRuns(loadTrack1Releases());
+  const runs = loadTrack1Releases();
+  const providers = providersAcrossRuns(runs);
+  const indexedPairs = allPairs(providers).filter(([a, b]) => isIndexedPair(a, b) && pairRuns(runs, a, b).length > 0);
   const lines = [
     '# Cloud Browser Benchmark',
     '',
@@ -59,6 +62,11 @@ export function buildLlmsTxt(): string {
         `- [${shortName(bench)} markdown](${SITE_URL}${listingMarkdownPath(bench.slug)}): markdown for this outside benchmark`,
     ),
     '',
+    '## Compare',
+    '',
+    `- [Compare providers](${SITE_URL}/compare/): head-to-head benchmark pages, plus a feature matrix from each provider's public docs.`,
+    ...indexedPairs.map(([a, b]) => `- [${pairTitle(a, b)}](${SITE_URL}/compare/${pairSlug(a, b)}/)`),
+    '',
     '## Provider pages',
     '',
     ...providers.map((provider) => `- [${providerName(provider)}](${SITE_URL}/providers/${provider}/)`),
@@ -66,7 +74,7 @@ export function buildLlmsTxt(): string {
     '## Raw results',
     '',
     `- [Official results on GitHub](${HARNESS_REPO_URL}/tree/main/official_results)`,
-    ...loadTrack1Releases().map(
+    ...runs.map(
       (run) =>
         `- [${run.fileName}](${githubResult(run.fileName)}): ${formatRunnerRegion(run.meta.region)}, ${fmtDate(run.meta.timestamp)}`,
     ),

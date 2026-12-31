@@ -1,4 +1,5 @@
 import { Dashboard } from '@/components/Dashboard';
+import { PageHeading } from '@/components/PageHeading';
 import { loadTrackRuns } from '@/lib/loader';
 import { pageSocial } from '@/lib/metadata';
 import { withoutRows } from '@/lib/summary-data';
@@ -30,7 +31,7 @@ export default function Home() {
           <p className="mt-3 max-w-2xl text-lg text-ink-2 sm:text-xl">An open comparison of browser automation tools</p>
         </header>
         <section className="mt-8 rounded-lg border border-line bg-surface px-6 py-12 text-center">
-          <h2 className="font-display text-xl text-ink">October results are being prepared</h2>
+          <PageHeading label="October results are being prepared" className="font-display text-xl text-ink" />
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-2">
             Results will appear here only after the complete regional run passes validation, redaction, and provenance
             checks.

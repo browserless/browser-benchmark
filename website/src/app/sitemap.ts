@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { buildSummary } from '@/lib/aggregate';
+import { allPairs, isIndexedPair, pairRuns, pairSlug } from '@/lib/compare';
 import { loadPricing, loadTrack1Releases } from '@/lib/loader';
 import { providerPageRuns, providersAcrossRuns } from '@/lib/provider-profile';
 import { latestRunDate, loadOtherBenchmarks } from '@/lib/other-benchmarks';
@@ -44,5 +45,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     })),
+    { url: `${SITE_URL}/compare/`, lastModified, changeFrequency: 'monthly', priority: 0.8 },
+    // Only first-wave pairs measured in the same run; the rest are built but kept out of the index for now.
+    ...allPairs(providersAcrossRuns(runs))
+      .filter(([a, b]) => isIndexedPair(a, b) && pairRuns(runs, a, b).length > 0)
+      .map(([a, b]) => ({
+        url: `${SITE_URL}/compare/${pairSlug(a, b)}/`,
+        lastModified: new Date(pairRuns(runs, a, b)[0].meta.timestamp),
+        changeFrequency: 'monthly' as const,
+        priority: 0.7,
+      })),
   ];
 }

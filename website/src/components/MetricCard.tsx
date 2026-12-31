@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { PageHeading } from './PageHeading';
 import { MoreNotes, TabRow } from './ui';
 
 /**
@@ -56,9 +57,7 @@ export function MetricCard<T extends string>({
         </div>
       )}
       <div className="px-5 py-6 sm:px-6">
-        <h3 id={id} className="scroll-mt-28 text-lg font-medium text-ink">
-          {title}
-        </h3>
+        <PageHeading as="h3" id={id} label={title} className="text-lg font-medium text-ink" />
         <p className="mt-1 text-sm text-ink-2">{descriptor}</p>
         {whyItMatters && (
           <p className="mt-2 max-w-3xl text-xs leading-relaxed text-ink-3">
