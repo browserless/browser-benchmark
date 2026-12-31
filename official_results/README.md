@@ -12,6 +12,9 @@ and older months remain unchanged. Original artifacts are retained privately,
 and consolidated headers preserve their measurement provenance. A composite
 header's null source commit/dirty flag does not claim a new clean measurement.
 
+The October 2026 Track 1 files record Node `v24.20.0` in run metadata. Current
+development, CI, and local reproduction use Node.js 26.
+
 Result files are validated and passed through the shared redaction step before
 they are added here. Corpus snapshots under `snapshots/` are validated for
 structure, hashes and per-category quotas; they list public target URLs and are
