@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback, type ReactNode } from 'react';
-import { providerLogoAlt, providerName } from '@/lib/format';
+import { ProviderColumnHeader } from './ProviderColumnHeader';
 
 export function StickyFeatureTableWrapper({ providers, children }: { providers: string[]; children: ReactNode }) {
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -19,7 +19,8 @@ export function StickyFeatureTableWrapper({ providers, children }: { providers: 
     const stickyNav = document.querySelector<HTMLElement>('nav[aria-label*="page sections" i]');
     navHeightRef.current = stickyNav?.getBoundingClientRect().height ?? 0;
 
-    const HEADER_H = 40;
+    const headerEl = wrapper.querySelector<HTMLElement>('thead');
+    const HEADER_H = headerEl?.getBoundingClientRect().height || 40;
     const top = navHeightRef.current;
     const sRect = sentinel.getBoundingClientRect();
 
@@ -78,9 +79,10 @@ export function StickyFeatureTableWrapper({ providers, children }: { providers: 
     };
   }, [measure]);
 
-  const featureColWidth = providers.length > 4 ? '15%' : '20%';
+  const compact = providers.length > 2;
+  const featureColWidth = compact ? '220px' : providers.length > 4 ? '15%' : '20%';
   const providerShare = providers.length > 4 ? 85 : 80;
-  const colWidth = `${providerShare / providers.length}%`;
+  const colWidth = compact ? '100px' : `${providerShare / Math.max(providers.length, 1)}%`;
 
   return (
     <>
@@ -109,6 +111,7 @@ export function StickyFeatureTableWrapper({ providers, children }: { providers: 
             colWidths={colWidths}
             featureColWidth={featureColWidth}
             colWidth={colWidth}
+            compact={compact}
           />
         </div>
       </div>
@@ -122,12 +125,14 @@ function StickyHeaderContent({
   colWidths,
   featureColWidth,
   colWidth,
+  compact,
 }: {
   providers: string[];
   wrapperRef: React.RefObject<HTMLDivElement | null>;
   colWidths: number[];
   featureColWidth: string;
   colWidth: string;
+  compact: boolean;
 }) {
   const [scrollLeft, setScrollLeft] = useState(0);
 
@@ -143,39 +148,34 @@ function StickyHeaderContent({
 
   const hasWidths = colWidths.length === providers.length + 1;
 
+  const featureWidth = hasWidths ? colWidths[0] : undefined;
+
   return (
-    <div
-      className="flex text-left text-xs text-ink-3"
-      style={{
-        transform: `translateX(${-scrollLeft}px)`,
-        width: hasWidths ? colWidths.reduce((a, b) => a + b, 0) : undefined,
-      }}
-    >
-      <div className="shrink-0 p-3 font-normal" style={{ width: hasWidths ? colWidths[0] : featureColWidth }}>
+    <div className="relative text-left text-xs text-ink-3">
+      <div
+        className="flex"
+        style={{
+          transform: `translateX(${-scrollLeft}px)`,
+          width: hasWidths ? colWidths.reduce((a, b) => a + b, 0) : undefined,
+          paddingLeft: featureWidth,
+        }}
+      >
+        {providers.map((provider, i) => (
+          <div
+            key={provider}
+            className="shrink-0 overflow-hidden p-2 font-normal"
+            style={{ width: hasWidths ? colWidths[i + 1] : colWidth }}
+          >
+            <ProviderColumnHeader provider={provider} compact={compact} tabIndex={-1} />
+          </div>
+        ))}
+      </div>
+      <div
+        className="absolute inset-y-0 left-0 z-10 flex items-center border-r border-line bg-sunken p-2 font-normal"
+        style={{ width: featureWidth ?? featureColWidth }}
+      >
         Feature
       </div>
-      {providers.map((provider, i) => (
-        <div
-          key={provider}
-          className="shrink-0 overflow-hidden p-3 font-normal"
-          style={{ width: hasWidths ? colWidths[i + 1] : colWidth }}
-        >
-          <a
-            href={`/providers/${provider}/`}
-            tabIndex={-1}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap hover:text-ink hover:underline"
-          >
-            <img
-              src={`/logos/${provider}.png`}
-              alt={providerLogoAlt(provider)}
-              width={16}
-              height={16}
-              className="logo-mono inline-block h-4 w-4 shrink-0 rounded-[3px]"
-            />
-            {providerName(provider)}
-          </a>
-        </div>
-      ))}
     </div>
   );
 }

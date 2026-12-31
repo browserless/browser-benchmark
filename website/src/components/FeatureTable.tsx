@@ -1,8 +1,10 @@
 import { featureCell, featureStatusLabel, type FeatureCell, type FeaturesFile, type Product } from '@/lib/features';
-import { providerLogoAlt, providerName } from '@/lib/format';
+import { providerName } from '@/lib/format';
 import { ExpandableDetail } from './ExpandableDetail';
 import { ExpandableFeature } from './SubFeatureToggle';
 import { FeatureRow } from './FeatureRow';
+import { FeatureTableScroll } from './FeatureTableScroll';
+import { ProviderColumnHeader } from './ProviderColumnHeader';
 
 const STATUS_BADGE: Record<FeatureCell['status'], string> = {
   yes: 'bg-emerald-500/15 text-emerald-400',
@@ -10,6 +12,8 @@ const STATUS_BADGE: Record<FeatureCell['status'], string> = {
   no: 'bg-red-500/15 text-red-400',
   unknown: 'bg-white/5 text-ink-4',
 };
+
+const STICKY_FEATURE = 'sticky left-0 z-10 border-r border-line bg-surface';
 
 function FeatureSource({ cell }: { cell: FeatureCell }) {
   if (!cell.source) return null;
@@ -32,7 +36,7 @@ function FeatureSource({ cell }: { cell: FeatureCell }) {
 function FeatureValue({ cell, inline = false }: { cell: FeatureCell; inline?: boolean }) {
   const hasExtra = !!(cell.detail || cell.source);
   const badge = (
-    <span className={`inline-block shrink-0 rounded-md px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[cell.status]}`}>
+    <span className={`inline-block shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium ${STATUS_BADGE[cell.status]}`}>
       {featureStatusLabel(cell.status)}
     </span>
   );
@@ -52,7 +56,7 @@ function FeatureValue({ cell, inline = false }: { cell: FeatureCell; inline?: bo
   }
 
   return (
-    <div>
+    <div className="flex flex-col items-start gap-0.5">
       {badge}
       {hasExtra ? (
         <ExpandableDetail>
@@ -67,15 +71,17 @@ function FeatureValue({ cell, inline = false }: { cell: FeatureCell; inline?: bo
 export function FeatureTable({ data, providers }: { data: FeaturesFile; providers: string[] }) {
   const single = providers.length === 1;
   const isVs = providers.length <= 2;
-  const featureColWidth = single ? '38%' : isVs ? '40%' : providers.length > 4 ? '15%' : '20%';
-  const providerShare = single ? 62 : isVs ? 60 : providers.length > 4 ? 85 : 80;
-  const minWidth = isVs ? undefined : `${Math.max(64, 12 + providers.length * 8)}rem`;
+  const compact = providers.length > 2;
+  const featureColWidth = single ? '38%' : isVs ? '40%' : '220px';
+  const providerShare = single ? 62 : isVs ? 60 : 0;
+  const minWidth = compact ? `${220 + providers.length * 100}px` : undefined;
+  const cellPad = compact ? 'px-2 py-2' : 'p-3';
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-line">
+    <FeatureTableScroll>
       <table
-        className={`${isVs ? '' : 'w-full '}table-fixed text-sm`}
-        style={{ minWidth, width: isVs ? '100%' : undefined }}
+        className={`${compact ? '' : 'w-full '}table-fixed text-sm`}
+        style={{ minWidth, width: compact ? '100%' : '100%' }}
       >
         <caption className="sr-only">
           {providers.length === 1
@@ -87,44 +93,31 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
         <colgroup>
           <col style={{ width: featureColWidth }} />
           {providers.map((p) => (
-            <col key={p} style={{ width: `${providerShare / providers.length}%` }} />
+            <col key={p} style={{ width: compact ? '100px' : `${providerShare / providers.length}%` }} />
           ))}
         </colgroup>
         <thead className="bg-sunken text-left text-xs text-ink-3">
           <tr>
-            <th scope="col" className="p-3 align-middle font-normal">
+            <th scope="col" className={`${STICKY_FEATURE} bg-sunken ${cellPad} align-middle font-normal`}>
               Feature
             </th>
             {providers.map((provider) => (
-              <th key={provider} scope="col" className="p-3 align-middle font-normal">
-                <a
-                  href={`/providers/${provider}/`}
-                  className="flex w-fit items-center gap-1.5 hover:text-ink hover:underline"
-                >
-                  <img
-                    src={`/logos/${provider}.png`}
-                    alt={providerLogoAlt(provider)}
-                    width={16}
-                    height={16}
-                    loading="lazy"
-                    className="logo-mono inline-block h-4 w-4 shrink-0 rounded-[3px]"
-                  />
-                  {providerName(provider)}
-                </a>
+              <th key={provider} scope="col" className={`${cellPad} align-middle font-normal`}>
+                <ProviderColumnHeader provider={provider} compact={compact} />
               </th>
             ))}
           </tr>
         </thead>
         {data.areas.map((area) => (
           <tbody key={area.id}>
-            <tr className="border-t border-line bg-sunken/60">
+            <tr className="border-t border-line bg-sunken">
               <th
-                scope="colgroup"
-                colSpan={providers.length + 1}
-                className="p-3 text-left text-xs font-medium tracking-widest text-ink-3 uppercase"
+                scope="rowgroup"
+                className={`${STICKY_FEATURE} bg-sunken ${cellPad} text-left text-xs font-medium tracking-widest text-ink-3 uppercase`}
               >
                 {area.label}
               </th>
+              <td colSpan={providers.length} className="bg-sunken" />
             </tr>
             {area.features.map((feature) => {
               const hasSubs = !!feature.children?.length;
@@ -133,17 +126,18 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                   key={feature.id}
                   label={feature.label}
                   description={feature.description}
+                  featureClassName={`${STICKY_FEATURE} ${cellPad} text-left font-normal`}
                   subRows={feature.children!.map((sub) => (
                     <FeatureRow
                       key={sub.id}
                       id={`feature-${sub.id}`}
-                      className="border-t border-line/50 bg-surface/80 align-top"
+                      className="border-t border-line/50 bg-surface align-top"
                     >
-                      <th scope="row" className="py-2.5 pr-3 pl-5 text-left sm:pl-8 font-normal">
+                      <th scope="row" className={`${STICKY_FEATURE} py-2 pr-2 pl-4 text-left font-normal sm:pl-6`}>
                         <span className="text-xs text-ink-2">{sub.label}</span>
                       </th>
                       {providers.map((provider) => (
-                        <td key={provider} className="px-3 py-2.5">
+                        <td key={provider} className={cellPad}>
                           <FeatureValue cell={featureCell(data, provider, sub.id)} inline={single} />
                         </td>
                       ))}
@@ -152,7 +146,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                 >
                   {/* A feature with sub-features carries no status of its own: the sub-rows are the answer. */}
                   {providers.map((provider) => (
-                    <td key={provider} className="p-3" />
+                    <td key={provider} className={cellPad} />
                   ))}
                 </ExpandableFeature>
               ) : (
@@ -161,12 +155,12 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                   id={`feature-${feature.id}`}
                   className="border-t border-line bg-surface align-top"
                 >
-                  <th scope="row" className="p-3 text-left font-normal">
+                  <th scope="row" className={`${STICKY_FEATURE} ${cellPad} text-left font-normal`}>
                     <span className="font-medium text-ink">{feature.label}</span>
-                    <p className="mt-0.5 max-w-xs text-xs leading-relaxed text-ink-3">{feature.description}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed break-words text-ink-3">{feature.description}</p>
                   </th>
                   {providers.map((provider) => (
-                    <td key={provider} className="p-3">
+                    <td key={provider} className={cellPad}>
                       <FeatureValue cell={featureCell(data, provider, feature.id)} inline={single} />
                     </td>
                   ))}
@@ -176,7 +170,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
           </tbody>
         ))}
       </table>
-    </div>
+    </FeatureTableScroll>
   );
 }
 

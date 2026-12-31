@@ -92,20 +92,14 @@ export default function ComparePage() {
       </section>
 
       <section className="scroll-mt-28 pt-12">
-        {/* Ten provider columns need more than the text column, so the whole section breaks out: centred under
-            the column and capped at 90rem, with the heading aligned to the table it labels. */}
-        <div className="relative left-1/2 -ml-[50vw] w-screen">
-          <div className="mx-auto max-w-[90rem] px-3 sm:px-4 lg:px-6">
-            <PageHeading id="matrix" label="Feature matrix" className="font-display text-2xl text-ink" />
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
-              Every provider&apos;s features, from its own docs and pricing pages.
-            </p>
-            <div className="mt-5">
-              <StickyFeatureTableWrapper providers={providers}>
-                <FeatureTable data={features} providers={providers} />
-              </StickyFeatureTableWrapper>
-            </div>
-          </div>
+        <PageHeading id="matrix" label="Feature matrix" className="font-display text-2xl text-ink" />
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
+          Every provider&apos;s features, from its own docs and pricing pages.
+        </p>
+        <div className="mt-5">
+          <StickyFeatureTableWrapper providers={providers}>
+            <FeatureTable data={features} providers={providers} />
+          </StickyFeatureTableWrapper>
         </div>
       </section>
 
