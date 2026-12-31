@@ -6,11 +6,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 export function FeatureTableScroll({ children }: { children: ReactNode }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [moreRight, setMoreRight] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const update = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
     setMoreRight(el.scrollWidth - el.clientWidth - el.scrollLeft > 2);
+    setScrolled(el.scrollLeft > 2);
   }, []);
 
   useEffect(() => {
@@ -28,13 +30,14 @@ export function FeatureTableScroll({ children }: { children: ReactNode }) {
   }, [update]);
 
   return (
-    <div className="relative">
+    <div className="feature-matrix relative">
       <div
         ref={scrollerRef}
         tabIndex={0}
         role="region"
         aria-label="Feature comparison table"
-        className="overflow-x-auto rounded-lg border border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        data-scrolled={scrolled ? 'true' : 'false'}
+        className="feature-matrix-scroller feature-matrix-frame overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         {children}
       </div>

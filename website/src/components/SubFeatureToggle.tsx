@@ -18,7 +18,7 @@ export function ExpandableFeature({
 }) {
   return (
     <>
-      <tr className="border-t border-line bg-surface align-top">
+      <tr className="align-top">
         <th scope="row" className={featureClassName}>
           <span className="font-medium break-words text-ink">{label}</span>
           <p className={descriptionClassName}>{description}</p>

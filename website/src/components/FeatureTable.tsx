@@ -13,8 +13,7 @@ const STATUS_BADGE: Record<FeatureCell['status'], string> = {
   unknown: 'bg-white/5 text-ink-4',
 };
 
-const STICKY_FEATURE = 'sticky left-0 z-10 border-r border-line bg-surface';
-const STICKY_GROUP = 'sticky left-0 z-10 bg-sunken';
+const STICKY_FEATURE = 'feature-matrix-sticky';
 
 function FeatureSource({ cell }: { cell: FeatureCell }) {
   if (!cell.source) return null;
@@ -88,7 +87,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
   return (
     <FeatureTableScroll>
       <table
-        className={`${compact ? 'feature-matrix-compact ' : ''}w-full table-fixed text-sm`}
+        className={`feature-matrix ${compact ? 'feature-matrix-compact ' : ''}w-full table-fixed text-sm`}
         style={compact ? ({ ['--provider-count']: String(providers.length) } as React.CSSProperties) : undefined}
       >
         <caption className="sr-only">
@@ -104,9 +103,9 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
             <col key={p} style={{ width: compact ? 'var(--provider-col)' : `${providerShare / providers.length}%` }} />
           ))}
         </colgroup>
-        <thead className="bg-sunken text-left text-xs text-ink-3">
+        <thead className="text-left text-xs text-ink-3">
           <tr>
-            <th scope="col" className={`${STICKY_FEATURE} bg-sunken ${cellPad} align-middle font-normal`}>
+            <th scope="col" className={`${STICKY_FEATURE} ${cellPad} align-middle font-normal`}>
               Feature
             </th>
             {providers.map((provider, index) => (
@@ -116,16 +115,16 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
             ))}
           </tr>
         </thead>
-        {data.areas.map((area, areaIndex) => (
+        {data.areas.map((area) => (
           <tbody key={area.id}>
-            <tr className={`${areaIndex === 0 ? '' : 'border-t border-line '}bg-sunken`}>
+            <tr className="feature-matrix-group">
               <th
                 scope="rowgroup"
-                className={`${STICKY_GROUP} ${cellPad} text-left text-xs font-medium tracking-widest text-ink-3 uppercase`}
+                className={`${STICKY_FEATURE} ${cellPad} text-left text-xs font-medium tracking-widest text-ink-3 uppercase`}
               >
                 {area.label}
               </th>
-              <td colSpan={providers.length} className="bg-sunken" />
+              <td colSpan={providers.length} />
             </tr>
             {area.features.map((feature) => {
               const hasSubs = !!feature.children?.length;
@@ -137,11 +136,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                   featureClassName={`${STICKY_FEATURE} ${cellPad} text-left font-normal`}
                   descriptionClassName={featureDescriptionClass}
                   subRows={feature.children!.map((sub) => (
-                    <FeatureRow
-                      key={sub.id}
-                      id={`feature-${sub.id}`}
-                      className="border-t border-line/50 bg-surface align-top"
-                    >
+                    <FeatureRow key={sub.id} id={`feature-${sub.id}`} className="align-top">
                       <th
                         scope="row"
                         className={`${STICKY_FEATURE} py-1.5 pr-1.5 pl-3 text-left font-normal sm:py-2 sm:pr-2 sm:pl-6`}
@@ -162,11 +157,7 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                   ))}
                 </ExpandableFeature>
               ) : (
-                <FeatureRow
-                  key={feature.id}
-                  id={`feature-${feature.id}`}
-                  className="border-t border-line bg-surface align-top"
-                >
+                <FeatureRow key={feature.id} id={`feature-${feature.id}`} className="align-top">
                   <th scope="row" className={`${STICKY_FEATURE} ${cellPad} text-left font-normal`}>
                     <span className="font-medium break-words text-ink">{feature.label}</span>
                     <p className={featureDescriptionClass}>{feature.description}</p>
