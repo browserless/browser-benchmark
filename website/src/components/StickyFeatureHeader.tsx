@@ -99,7 +99,7 @@ export function StickyFeatureTableWrapper({ providers, children }: { providers: 
       <div
         role="presentation"
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-x-0 z-50 border-b border-line bg-sunken/95 backdrop-blur transition-all duration-200 ${
+        className={`pointer-events-none fixed inset-x-0 z-50 bg-sunken/95 backdrop-blur transition-all duration-200 ${
           show && pos ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'
         }`}
         style={{ top: pos?.top ?? 0 }}

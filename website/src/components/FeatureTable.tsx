@@ -115,17 +115,24 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
             ))}
           </tr>
         </thead>
-        {data.areas.map((area) => (
+        {data.areas.map((area, areaIndex) => (
           <tbody key={area.id}>
-            {area.features.map((feature, featureIndex) => {
+            <tr className={`${areaIndex === 0 ? '' : 'border-t border-line '}bg-sunken`}>
+              <th
+                scope="rowgroup"
+                className={`${STICKY_FEATURE} bg-sunken ${cellPad} text-left text-xs font-medium tracking-widest text-ink-3 uppercase`}
+              >
+                {area.label}
+              </th>
+              <td colSpan={providers.length} className="bg-sunken" />
+            </tr>
+            {area.features.map((feature) => {
               const hasSubs = !!feature.children?.length;
-              const areaLabel = featureIndex === 0 ? area.label : undefined;
               return hasSubs ? (
                 <ExpandableFeature
                   key={feature.id}
                   label={feature.label}
                   description={feature.description}
-                  areaLabel={areaLabel}
                   featureClassName={`${STICKY_FEATURE} ${cellPad} text-left font-normal`}
                   descriptionClassName={featureDescriptionClass}
                   subRows={feature.children!.map((sub) => (
@@ -160,11 +167,6 @@ export function FeatureTable({ data, providers }: { data: FeaturesFile; provider
                   className="border-t border-line bg-surface align-top"
                 >
                   <th scope="row" className={`${STICKY_FEATURE} ${cellPad} text-left font-normal`}>
-                    {areaLabel ? (
-                      <span className="mb-1 block text-xs font-medium tracking-widest break-words text-ink-3 uppercase">
-                        {areaLabel}
-                      </span>
-                    ) : null}
                     <span className="font-medium break-words text-ink">{feature.label}</span>
                     <p className={featureDescriptionClass}>{feature.description}</p>
                   </th>

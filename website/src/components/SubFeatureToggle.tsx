@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 export function ExpandableFeature({
   label,
   description,
-  areaLabel,
   subRows,
   children,
   featureClassName = 'p-3 text-left font-normal',
@@ -12,7 +11,6 @@ export function ExpandableFeature({
 }: {
   label: string;
   description: string;
-  areaLabel?: string;
   subRows: ReactNode;
   children: ReactNode;
   featureClassName?: string;
@@ -22,11 +20,6 @@ export function ExpandableFeature({
     <>
       <tr className="border-t border-line bg-surface align-top">
         <th scope="row" className={featureClassName}>
-          {areaLabel ? (
-            <span className="mb-1 block text-xs font-medium tracking-widest break-words text-ink-3 uppercase">
-              {areaLabel}
-            </span>
-          ) : null}
           <span className="font-medium break-words text-ink">{label}</span>
           <p className={descriptionClassName}>{description}</p>
         </th>
