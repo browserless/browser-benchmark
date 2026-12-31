@@ -7,7 +7,7 @@ import { allPairs, compareHref, otherComparisonPairs, pairSlug, pairTitle, popul
 import { COMPARE_INDEX_DESCRIPTION, COMPARE_INDEX_TITLE } from '@/lib/compare-copy';
 import { buildCompareIndexMarkdown } from '@/lib/compare-markdown';
 import { loadFeatures } from '@/lib/features';
-import { fmtDate, providerLogoAlt } from '@/lib/format';
+import { providerLogoAlt } from '@/lib/format';
 import { loadTrack1Releases } from '@/lib/loader';
 import { pageSocial } from '@/lib/metadata';
 import { providersAcrossRuns } from '@/lib/provider-profile';
@@ -98,9 +98,7 @@ export default function ComparePage() {
           <div className="mx-auto max-w-[90rem] px-3 sm:px-4 lg:px-6">
             <PageHeading id="matrix" label="Feature matrix" className="font-display text-2xl text-ink" />
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-2">
-              Every provider&apos;s features, from its own docs and pricing pages. Each entry links to its source.
-              Unknown means no statement was found.
-              {featureChecked ? ` Feature entries were last checked on ${fmtDate(featureChecked)}.` : ''}
+              Every provider&apos;s features, from its own docs and pricing pages.
             </p>
             <div className="mt-5">
               <StickyFeatureTableWrapper providers={providers}>
